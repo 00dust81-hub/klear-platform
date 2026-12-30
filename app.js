@@ -4,7 +4,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Number(n||0).toLocaleString("en-US");
 const fmtDate=(d,o)=>new Date(d).toLocaleDateString("ar-u-nu-latn",o);
-const money=n=>"$"+fmt(n);
+const moneyText=n=>"\u2066$"+fmt(n)+"\u2069";
+const money=n=>`<span class="money" dir="ltr">$${fmt(n)}</span>`;
 const initials=n=>String(n||"؟").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("")||"؟";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
@@ -20,7 +21,7 @@ const ICONS={like:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2
 comment:ico('<path d="M4 5h16v11H9l-5 4Z"/>'),share:ico('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>'),
 globe:ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/>'),
 shield:ico('<path d="M12 3 5 6v6c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6Z"/><path d="m9 12 2 2 4-4"/>'),
-bell:ico('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),pin:ico('<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'),cam:ico('<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/>'),phone:ico('<path d="M5 4h4l1.5 5L8 11a13 13 0 0 0 5 5l2-2.5 5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/>'),flag:ico('<path d="M5 21V4h11l-2 4 2 4H5"/>'),heart:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/>')};
+bell:ico('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),pin:ico('<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'),cam:ico('<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/>'),phone:ico('<path d="M5 4h4l1.5 5L8 11a13 13 0 0 0 5 5l2-2.5 5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/>'),flag:ico('<path d="M5 21V4h11l-2 4 2 4H5"/>'),heart:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/>'),check:ico('<path d="m5 12.5 4.5 4.5L19 7.5"/>')};
 
 const METHODS=["تحويل بنكي","محفظة جوال","واتساب","PayPal","Stripe","USDT","Western Union","نقدًا باليد"];
 const seedCases=[
@@ -210,7 +211,7 @@ ${c.phonePublic&&c.phone?`<p class="meta"><span dir="ltr">${esc(c.phone)}</span>
 <div class="amounts"><span>جُمع <b class="num">${money(c.raised)}</b></span>
 <span class="num">${p}%</span><span>الهدف <b class="num">${money(c.amount)}</b></span></div>
 <div class="actions">
-${done?`<span class="act settled-badge" aria-label="تم السداد 100%">${ICONS.shield}<span class="num">100%</span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>
+${done?`<span class="act settled-badge" aria-label="تم السداد">${ICONS.check}<span>تم السداد</span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>
 <button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span class="num">${fmt(c.likes)}</span></button>`}
 <button class="act" data-act="comment">${ICONS.comment}<span class="num">${fmt(c.comments.length)}</span></button>
 <button class="act" data-act="share" aria-label="مشاركة">${ICONS.share}</button>
@@ -245,7 +246,7 @@ if(b.dataset.act==="report")reportModal(c)});
 root.querySelectorAll("[data-comment]").forEach(f=>f.onsubmit=e=>{e.preventDefault();
 const c=cases.find(x=>x.id===f.dataset.comment),text=f.querySelector("input").value.trim();if(!text)return;
 c.comments.push({name:me().name,text,at:Date.now()});saveCases();refresh();toast("نُشر تعليقك")})}
-async function shareCase(c){const text=`${c.title} — ${c.name} يحتاج ${money(c.amount-c.raised)} لإكمال سداد دينه على Klear`;
+async function shareCase(c){const text=`${c.title} — ${c.name} يحتاج ${moneyText(c.amount-c.raised)} لإكمال سداد دينه على Klear`;
 const url=location.href.split("#")[0]+"#case-"+c.id;
 try{if(navigator.share)await navigator.share({title:"Klear",text,url});
 else{await navigator.clipboard.writeText(text+"\n"+url);toast("نُسخ رابط الحالة")}}catch{}}
@@ -392,7 +393,7 @@ function koraVerify(c,open){if(open)openKora();
 const checks=[["شارة التوثيق",c.verified?"موثقة من الإدارة":"غير موثقة بعد"],
 ["وسائل الاستلام",c.methods.length+" وسيلة معلنة"],
 ["اكتمال القصة",c.story.length>60?"قصة مفصلة":"قصة قصيرة، اطلب تفاصيل"],
-["تقدم الجمع",pct(c)+"% ("+money(c.raised)+" من "+money(c.amount)+")"],
+["تقدم الجمع",pct(c)+"% ("+moneyText(c.raised)+" من "+moneyText(c.amount)+")"],
 ["بلاغات",reports.filter(r=>r.caseId===c.id).length+" بلاغ"],
 ["تفاعل المجتمع",c.likes+" إعجاب و"+c.comments.length+" تعليق"]];
 const score=(c.verified?40:10)+Math.min(20,c.methods.length*10)+(c.story.length>60?20:5)+Math.min(20,c.likes);

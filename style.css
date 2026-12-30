@@ -259,3 +259,8 @@ input,select,textarea{min-height:46px;vertical-align:middle}
 .fld input,.fld select,.filters input,.filters select{height:46px;margin-top:0}
 label>input,label>select,label>textarea{margin-top:6px}
 .toast{bottom:76px}
+
+/* Currency direction + settled badge */
+.money{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:Inter,"IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.actions .act.settled-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.actions .act.settled-badge>span{white-space:nowrap}
