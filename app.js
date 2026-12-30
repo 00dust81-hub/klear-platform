@@ -454,6 +454,7 @@ openModal(`<h2>نشر حالة دين</h2><p>كن صادقًا ومحددًا. �
 <form id="caseForm">
 <label>عنوان الحالة<input id="ncTitle" required maxlength="80" placeholder="مثال: دين دواء شهري"></label>
 <label>قصتك باختصار<textarea id="ncStory" rows="4" required maxlength="600"></textarea></label>
+<label>الدولة<input id="ncCountry" required value="${esc(u.country||"")}" placeholder="مثال: فلسطين"></label>
 <label>المدينة<input id="ncCity" required></label>
 <label>المبلغ المطلوب ($)<input id="ncAmount" type="number" min="10" required></label>
 <label>موعد الاستحقاق (اختياري)<input id="ncDue" type="date"></label>
@@ -479,11 +480,11 @@ r.readAsDataURL(f)};
 $("#caseForm").onsubmit=e=>{e.preventDefault();
 const methods=ncPayEditor.get();
 if(!methods.length)return toast("أضف وسيلة استلام رسمية واحدة على الأقل قبل نشر الحالة");
-cases.unshift({id:uid(),owner:u.email,name:u.name,country:u.country||"—",city:$("#ncCity").value.trim(),
+u.country=$("#ncCountry").value.trim();u.methods=methods;cases.unshift({id:uid(),owner:u.email,name:u.name,country:u.country,city:$("#ncCity").value.trim(),
 title:$("#ncTitle").value.trim(),story:$("#ncStory").value.trim(),amount:+$("#ncAmount").value,raised:0,
 currency:"$",verified:false,phone:u.phone,phonePublic:u.phonePublic,photo:u.photo,methods,
 likes:0,dwellReads:0,zakat:ncZakat,dueDate:$("#ncDue").value?new Date($("#ncDue").value+"T12:00:00").getTime():null,proof:ncProof,updates:[],likedBy:[],comments:[],created:Date.now()});
-saveCases();closeModal();refresh();toast("نُشرت حالتك وهي قيد التحقق")}};
+saveAll();closeModal();refresh();toast("نُشرت حالتك وهي قيد التحقق")}};
 
 /* Donate: Smart Direct Pay bottom sheet */
 async function copyText(v,label="تم النسخ"){try{await navigator.clipboard.writeText(v);toast(label)}catch{toast(v)}}
@@ -517,7 +518,7 @@ const showConfirm=()=>{const m=methods[selected];
  document.querySelector(".modal").scrollTo({top:0,behavior:"smooth"})};
 const renderAction=()=>{const m=methods[selected];if(!m){actionBox.innerHTML='<p class="error">لا توجد وسيلة دفع رسمية مرتبطة بهذه الحالة بعد.</p>';return}
  const url=payUrl(m,amount),name=payMeta(m.platform).name;let extra="",label="",href=url;
- if(m.platform==="paypal")label=`المتابعة عبر PayPal — ${moneyText(amount)} ↗`;
+ if(m.platform==="paypal")label=amount>0?`المتابعة عبر PayPal — ${moneyText(amount)} ↗`:"المتابعة عبر PayPal ↗";
  if(m.platform==="binance"&&m.mode==="link")label="فتح تطبيق Binance Pay ↗";
  if(m.platform==="binance"&&m.mode==="id"){label="فتح Binance لإكمال التحويل ↗";
   extra=`<div class="binance-id"><span>Binance Pay ID</span><code dir="ltr">${esc(m.payId)}</code>
@@ -536,7 +537,7 @@ const renderAction=()=>{const m=methods[selected];if(!m){actionBox.innerHTML='<p
   :`<a class="btn primary wide smart-main" id="smartGo" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`);
  actionBox.querySelectorAll("[data-copy-val]").forEach(b=>b.onclick=()=>copyText(b.dataset.copyVal));
  const cb=$("#copyBinance");if(cb)cb.onclick=()=>copyText(m.payId,"تم نسخ Binance ID");
- $("#smartGo").onclick=async()=>{if(m.platform==="bank")await copyText(m.iban,"تم نسخ IBAN");setTimeout(showConfirm,250)}};
+ $("#smartGo").onclick=async e=>{if(!amount||amount<=0||amount>remain){e.preventDefault();toast("اختر مبلغًا صحيحًا أولًا");$("#dnCustom").focus();return}if(m.platform==="bank")await copyText(m.iban,"تم نسخ IBAN");setTimeout(showConfirm,250)}};
 $$("[data-amount]").forEach(b=>b.onclick=()=>{$$("[data-amount]").forEach(x=>x.classList.toggle("on",x===b));
  if(b.dataset.amount==="custom"){$("#customAmountWrap").hidden=false;$("#dnCustom").focus()}
  else{$("#customAmountWrap").hidden=true;amount=+b.dataset.amount;renderAction()}});

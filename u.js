@@ -31,11 +31,11 @@ if(!profile){
  <button class="btn primary wide" id="notifyBtn" type="button">إبلاغ صاحب الصفحة بتحويلي</button>
  <button class="btn wide" id="backBtn" type="button" style="margin-top:8px">إغلاق / العودة</button></div>`;
  const bioMore=$("#bioMore");if(bioMore)bioMore.onclick=()=>{$("#bio").classList.remove("clamp");bioMore.remove()};
- function methodLabel(m){if(m.platform==="paypal")return`تبرع الآن عبر PayPal — $${KP.fmt(amount)} ↗`;
+ function methodLabel(m){const amt=amount>0?` — $${KP.fmt(amount)}`:"";if(m.platform==="paypal")return`تبرع الآن عبر PayPal${amt} ↗`;
   if(m.platform==="binance")return m.mode==="link"?"فتح Binance Pay والدفع ↗":"فتح Binance لإكمال التحويل ↗";
   if(m.platform==="stripe")return"الدفع عبر Stripe Checkout ↗";
-  if(m.platform==="wise")return`المتابعة عبر Wise — $${KP.fmt(amount)} ↗`;
-  if(m.platform==="revolut")return`المتابعة عبر Revolut — $${KP.fmt(amount)} ↗`;
+  if(m.platform==="wise")return`المتابعة عبر Wise${amt} ↗`;
+  if(m.platform==="revolut")return`المتابعة عبر Revolut${amt} ↗`;
   return"عرض بيانات التحويل البنكي"}
  function render(){
   $("#methods").innerHTML=profile.methods.map((m,i)=>`<button type="button" class="method ${i===selected?"on":""}" data-i="${i}" role="radio" aria-checked="${i===selected}">${KP.icon(m.platform)}<div><strong>${KP.meta(m.platform).name}</strong><small>${KP.meta(m.platform).desc}</small></div><span class="radio"></span></button>`).join("");
