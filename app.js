@@ -26,17 +26,86 @@ shield:ico('<path d="M12 3 5 6v6c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6Z"/><path d="m
 bell:ico('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),pin:ico('<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'),cam:ico('<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/>'),phone:ico('<path d="M5 4h4l1.5 5L8 11a13 13 0 0 0 5 5l2-2.5 5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/>'),flag:ico('<path d="M5 21V4h11l-2 4 2 4H5"/>'),heart:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/>'),check:ico('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),eye:ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),dots:ico('<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>'),home:ico('<path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>'),checkCircle:ico('<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>'),grid:ico('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')};
 $$("[data-ico]").forEach(s=>s.innerHTML=ICONS[s.dataset.ico]||"");
 
+/* ===== Smart Direct Pay: official global platforms only ===== */
+const PAY_ICONS={
+paypal:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" opacity=".55" d="M7.2 20.5 8.6 3.8c.1-.5.5-.8 1-.8h4.2c3 0 4.9 1.7 4.7 4.3-.2 3.2-2.5 5-5.8 5H10l-.6 6.8c0 .5-.4.9-.9.9H7.7c-.4 0-.6-.2-.5-.5Z"/><path fill="currentColor" d="M10.2 20.5 11.6 6.7c.1-.5.5-.8 1-.8h3.2c2.4 0 3.9 1.4 3.7 3.5-.2 2.6-2 4.1-4.7 4.1h-2.2l-.5 5.6c0 .5-.4.9-.9.9h-.7c-.3 0-.4-.2-.3-.5Z"/></svg>`,
+binance:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 14.6 5.4 12 8 9.4 5.4Zm-6.6 6.6L8 12l-2.6 2.6L2.8 12Zm13.2 0L21.2 12l-2.6 2.6L16 12ZM12 8.9 15.1 12 12 15.1 8.9 12Zm0 7.1 2.6 2.6L12 21.2l-2.6-2.6Z"/></svg>`,
+stripe:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" opacity=".16"/><path fill="currentColor" d="M15.9 8.2c-.5-.4-1.3-.6-2.3-.6-1.8 0-3 .9-3 2.4 0 3.2 5.4 1.9 5.4 4 0 .7-.7 1.1-1.8 1.1-1.2 0-2.3-.4-3.2-1l-.7 2.2c.8.6 2.2 1 3.8 1 2.2 0 3.7-1.1 3.7-2.9 0-3.4-5.4-2-5.4-4 0-.6.6-1 1.6-1 .9 0 1.8.3 2.5.7Z"/></svg>`,
+wise:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 5.5h3.7l2.5 8.2 2.4-6.2h2.5l2.3 6.2 2.6-8.2h3l-4.3 13h-3.1l-2.3-6-2.4 6H6.3Z"/></svg>`,
+revolut:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 20V4h5.2c3.1 0 5 1.7 5 4.4 0 2-1.1 3.5-2.9 4.1L18 20h-3.8l-3.1-6.8H10V20Zm3-9.4h2.1c1.4 0 2.2-.8 2.2-2s-.8-2-2.2-2H10Z"/></svg>`,
+bank:ico('<path d="m3 9 9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20h17M4 17h16"/>')};
+const PAY_PLATFORMS=[
+{id:"paypal",name:"PayPal",desc:"فتح مباشر مع المبلغ"},
+{id:"binance",name:"Binance Pay",desc:"صفر عمولة عبر التطبيق"},
+{id:"stripe",name:"Stripe",desc:"بطاقة / Apple Pay / Google Pay"},
+{id:"wise",name:"Wise",desc:"تحويل دولي مباشر"},
+{id:"revolut",name:"Revolut",desc:"فتح مباشر عبر التطبيق"},
+{id:"bank",name:"تحويل بنكي دولي",desc:"IBAN / SWIFT مع نسخ سريع"}];
+const payMeta=id=>PAY_PLATFORMS.find(x=>x.id===id);
+const PAY_HOSTS=new Set(["paypal.me","www.paypal.com","paypal.com","buy.stripe.com","checkout.stripe.com","www.binance.com","binance.com","app.binance.com","s.binance.com","wise.com","revolut.me"]);
+function officialUrl(v){try{const u=new URL(v);return u.protocol==="https:"&&PAY_HOSTS.has(u.hostname.toLowerCase())?u:null}catch{return null}}
+function validIban(v){const x=String(v||"").replace(/\s/g,"").toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(x))return false;
+let r=x.slice(4)+x.slice(0,4),rem=0;for(const ch of r){const n=/\d/.test(ch)?ch:String(ch.charCodeAt(0)-55);for(const d of n)rem=(rem*10+ +d)%97}return rem===1}
+function cleanTag(v){return String(v||"").trim().replace(/^@/,"").replace(/\/+$/,"")}
+function makeMethod(platform,f={}){
+ const bad=m=>({error:m});
+ if(platform==="paypal"){let v=cleanTag(f.value);const m=v.match(/paypal\.me\/([A-Za-z0-9._-]+)/i);if(m)v=m[1];
+  if(/^https?:/i.test(v)&&!officialUrl(v))return bad("رابط غير رسمي: يُقبل paypal.me أو اسم مستخدم PayPal.Me فقط.");
+  if(!/^[A-Za-z0-9._-]{1,40}$/.test(v))return bad("أدخل اسم مستخدم PayPal.Me صحيحًا أو رابطه الرسمي.");
+  return {method:{platform,username:v}}}
+ if(platform==="binance"){const mode=f.mode||(f.url?"link":"id");
+  if(mode==="link"){const u=officialUrl(String(f.url||"").trim());if(!u||!u.hostname.includes("binance.com"))return bad("رابط غير رسمي: يُقبل رابط Binance Pay من نطاقات Binance الرسمية فقط.");
+   return {method:{platform,mode,url:u.href}}}
+  const id=String(f.payId||"").trim();if(!/^[A-Za-z0-9_-]{4,40}$/.test(id))return bad("أدخل Binance Pay ID صحيحًا.");
+  return {method:{platform,mode:"id",payId:id,qr:f.qr||""}}}
+ if(platform==="stripe"){const u=officialUrl(String(f.value||"").trim());
+  if(!u||!["buy.stripe.com","checkout.stripe.com"].includes(u.hostname))return bad("رابط غير رسمي: يُقبل buy.stripe.com أو checkout.stripe.com فقط.");
+  return {method:{platform,url:u.href}}}
+ if(platform==="wise"){let v=cleanTag(f.value);const m=v.match(/wise\.com\/pay\/me\/([A-Za-z0-9._-]+)/i);if(m)v=m[1];
+  if(/^https?:/i.test(v)&&!officialUrl(v))return bad("رابط غير رسمي: يُقبل wise.com/pay/me أو Wise Tag فقط.");
+  if(!/^[A-Za-z0-9._-]{1,50}$/.test(v))return bad("أدخل Wise Tag صحيحًا أو رابط wise.com/pay/me الرسمي.");
+  return {method:{platform,tag:v,url:"https://wise.com/pay/me/"+encodeURIComponent(v)}}}
+ if(platform==="revolut"){let v=cleanTag(f.value);const m=v.match(/revolut\.me\/([A-Za-z0-9._-]+)/i);if(m)v=m[1];
+  if(/^https?:/i.test(v)&&!officialUrl(v))return bad("رابط غير رسمي: يُقبل revolut.me أو Revolut Tag فقط.");
+  if(!/^[A-Za-z0-9._-]{1,50}$/.test(v))return bad("أدخل Revolut Tag صحيحًا أو رابط revolut.me الرسمي.");
+  return {method:{platform,tag:v,url:"https://revolut.me/"+encodeURIComponent(v)}}}
+ if(platform==="bank"){const iban=String(f.iban||"").replace(/\s/g,"").toUpperCase(),holder=String(f.holder||"").trim(),bank=String(f.bankName||"").trim(),swift=String(f.swift||"").trim().toUpperCase();
+  if(!bank||!holder)return bad("أدخل اسم البنك واسم صاحب الحساب.");
+  if(!validIban(iban))return bad("رقم IBAN غير صحيح، تحقق منه ثم حاول مجددًا.");
+  if(swift&&!/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(swift))return bad("رمز SWIFT غير صحيح.");
+  return {method:{platform,bankName:bank,holder,iban,swift}}}
+ return bad("منصة دفع غير معتمدة.")}
+function normalizeMethod(m){if(!m)return null;if(m.platform){const r=makeMethod(m.platform,m.value!==undefined?m:
+ m.platform==="paypal"?{value:m.username}:m.platform==="binance"?m:m.platform==="bank"?m:{value:m.url||m.tag});return r.method||null}
+ const t=String(m.type||""),d=String(m.detail||"");
+ if(t==="PayPal")return makeMethod("paypal",{value:d}).method||null;
+ if(t==="Stripe")return makeMethod("stripe",{value:d}).method||null;
+ if(t==="Wise")return makeMethod("wise",{value:d}).method||null;
+ if(t==="Revolut")return makeMethod("revolut",{value:d}).method||null;
+ if(t==="Binance Pay")return makeMethod("binance",/^https:/.test(d)?{mode:"link",url:d}:{mode:"id",payId:d}).method||null;
+ if(t==="تحويل بنكي"||t==="IBAN"){const iban=(d.match(/[A-Z]{2}\d{2}[A-Z0-9 ]{11,32}/i)||[])[0]||d;
+  return {platform:"bank",bankName:"بنك دولي",holder:"صاحب الحالة",iban:iban.replace(/\s/g,"").toUpperCase(),swift:""}}
+ return null}
+const normalizeMethods=a=>[...new Map((a||[]).map(normalizeMethod).filter(Boolean).map(m=>[m.platform+(m.username||m.url||m.payId||m.iban||""),m])).values()];
+function methodSummary(m){return m.platform==="paypal"?"paypal.me/"+m.username:m.platform==="binance"?(m.mode==="link"?m.url:"Binance ID: "+m.payId):
+m.platform==="bank"?m.bankName+" · "+m.iban:m.url}
+function payUrl(m,amount){const a=Math.max(0,Math.round(Number(amount)||0));
+ if(m.platform==="paypal")return "https://paypal.me/"+encodeURIComponent(m.username)+(a?"/"+a+"USD":"");
+ if(m.platform==="revolut")return m.url+(a?"/"+a:"");
+ if(m.platform==="binance")return m.mode==="link"?m.url:"https://www.binance.com/";
+ return m.url||null}
+function payIcon(id,cls=""){return `<span class="pay-logo ${cls}" data-pay="${id}" aria-hidden="true">${PAY_ICONS[id]||""}</span>`}
 
-const METHODS=["تحويل بنكي","محفظة جوال","واتساب","PayPal","Stripe","USDT","Western Union","نقدًا باليد"];
 const seedCases=[
-{id:"c1",owner:"demo@klear.app",name:"أبو سامي",country:"فلسطين",city:"غزة",title:"دين علاج ودواء شهري",story:"أب لثلاثة أطفال، تراكم دين الصيدلية بعد عملية جراحية. أحتاج سداد المبلغ المتبقي لاستئناف العلاج دون انقطاع.",amount:1200,raised:860,currency:"$",verified:true,phone:"+970 59 000 0001",phonePublic:true,methods:[{type:"محفظة جوال",detail:"0590000001"},{type:"PayPal",detail:"paypal.me/abusami"}],likes:42,dwellReads:128,zakat:true,dueDate:Date.now()+5*864e5,updates:[{text:"تم تأكيد موعد العلاج القادم، وسأشارك تحديثًا بعد كل دفعة.",at:Date.now()-864e5}],likedBy:[],comments:[{name:"أم ليلى",text:"بارك الله في كل من ساهم، قربنا نكمل.",at:Date.now()-864e5}],created:Date.now()-6*864e5},
-{id:"c2",owner:"sara@example.com",name:"سارة م.",country:"الأردن",city:"عمّان",title:"رسوم جامعية متأخرة",story:"طالبة تمريض في السنة الأخيرة، مهددة بإيقاف التسجيل بسبب رسوم فصلين. أي مساهمة تقربني من التخرج.",amount:2400,raised:410,currency:"$",verified:true,phone:"",phonePublic:false,methods:[{type:"تحويل بنكي",detail:"IBAN: JO00 0000 0000 0000"},{type:"USDT",detail:"TXyzDemoWalletAddress"}],likes:18,dwellReads:64,zakat:false,dueDate:Date.now()+18*864e5,updates:[],likedBy:[],comments:[],created:Date.now()-3*864e5},
-{id:"c3",owner:"omar@example.com",name:"عمر خ.",country:"مصر",city:"القاهرة",title:"دين إيجار ثلاثة أشهر",story:"فقدت عملي مؤقتًا وتراكم الإيجار. عدت للعمل وأحتاج جسرًا قصيرًا حتى لا نفقد السكن.",amount:900,raised:900,currency:"$",verified:true,phone:"+20 100 000 0002",phonePublic:true,methods:[{type:"محفظة جوال",detail:"01000000002"}],likes:97,dwellReads:342,zakat:true,dueDate:Date.now()-864e5,updates:[{text:"اكتمل السداد وتم إغلاق الحالة، شكرًا لكل المتكافلين.",at:Date.now()-2*864e5}],likedBy:[],comments:[{name:"محمود",text:"الحمد لله اكتملت، بالتوفيق.",at:Date.now()-2*864e5}],created:Date.now()-12*864e5},
-{id:"c4",owner:"layla@example.com",name:"ليلى ع.",country:"لبنان",city:"بيروت",title:"أقساط مدرسة الأطفال",story:"أم وحيدة، أقساط طفلين تراكمت بعد انخفاض الدخل. المدرسة أمهلتنا حتى نهاية الشهر.",amount:1500,raised:230,currency:"$",verified:false,phone:"",phonePublic:false,methods:[{type:"Western Union",detail:"Layla A. — Beirut"}],likes:7,dwellReads:21,zakat:true,dueDate:Date.now()+9*864e5,updates:[],likedBy:[],comments:[],created:Date.now()-864e5}];
+{id:"c1",owner:"demo@klear.app",name:"أبو سامي",country:"فلسطين",city:"غزة",title:"دين علاج ودواء شهري",story:"أب لثلاثة أطفال، تراكم دين الصيدلية بعد عملية جراحية. أحتاج سداد المبلغ المتبقي لاستئناف العلاج دون انقطاع.",amount:1200,raised:860,currency:"$",verified:true,phone:"+970 59 000 0001",phonePublic:true,methods:[{platform:"paypal",username:"abusami"},{platform:"binance",mode:"id",payId:"KlearAbuSami"}],likes:42,dwellReads:128,zakat:true,dueDate:Date.now()+5*864e5,updates:[{text:"تم تأكيد موعد العلاج القادم، وسأشارك تحديثًا بعد كل دفعة.",at:Date.now()-864e5}],likedBy:[],comments:[{name:"أم ليلى",text:"بارك الله في كل من ساهم، قربنا نكمل.",at:Date.now()-864e5}],created:Date.now()-6*864e5},
+{id:"c2",owner:"sara@example.com",name:"سارة م.",country:"الأردن",city:"عمّان",title:"رسوم جامعية متأخرة",story:"طالبة تمريض في السنة الأخيرة، مهددة بإيقاف التسجيل بسبب رسوم فصلين. أي مساهمة تقربني من التخرج.",amount:2400,raised:410,currency:"$",verified:true,phone:"",phonePublic:false,methods:[{platform:"bank",bankName:"Arab Bank",holder:"Sara M.",iban:"JO94CBJO0010000000000131000302",swift:"ARABJOAX"},{platform:"wise",tag:"saram",url:"https://wise.com/pay/me/saram"}],likes:18,dwellReads:64,zakat:false,dueDate:Date.now()+18*864e5,updates:[],likedBy:[],comments:[],created:Date.now()-3*864e5},
+{id:"c3",owner:"omar@example.com",name:"عمر خ.",country:"مصر",city:"القاهرة",title:"دين إيجار ثلاثة أشهر",story:"فقدت عملي مؤقتًا وتراكم الإيجار. عدت للعمل وأحتاج جسرًا قصيرًا حتى لا نفقد السكن.",amount:900,raised:900,currency:"$",verified:true,phone:"+20 100 000 0002",phonePublic:true,methods:[{platform:"revolut",tag:"omark",url:"https://revolut.me/omark"}],likes:97,dwellReads:342,zakat:true,dueDate:Date.now()-864e5,updates:[{text:"اكتمل السداد وتم إغلاق الحالة، شكرًا لكل المتكافلين.",at:Date.now()-2*864e5}],likedBy:[],comments:[{name:"محمود",text:"الحمد لله اكتملت، بالتوفيق.",at:Date.now()-2*864e5}],created:Date.now()-12*864e5},
+{id:"c4",owner:"layla@example.com",name:"ليلى ع.",country:"لبنان",city:"بيروت",title:"أقساط مدرسة الأطفال",story:"أم وحيدة، أقساط طفلين تراكمت بعد انخفاض الدخل. المدرسة أمهلتنا حتى نهاية الشهر.",amount:1500,raised:230,currency:"$",verified:false,phone:"",phonePublic:false,methods:[{platform:"stripe",url:"https://buy.stripe.com/test_klear_layla"},{platform:"paypal",username:"laylaa"}],likes:7,dwellReads:21,zakat:true,dueDate:Date.now()+9*864e5,updates:[],likedBy:[],comments:[],created:Date.now()-864e5}];
 let users=store.get("klear_users",[]), cases=store.get("klear_cases",null),
  donations=store.get("klear_donations",[]), reports=store.get("klear_reports",[]);
 if(!cases){cases=seedCases;saveCases()}
 cases.forEach(c=>{c.dwellReads??=0;if(["c1","c3","c4"].includes(c.id))c.zakat=true;c.zakat??=false;c.dueDate??=null;c.updates??=[];c.proof??=null});
+cases.forEach(c=>c.methods=normalizeMethods(c.methods));users.forEach(u=>u.methods=normalizeMethods(u.methods));saveCases();store.set("klear_users",users);
 let session=store.get("klear_session",null), authMode="login", openComments=new Set(), translated=new Set(), expandedStories=new Set(), activeFilter="all";
 const dwellSeen=new Set(), dwellTimers=new Map(); let dwellObserver=null;
 function saveCases(){store.set("klear_cases",cases)}
@@ -82,7 +151,7 @@ if(u.pass!==pass)return err("كلمة المرور غير صحيحة.");
 session=email;store.set("klear_session",session);enterApp();toast("أهلًا بعودتك، "+u.name)}};
 $("#demoBtn").onclick=()=>{let u=users.find(u=>u.email==="demo@klear.app");
 if(!u){u={name:"زائر تجريبي",email:"demo@klear.app",pass:"demo123",country:"فلسطين",phone:"+970 59 111 2222",
-phonePublic:false,photo:"",methods:[{type:"محفظة جوال",detail:"0591112222"}],role:"user",profileDone:true};
+phonePublic:false,photo:"",methods:[{platform:"paypal",username:"klearvisitor"}],role:"user",profileDone:true};
 users.push(u);saveAll()}
 if(u.role!=="user"||u.phonePublic){u.role="user";u.phonePublic=false;saveAll()}
 session=u.email;store.set("klear_session",session);enterApp();toast("دخلت بالحساب التجريبي")};
@@ -97,11 +166,61 @@ renderFeed();renderSettled();renderDashboard();renderAdmin();
 if(!u.profileDone)onboarding()}
 
 /* Modal helpers */
-function openModal(html){$("#modalBody").innerHTML=html;$("#modalBack").hidden=false}
-function closeModal(){$("#modalBack").hidden=true;$("#modalBody").innerHTML="";document.querySelector(".modal").classList.remove("wiz-modal")}
+function openModal(html,cls=""){const md=document.querySelector(".modal");md.className="modal "+cls;$("#modalBody").innerHTML=html;$("#modalBack").hidden=false}
+function closeModal(){$("#modalBack").hidden=true;$("#modalBody").innerHTML="";document.querySelector(".modal").className="modal"}
 $("#modalClose").onclick=closeModal;
 $("#modalBack").addEventListener("click",e=>{if(e.target.id==="modalBack")closeModal()});
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();$("#koraPop").hidden=true}});
+
+
+/* Payment methods editor (profile + create case) */
+function payEditorHTML(prefix){return `<div class="pay-editor" id="${prefix}PayEditor">
+<div class="pay-add-grid">${PAY_PLATFORMS.map(x=>`<button type="button" class="pay-add" data-pay-add="${x.id}">${payIcon(x.id)}<span>+ ${x.name}</span></button>`).join("")}</div>
+<div class="pay-list" id="${prefix}PayList"></div><div id="${prefix}PayForm"></div>
+<p class="error" id="${prefix}PayError" role="alert"></p></div>`}
+function bindPayEditor(prefix,initial){
+ let methods=normalizeMethods(structuredClone(initial||[])),qrData="";
+ const list=$("#"+prefix+"PayList"),formBox=$("#"+prefix+"PayForm"),err=$("#"+prefix+"PayError");
+ const render=()=>{list.innerHTML=methods.length?methods.map((m,i)=>`<div class="pay-chip">${payIcon(m.platform)}
+ <span><b>${payMeta(m.platform).name}</b><small dir="ltr">${esc(methodSummary(m))}</small></span>
+ <button type="button" class="text-btn" data-pay-remove="${i}" aria-label="حذف ${payMeta(m.platform).name}">حذف</button></div>`).join("")
+ :'<p class="fine">لم تُضف وسيلة استلام بعد. اختر منصة رسمية أعلاه.</p>';
+ list.querySelectorAll("[data-pay-remove]").forEach(b=>b.onclick=()=>{methods.splice(+b.dataset.payRemove,1);render()})};
+ const field=(id,label,ph,extra="")=>`<label class="fld"><span>${label}</span><input id="${prefix}${id}" dir="ltr" placeholder="${ph}" ${extra}></label>`;
+ const showForm=id=>{err.textContent="";qrData="";let h="";
+  if(id==="paypal")h=field("PayValue","اسم مستخدم PayPal.Me","ahmedali")+`<p class="pay-preview" id="${prefix}PayPreview" dir="ltr">paypal.me/ahmedali</p>`;
+  if(id==="binance")h=`<div class="segmented pay-mode"><button type="button" data-bmode="id" class="on">Binance Pay ID دائم</button><button type="button" data-bmode="link">رابط دفع (30 يومًا)</button></div>
+   <div id="${prefix}BinId">${field("PayId","Binance Pay ID","123456789")}<button type="button" class="btn" id="${prefix}QrBtn">رفع صورة QR (اختياري)</button>
+   <input type="file" id="${prefix}Qr" accept="image/*" hidden><div id="${prefix}QrPreview"></div></div>
+   <div id="${prefix}BinLink" hidden>${field("PayUrl","رابط Binance Pay الرسمي","https://s.binance.com/…")}<p class="fine">تنبيه: رابط طلب الدفع في Binance ينتهي بعد 30 يومًا، بينما Pay ID دائم.</p></div>`;
+  if(id==="stripe")h=field("PayValue","رابط Stripe Payment Link","https://buy.stripe.com/…");
+  if(id==="wise")h=field("PayValue","Wise Tag أو الرابط الرسمي","ahmedali")+`<p class="pay-preview" id="${prefix}PayPreview" dir="ltr">wise.com/pay/me/ahmedali</p>`;
+  if(id==="revolut")h=field("PayValue","Revolut Tag أو الرابط الرسمي","ahmedali")+`<p class="pay-preview" id="${prefix}PayPreview" dir="ltr">revolut.me/ahmedali</p>`;
+  if(id==="bank")h=field("BankName","اسم البنك","Arab Bank")+field("Holder","اسم صاحب الحساب","Ahmed Ali")+
+   field("Iban","IBAN","JO94 CBJO 0010 0000 0000 0131 0003 02")+field("Swift","SWIFT (اختياري)","ARABJOAX");
+  formBox.innerHTML=`<div class="pay-form"><div class="pay-form-head">${payIcon(id)}<b>${payMeta(id).name}</b></div>${h}
+  <div class="pay-form-actions"><button type="button" class="btn primary" id="${prefix}PaySave">إضافة ${payMeta(id).name}</button>
+  <button type="button" class="btn ghost" id="${prefix}PayCancel">إلغاء</button></div></div>`;
+  const val=$("#"+prefix+"PayValue"),prev=$("#"+prefix+"PayPreview");
+  if(val&&prev)val.oninput=()=>{const v=cleanTag(val.value)||"ahmedali";
+   prev.textContent=id==="paypal"?"paypal.me/"+v:id==="wise"?"wise.com/pay/me/"+v:"revolut.me/"+v};
+  let bmode="id";
+  formBox.querySelectorAll("[data-bmode]").forEach(b=>b.onclick=()=>{bmode=b.dataset.bmode;
+   formBox.querySelectorAll("[data-bmode]").forEach(x=>x.classList.toggle("on",x===b));
+   $("#"+prefix+"BinId").hidden=bmode!=="id";$("#"+prefix+"BinLink").hidden=bmode!=="link"});
+  const qrBtn=$("#"+prefix+"QrBtn");if(qrBtn){qrBtn.onclick=()=>$("#"+prefix+"Qr").click();
+   $("#"+prefix+"Qr").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1.5*1024*1024){err.textContent="صورة QR أكبر من 1.5MB.";return}
+    const r=new FileReader();r.onload=()=>{qrData=r.result;$("#"+prefix+"QrPreview").innerHTML=`<img class="qr-preview" src="${qrData}" alt="Binance QR">`};r.readAsDataURL(f)}}
+  $("#"+prefix+"PayCancel").onclick=()=>{formBox.innerHTML="";err.textContent=""};
+  $("#"+prefix+"PaySave").onclick=()=>{let f={};
+   if(id==="binance")f={mode:bmode,payId:$("#"+prefix+"PayId")?.value,url:$("#"+prefix+"PayUrl")?.value,qr:qrData};
+   else if(id==="bank")f={bankName:$("#"+prefix+"BankName").value,holder:$("#"+prefix+"Holder").value,iban:$("#"+prefix+"Iban").value,swift:$("#"+prefix+"Swift").value};
+   else f={value:val.value};
+   const r=makeMethod(id,f);if(r.error){err.textContent=r.error;return}
+   methods=normalizeMethods([...methods.filter(m=>m.platform!==id),r.method]);formBox.innerHTML="";err.textContent="";render();toast("أُضيفت وسيلة "+payMeta(id).name)}};
+ $$("#"+prefix+"PayEditor [data-pay-add]").forEach(b=>b.onclick=()=>showForm(b.dataset.payAdd));
+ render();
+ return {get:()=>structuredClone(methods),hasOpenForm:()=>!!formBox.innerHTML}}
 
 /* Onboarding: permissions + profile (Phase 2) */
 function onboarding(){const u=me();if(!u)return;
@@ -138,13 +257,7 @@ openModal(`<div class="wiz">
 <div class="segmented" role="radiogroup" aria-label="خصوصية الهاتف">
 <button type="button" data-priv="public" class="${u.profileDone&&u.phonePublic?"on":""}">علني (يظهر في ملفك)</button>
 <button type="button" data-priv="private" class="${u.profileDone&&u.phonePublic?"":"on"}">شخصي (مخفي عن الجميع)</button></div></div>
-<button type="button" class="expand-btn" id="payToggle">+ إضافة رابط Stripe أو IBAN للاستلام المباشر (اختياري الآن)</button>
-<div id="payBox" hidden>
-<label class="fld"><span>رابط Stripe أو IBAN</span><input id="pfPay" dir="ltr" placeholder="https://buy.stripe.com/… أو IBAN"></label>
-<p class="error" id="payError"></p>
-<h3>وسائل استلام أخرى</h3><div class="checks">${METHODS.map(m=>
-`<label><input type="checkbox" name="pfMethod" value="${m}" ${u.methods.some(x=>x.type===m)?"checked":""}>${m}</label>`).join("")}</div>
-<div id="methodDetails"></div></div>
+<h3 class="pay-title">وسائل الاستلام المباشرة</h3><p class="fine">منصات عالمية رسمية فقط. إلزامية قبل نشر حالة دين.</p>${payEditorHTML("pf")}
 </form></section></div>
 <div class="wiz-foot">
 <button class="btn ghost" type="button" id="wizBack" hidden>رجوع</button>
@@ -159,11 +272,7 @@ $("#wizBack").hidden=n===1;$("#skipProfile").hidden=n===2;
 $("#wizNext").textContent=n===1?"متابعة":(u.profileDone?"حفظ التغييرات":"إكمال والدخول إلى Klear")};
 $("#wizBack").onclick=()=>setStep(1);
 $("#wizNext").onclick=()=>{if(step===1)return setStep(2);$("#profileForm").requestSubmit()};
-const drawDetails=()=>{$("#methodDetails").innerHTML=$$('input[name=pfMethod]:checked').map(c=>{
-const old=u.methods.find(x=>x.type===c.value);
-return `<label class="fld"><span>${c.value} — البيانات</span><input data-method="${c.value}" value="${esc(old?.detail||"")}" placeholder="رقم / حساب / رابط"></label>`}).join("")};
-$$('input[name=pfMethod]').forEach(c=>c.onchange=drawDetails);drawDetails();
-$("#payToggle").onclick=()=>{const b=$("#payBox");b.hidden=!b.hidden};
+const pfPayEditor=bindPayEditor("pf",u.methods);
 $$("[data-priv]").forEach(b=>b.onclick=()=>{phonePublic=b.dataset.priv==="public";
 $$("[data-priv]").forEach(x=>x.classList.toggle("on",x===b))});
 $("#avatarCircle").onclick=()=>$("#pfPhoto").click();
@@ -187,13 +296,9 @@ $("#locNote").hidden=false;$("#locNote").textContent="تم اكتشاف موقع
 ()=>setToggle(el,false))};
 $("#skipProfile").onclick=()=>{u.profileDone=true;saveAll();closeModal()};
 $("#profileForm").onsubmit=e=>{e.preventDefault();
-const pay=$("#pfPay").value.trim();
-if(pay&&!/^https:\/\/(buy\.stripe\.com|paypal\.me|wise\.com)\//.test(pay)&&!/^[A-Z]{2}\d{2}[A-Z0-9 ]{11,30}$/i.test(pay)){
-$("#payError").textContent="رابط غير موثوق: يُقبل Stripe أو PayPal أو Wise أو IBAN صحيح فقط.";return}
 u.name=$("#pfName").value.trim()||u.name;u.country=$("#pfCountry").value;
 u.phone=$("#pfPhone").value.trim();u.phonePublic=phonePublic;u.photo=photoData;
-u.methods=$$("[data-method]").map(i=>({type:i.dataset.method,detail:i.value.trim()})).filter(m=>m.detail);
-if(pay)u.methods.unshift({type:pay.includes("paypal.me")?"PayPal":pay.includes("buy.stripe.com")?"Stripe":"تحويل بنكي",detail:pay});
+u.methods=pfPayEditor.get();
 const wasDone=u.profileDone;u.profileDone=true;saveAll();closeModal();enterApp();toast(wasDone?"حُفظت تغييرات ملفك الشخصي":"اكتمل ملفك الشخصي")}}
 
 $("#profileBtn").onclick=e=>{e.stopPropagation();$("#avatarMenu").hidden=!$("#avatarMenu").hidden};
@@ -232,6 +337,7 @@ ${c.updates?.length?`<div class="transparency"><b>آخر تحديث</b><p>${esc(
 <span class="amounts-side"><span class="dwell-eye" title="قراءات عميقة">${ICONS.eye}<b class="num" data-dwell-count>${fmt(c.dwellReads||0)}</b></span>
 <span class="num">${percent(p)}</span></span></div>
 <div class="actions">
+<span class="card-pay-icons" aria-label="منصات الدفع المتاحة">${normalizeMethods(c.methods).map(m=>`<span title="${payMeta(m.platform).name}">${payIcon(m.platform,"mini")}</span>`).join("")}</span>
 ${done?`<span class="act settled-badge" aria-label="تم السداد">${ICONS.check}<span>تم السداد</span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>`}
 <span class="actions-spacer"></span>
 ${done?"":`<button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span class="num">${fmt(c.likes)}</span></button>`}
@@ -358,14 +464,9 @@ openModal(`<h2>نشر حالة دين</h2><p>كن صادقًا ومحددًا. �
 <button class="btn" id="ncProofBtn" type="button">اختيار وثيقة</button>
 <input type="file" id="ncProof" accept="image/*,.pdf" class="hidden-file" hidden>
 <div id="ncProofPreview"></div></div>
-<h3>وسائل الاستلام</h3><div class="checks">${METHODS.map(m=>
-`<label><input type="checkbox" name="ncMethod" value="${m}" ${u.methods.some(x=>x.type===m)?"checked":""}>${m}</label>`).join("")}</div>
-<div id="ncDetails"></div>
+<h3 class="pay-title">وسائل الاستلام المباشرة</h3><p class="fine">لا يمكن نشر الحالة دون وسيلة رسمية واحدة على الأقل.</p>${payEditorHTML("nc")}
 <button class="btn primary wide" type="submit">نشر الحالة</button></form>`);
-const draw=()=>{$("#ncDetails").innerHTML=$$('input[name=ncMethod]:checked').map(c=>{
-const old=u.methods.find(x=>x.type===c.value);
-return `<label>${c.value}<input data-ncm="${c.value}" value="${esc(old?.detail||"")}" placeholder="البيانات"></label>`}).join("")};
-$$('input[name=ncMethod]').forEach(c=>c.onchange=draw);draw();
+const ncPayEditor=bindPayEditor("nc",u.methods);
 let ncZakat=false,ncProof=null;
 $$("[data-zakat]").forEach(b=>b.onclick=()=>{ncZakat=b.dataset.zakat==="yes";
 $$("[data-zakat]").forEach(x=>x.classList.toggle("on",x===b))});
@@ -376,42 +477,79 @@ const r=new FileReader();r.onload=()=>{ncProof={name:f.name,type:f.type,data:r.r
 $("#ncProofPreview").innerHTML=f.type.startsWith("image/")?`<img class="proof-preview" src="${r.result}" alt="معاينة الوثيقة"><p class="fine">${esc(f.name)}</p>`:`<p class="fine">تم اختيار: ${esc(f.name)}</p>`};
 r.readAsDataURL(f)};
 $("#caseForm").onsubmit=e=>{e.preventDefault();
-const methods=$$("[data-ncm]").map(i=>({type:i.dataset.ncm,detail:i.value.trim()})).filter(m=>m.detail);
-if(!methods.length)return toast("اختر وسيلة استلام واحدة على الأقل مع بياناتها");
+const methods=ncPayEditor.get();
+if(!methods.length)return toast("أضف وسيلة استلام رسمية واحدة على الأقل قبل نشر الحالة");
 cases.unshift({id:uid(),owner:u.email,name:u.name,country:u.country||"—",city:$("#ncCity").value.trim(),
 title:$("#ncTitle").value.trim(),story:$("#ncStory").value.trim(),amount:+$("#ncAmount").value,raised:0,
 currency:"$",verified:false,phone:u.phone,phonePublic:u.phonePublic,photo:u.photo,methods,
 likes:0,dwellReads:0,zakat:ncZakat,dueDate:$("#ncDue").value?new Date($("#ncDue").value+"T12:00:00").getTime():null,proof:ncProof,updates:[],likedBy:[],comments:[],created:Date.now()});
 saveCases();closeModal();refresh();toast("نُشرت حالتك وهي قيد التحقق")}};
 
-/* Donate (Phase 5) */
-function methodLink(m,c){const d=String(m.detail||"").trim();
-if(m.type==="PayPal")return d.startsWith("http")?d:"https://"+d.replace(/^\/+/, "");
-if(m.type==="Stripe")return d.startsWith("http")?d:"https://"+d.replace(/^\/+/, "");
-if(m.type==="واتساب"){const n=(d||c.phone||"").replace(/\D/g,"");return n?"https://wa.me/"+n:null}
-if(m.type==="محفظة جوال"&&c.phonePublic&&c.phone)return "https://wa.me/"+c.phone.replace(/\D/g,"");
-return null}
-function methodLinkLabel(m){return m.type==="واتساب"||m.type==="محفظة جوال"?"التبرع عبر واتساب":
-m.type==="PayPal"?"التبرع عبر PayPal":m.type==="Stripe"?"التبرع عبر Stripe":"فتح رابط التبرع"}
-function donateModal(c){const remain=c.amount-c.raised;
-openModal(`<h2>تبرع مباشر</h2><p><b>${esc(c.title)}</b> — ${esc(c.name)}<br>
-المتبقي لإكمال السداد: <b class="num">${money(remain)}</b>. التحويل يصل صاحب الحالة مباشرة.</p>
-${c.methods.map((m,i)=>{const link=methodLink(m,c);return `<div class="method">
-<span><b>${esc(m.type)}</b><br><code>${esc(m.detail)}</code></span>
-<span>${link?`<a class="btn small primary donate-link" href="${esc(link)}" target="_blank" rel="noopener">${methodLinkLabel(m)}</a>`:""}
-<button class="btn small" type="button" data-copy="${esc(m.detail)}">نسخ</button></span></div>`}).join("")}
-<form id="donateForm">
-<label>مبلغ تبرعك ($)<input id="dnAmount" type="number" min="1" max="${remain}" value="${Math.min(25,remain)}" required></label>
-<label>وسيلة التحويل<select id="dnMethod">${c.methods.map(m=>`<option>${esc(m.type)}</option>`).join("")}</select></label>
-<label>رقم العملية / ملاحظة (اختياري)<input id="dnRef" placeholder="مثال: آخر 4 أرقام من العملية"></label>
-<button class="btn primary wide" type="submit">حوّلت، سجّل تبرعي</button>
-<p class="fine">سيظهر تبرعك «قيد التأكيد» حتى يؤكده صاحب الحالة من لوحته، ثم يُحتسب في شريط التقدم.</p></form>`);
-$$("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast("نُسخت البيانات")}catch{toast(b.dataset.copy)}});
-$("#donateForm").onsubmit=e=>{e.preventDefault();
-const d={id:uid(),caseId:c.id,from:me().email,fromName:me().name,to:c.owner,
-amount:+$("#dnAmount").value,method:$("#dnMethod").value,ref:$("#dnRef").value.trim(),
-status:"pending",at:Date.now()};
-donations.push(d);saveAll();receiptModal(d,c);refresh();toast("سُجل تبرعك قيد التأكيد، جزاك الله خيرًا")}}
+/* Donate: Smart Direct Pay bottom sheet */
+async function copyText(v,label="تم النسخ"){try{await navigator.clipboard.writeText(v);toast(label)}catch{toast(v)}}
+function donateModal(c){const remain=Math.max(0,c.amount-c.raised),methods=normalizeMethods(c.methods);
+let amount=Math.min(25,remain),selected=0;
+openModal(`<div class="sheet-handle" aria-hidden="true"></div>
+<h2>تبرع مباشر ذكي</h2><p class="donate-case"><b>${esc(c.title)}</b> — ${esc(c.name)}<br>
+المتبقي لإكمال السداد: <b class="num">${money(remain)}</b></p>
+<div id="donateSteps">
+<section class="donate-step"><h3><span>1</span> اختر المبلغ</h3>
+<div class="amount-chips">${[10,25,50,100].filter(a=>a<=remain).map(a=>`<button type="button" data-amount="${a}" class="${a===amount?"on":""}">${money(a)}</button>`).join("")}
+<button type="button" data-amount="${remain}" class="${remain===amount?"on":""}">المبلغ المتبقي ${money(remain)}</button>
+<button type="button" data-amount="custom">مخصص</button></div>
+<label class="fld" id="customAmountWrap" hidden><span>المبلغ المخصص ($)</span>
+<input id="dnCustom" type="number" inputmode="decimal" min="1" max="${remain}" placeholder="50"></label></section>
+<section class="donate-step"><h3><span>2</span> اختر منصة الدفع الرسمية</h3>
+<div class="pay-grid">${methods.map((m,i)=>{const x=payMeta(m.platform);return `<button type="button" class="pay-card ${i===0?"on":""}" data-pay-index="${i}" role="radio" aria-checked="${i===0}">
+${payIcon(m.platform)}<span class="pay-card-txt"><b>${x.name}</b><small>${x.desc}</small></span><i class="radio-dot"></i></button>`}).join("")}</div></section>
+<section class="donate-step"><h3><span>3</span> تابع بأمان</h3><div id="smartAction"></div>
+<p class="trust-line">الدفع يتم مباشرة عبر المنصة الرسمية المختارة — لا نحتفظ بأي بطاقات أو أموال.</p></section></div>
+<section id="donateConfirm" hidden><h3 id="confirmTitle"></h3>
+<p class="fine">بعد إتمام التحويل في المنصة الرسمية، سجّل مساهمتك هنا ليؤكدها صاحب الحالة من لوحته.</p>
+<label class="fld"><span>رقم / مرجع العملية (اختياري)</span><input id="dnRef" placeholder="مرجع العملية"></label>
+<label class="anon-row"><input type="checkbox" id="dnAnon"> إخفاء اسمي (فاعل خير)</label>
+<button class="btn primary wide smart-main" id="dnSent" type="button">نعم، أرسلت التحويل</button>
+<button class="btn ghost wide" id="dnBack" type="button">العودة لاختيار طريقة أخرى</button></section>`,"donate-sheet");
+const actionBox=$("#smartAction");
+const showConfirm=()=>{const m=methods[selected];
+ $("#confirmTitle").textContent="هل أتممت التحويل عبر "+payMeta(m.platform).name+" بمبلغ "+moneyText(amount)+"؟";
+ $("#donateSteps").hidden=true;$("#donateConfirm").hidden=false;
+ document.querySelector(".modal").scrollTo({top:0,behavior:"smooth"})};
+const renderAction=()=>{const m=methods[selected];if(!m){actionBox.innerHTML='<p class="error">لا توجد وسيلة دفع رسمية مرتبطة بهذه الحالة بعد.</p>';return}
+ const url=payUrl(m,amount),name=payMeta(m.platform).name;let extra="",label="",href=url;
+ if(m.platform==="paypal")label=`المتابعة عبر PayPal — ${moneyText(amount)} ↗`;
+ if(m.platform==="binance"&&m.mode==="link")label="فتح تطبيق Binance Pay ↗";
+ if(m.platform==="binance"&&m.mode==="id"){label="فتح Binance لإكمال التحويل ↗";
+  extra=`<div class="binance-id"><span>Binance Pay ID</span><code dir="ltr">${esc(m.payId)}</code>
+  <button type="button" class="btn" id="copyBinance">نسخ Binance ID</button>
+  ${m.qr?`<img class="qr-full" src="${m.qr}" alt="Binance Pay QR">`:""}</div>`}
+ if(m.platform==="stripe")label="الدفع عبر Stripe Checkout ↗";
+ if(m.platform==="wise")label="المتابعة عبر Wise ↗";
+ if(m.platform==="revolut")label="المتابعة عبر Revolut ↗";
+ if(m.platform==="bank"){label="نسخ IBAN والمتابعة";
+  extra=`<div class="bank-box"><p><b>${esc(m.bankName)}</b> · ${esc(m.holder)}</p>
+  <div class="copy-row"><code dir="ltr">${esc(m.iban)}</code><button type="button" class="btn small" data-copy-val="${esc(m.iban)}">نسخ IBAN</button></div>
+  <div class="copy-row"><span>${esc(m.holder)}</span><button type="button" class="btn small" data-copy-val="${esc(m.holder)}">نسخ الاسم</button></div>
+  ${m.swift?`<div class="copy-row"><code dir="ltr">${esc(m.swift)}</code><button type="button" class="btn small" data-copy-val="${esc(m.swift)}">نسخ SWIFT</button></div>`:""}</div>`}
+ actionBox.innerHTML=extra+(m.platform==="bank"
+  ?`<button type="button" class="btn primary wide smart-main" id="smartGo">${label}</button>`
+  :`<a class="btn primary wide smart-main" id="smartGo" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+ actionBox.querySelectorAll("[data-copy-val]").forEach(b=>b.onclick=()=>copyText(b.dataset.copyVal));
+ const cb=$("#copyBinance");if(cb)cb.onclick=()=>copyText(m.payId,"تم نسخ Binance ID");
+ $("#smartGo").onclick=async()=>{if(m.platform==="bank")await copyText(m.iban,"تم نسخ IBAN");setTimeout(showConfirm,250)}};
+$$("[data-amount]").forEach(b=>b.onclick=()=>{$$("[data-amount]").forEach(x=>x.classList.toggle("on",x===b));
+ if(b.dataset.amount==="custom"){$("#customAmountWrap").hidden=false;$("#dnCustom").focus()}
+ else{$("#customAmountWrap").hidden=true;amount=+b.dataset.amount;renderAction()}});
+$("#dnCustom").oninput=e=>{amount=Math.min(remain,Math.max(0,Number(e.target.value)||0));renderAction()};
+$$("[data-pay-index]").forEach(b=>b.onclick=()=>{selected=+b.dataset.payIndex;
+ $$("[data-pay-index]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b)});renderAction()});
+$("#dnBack").onclick=()=>{$("#donateConfirm").hidden=true;$("#donateSteps").hidden=false};
+$("#dnSent").onclick=()=>{if(!amount||amount>remain)return toast("اختر مبلغًا صحيحًا لا يتجاوز المتبقي");
+ const m=methods[selected],anon=$("#dnAnon").checked;
+ const d={id:uid(),caseId:c.id,from:me().email,fromName:anon?"فاعل خير":me().name,to:c.owner,
+ amount,method:payMeta(m.platform).name,ref:$("#dnRef").value.trim(),status:"pending",at:Date.now()};
+ donations.push(d);saveAll();receiptModal(d,c);refresh();toast("سُجل تبرعك قيد التأكيد، جزاك الله خيرًا")};
+renderAction()}
 function receiptModal(d,c){openModal(`<h2>إيصال تبرع</h2><div class="receipt">
 <p><b>Klear</b> — إيصال ${d.status==="confirmed"?"مؤكد":"قيد التأكيد"}</p>
 <p>الحالة: ${esc(c.title)}<br>المتبرع: ${esc(d.fromName)}<br>
