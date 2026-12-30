@@ -26,15 +26,19 @@ border-radius:999px;padding:10px 20px;cursor:pointer;font-weight:600;transition:
 .btn.wide{width:100%;margin-top:10px}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .error{color:var(--danger);min-height:1.4em}.fine{font-size:12.5px;color:var(--text-muted)}
 /* Auth */
-.auth-wrap{min-height:100dvh;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;
-max-width:1080px;margin:auto;padding:36px 22px}
-.brand-row{display:flex;align-items:center;gap:14px}.brand-row h1{font-size:44px;letter-spacing:.5px;margin:0}
-.brand-row p{margin:0}.brand-row.small strong{font-size:20px}
+.auth-wrap{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;
+width:min(1080px,100%);margin-inline:auto;padding:36px clamp(24px,4vw,44px);overflow-x:clip}
+.auth-wrap>*{min-width:0}
+.auth-hero{min-width:0;padding-inline-start:6px}
+.brand-row{display:flex;align-items:center;gap:14px;min-width:0}.brand-row h1{font-size:44px;letter-spacing:.5px;margin:0}
+.brand-row>div{min-width:0}
+.brand-row p{margin:0;overflow-wrap:break-word}.brand-row.small strong{font-size:20px}
 .logo svg{width:56px;height:56px;display:block}.brand-row.small .logo svg{width:36px;height:36px}
-.typewriter{font-size:22px;color:var(--text-primary);min-height:2.2em;margin:26px 0 8px}
+.typewriter{font-size:22px;color:var(--text-primary);min-height:2.2em;margin:26px 0 8px;overflow-wrap:break-word}
 .caret{display:inline-block;width:2px;height:1em;background:#fff;vertical-align:-2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.hero-points{color:var(--text-secondary);padding-inline-start:20px}
+.hero-points{color:var(--text-secondary);padding-inline-start:26px;margin-inline:0;list-style-position:outside}
+.hero-points li{padding-inline-start:4px;overflow-wrap:break-word}
 .auth-card{background:var(--bg-surface);border-radius:22px;padding:26px;position:relative}
 .beam{border:1px solid var(--border-subtle);overflow:hidden}
 .beam::before{content:"";position:absolute;inset:-40%;pointer-events:none;
@@ -130,7 +134,7 @@ padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:0 14px 40px rgb
 .receipt{background:#fff;color:#111;border-radius:14px;padding:20px}
 .receipt p{color:#333}
 @media(max-width:820px){
-.auth-wrap{grid-template-columns:1fr;gap:22px;padding-top:26px}.brand-row h1{font-size:36px}
+.auth-wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding:26px 24px 36px}.brand-row h1{font-size:36px}
 .typewriter{font-size:19px;min-height:0}.dash-grid{grid-template-columns:1fr}
 .cards{grid-template-columns:1fr}.filters{width:100%}.filters input,.filters select{flex:1;min-width:140px}
 .main-nav{order:3;width:100%;margin:0;justify-content:center}.topbar{gap:9px;padding:10px 12px}
