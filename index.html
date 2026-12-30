@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klear — منصة سداد الديون والتكافل المالي</title>
+<meta name="description" content="Klear منصة اجتماعية إنسانية موثقة لسداد الديون والتكافل المالي المباشر، مدعومة بمساعد التحقق Kora AI.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<!-- ===== Auth ===== -->
+<section id="authView" class="auth-wrap">
+  <div class="auth-hero">
+    <div class="brand-row">
+      <span class="logo" id="logoMain" aria-label="Klear"></span>
+      <div><h1>Klear</h1><p>سداد الديون والتكافل المالي المباشر</p></div>
+    </div>
+    <p class="typewriter"><span id="typeText"></span><span class="caret"></span></p>
+    <ul class="hero-points">
+      <li>حالات موثقة بشارة تحقق واضحة</li>
+      <li>تبرع مباشر لصاحب الحالة دون وسيط</li>
+      <li>Kora AI يتحقق من مصداقية المنشورات</li>
+    </ul>
+  </div>
+  <div class="auth-card beam">
+    <div class="tabs" role="tablist">
+      <button id="tabLogin" class="tab active" type="button">تسجيل الدخول</button>
+      <button id="tabRegister" class="tab" type="button">إنشاء حساب</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label id="nameField" hidden>الاسم الكامل<input id="authName" type="text" autocomplete="name" placeholder="مثال: أحمد محمد"></label>
+      <label>البريد الإلكتروني<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com" dir="ltr"></label>
+      <label>كلمة المرور<input id="authPass" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+      <p id="authError" class="error" role="alert"></p>
+      <button class="btn primary wide" type="submit" id="authSubmit">دخول إلى Klear</button>
+      <button class="btn ghost wide" type="button" id="demoBtn">تجربة فورية بحساب تجريبي</button>
+      <p class="fine">نسخة تجريبية تحفظ البيانات على جهازك فقط. لا تستخدم كلمة مرور حقيقية مهمة.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ===== App ===== -->
+<div id="appView" hidden>
+  <header class="topbar">
+    <div class="brand-row small"><span class="logo" id="logoTop"></span><strong>Klear</strong></div>
+    <nav class="main-nav" aria-label="التنقل الرئيسي">
+      <button data-view="feed" class="nav-btn active" type="button">الحالات</button>
+      <button data-view="settled" class="nav-btn" type="button">تم سدادها</button>
+      <button data-view="dashboard" class="nav-btn" type="button">لوحتي</button>
+      <button data-view="admin" class="nav-btn" id="adminNav" type="button" hidden>الإدارة</button>
+    </nav>
+    <div class="top-actions">
+      <button class="btn small" id="newCaseBtn" type="button">+ حالة جديدة</button>
+      <button class="avatar-btn" id="profileBtn" type="button" aria-label="ملفي الشخصي"><span id="avatarTxt">؟</span></button>
+      <button class="btn small ghost" id="logoutBtn" type="button">خروج</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-feed" class="view">
+      <div class="feed-head">
+        <div><h2>حالات تحتاج تكافلكم</h2><p>كل حالة تعرض المبلغ، ما جُمع، ووسائل الاستلام المباشرة بعد التحقق.</p></div>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="ابحث عن حالة أو مدينة…">
+          <select id="filterSelect" aria-label="تصفية الحالات">
+            <option value="all">كل الحالات</option><option value="verified">الموثقة فقط</option>
+            <option value="urgent">الأكثر إلحاحًا</option><option value="near">قاربت الاكتمال</option>
+          </select>
+        </div>
+      </div>
+      <div id="feedList" class="cards"></div>
+      <p id="feedEmpty" class="empty" hidden>لا توجد حالات مطابقة الآن.</p>
+    </section>
+
+    <section id="view-settled" class="view" hidden>
+      <h2>حالات تم سدادها</h2><p class="sub">قصص اكتملت بفضل المتكافلين، وتُقفل تلقائيًا عند بلوغ 100%.</p>
+      <div id="settledList" class="cards"></div>
+      <p id="settledEmpty" class="empty" hidden>لا توجد حالات مسددة بعد.</p>
+    </section>
+
+    <section id="view-dashboard" class="view" hidden>
+      <h2>لوحة التحكم</h2>
+      <div id="kpiGrid" class="kpis"></div>
+      <div class="dash-grid">
+        <article class="panel"><h3>نشاط التبرعات</h3><canvas id="chart" width="640" height="260" aria-label="رسم بياني لنشاط التبرعات"></canvas></article>
+        <article class="panel"><h3>مدرب Kora</h3><div id="coachBox"></div>
+          <button class="btn" id="coachBtn" type="button">نصيحة جديدة من Kora</button></article>
+      </div>
+      <article class="panel"><h3>صندوق تأكيد التحويلات الواردة لحالاتي</h3><div id="pendingBox"></div></article>
+      <article class="panel"><h3>حالاتي</h3><div id="myCases"></div></article>
+      <article class="panel"><h3>تبرعاتي وإيصالاتي</h3><div id="myDonations"></div></article>
+    </section>
+
+    <section id="view-admin" class="view" hidden>
+      <h2>إدارة المنصة</h2><div id="adminBox"></div>
+    </section>
+  </main>
+  <footer class="footer">Klear — تكافل مباشر وموثق · Kora AI للتحقق والتوجيه</footer>
+</div>
+
+<!-- Kora -->
+<button id="koraFab" class="kora-fab" type="button" aria-label="مساعد Kora AI" hidden><span id="koraLogo"></span></button>
+<div id="koraPop" class="kora-pop" hidden role="dialog" aria-label="Kora AI">
+  <div class="kora-head"><span id="koraLogo2"></span><div><strong>Kora AI</strong><small>التحقق والتوجيه داخل Klear</small></div>
+  <button class="icon-btn" id="koraClose" type="button" aria-label="إغلاق">✕</button></div>
+  <div id="koraMsgs" class="kora-msgs"></div>
+  <div class="chips">
+    <button type="button" data-chip="verify">تحقق من حالة</button>
+    <button type="button" data-chip="donate">كيف أتبرع بأمان؟</button>
+    <button type="button" data-chip="publish">كيف أنشر حالتي؟</button>
+    <button type="button" data-chip="web">بحث ويب عن حالة</button>
+  </div>
+  <form id="koraForm" class="kora-form"><input id="koraInput" placeholder="اسأل Kora أي سؤال…"><button class="btn primary" type="submit">إرسال</button></form>
+</div>
+
+<!-- Generic modal -->
+<div id="modalBack" class="modal-back" hidden><div class="modal" role="dialog" aria-modal="true">
+  <button class="icon-btn modal-x" id="modalClose" type="button" aria-label="إغلاق">✕</button>
+  <div id="modalBody"></div>
+</div></div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
