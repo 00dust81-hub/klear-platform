@@ -2,7 +2,8 @@
 /* Klear + Kora AI — localStorage MVP (8 phases) */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=n=>Number(n||0).toLocaleString("ar-EG");
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+const fmtDate=(d,o)=>new Date(d).toLocaleDateString("ar-u-nu-latn",o);
 const money=(n,c)=>fmt(n)+" "+(c||"$");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
@@ -20,7 +21,7 @@ globe:ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7
 shield:ico('<path d="M12 3 5 6v6c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6Z"/><path d="m9 12 2 2 4-4"/>'),
 bell:ico('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),pin:ico('<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'),cam:ico('<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/>'),phone:ico('<path d="M5 4h4l1.5 5L8 11a13 13 0 0 0 5 5l2-2.5 5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/>'),flag:ico('<path d="M5 21V4h11l-2 4 2 4H5"/>'),heart:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/>')};
 
-const METHODS=["تحويل بنكي","محفظة جوال","PayPal","USDT","Western Union","نقدًا باليد"];
+const METHODS=["تحويل بنكي","محفظة جوال","واتساب","PayPal","Stripe","USDT","Western Union","نقدًا باليد"];
 const seedCases=[
 {id:"c1",owner:"demo@klear.app",name:"أبو سامي",country:"فلسطين",city:"غزة",title:"دين علاج ودواء شهري",story:"أب لثلاثة أطفال، تراكم دين الصيدلية بعد عملية جراحية. أحتاج سداد المبلغ المتبقي لاستئناف العلاج دون انقطاع.",amount:1200,raised:860,currency:"$",verified:true,phone:"+970 59 000 0001",phonePublic:true,methods:[{type:"محفظة جوال",detail:"0590000001"},{type:"PayPal",detail:"paypal.me/abusami"}],likes:42,likedBy:[],comments:[{name:"أم ليلى",text:"بارك الله في كل من ساهم، قربنا نكمل.",at:Date.now()-864e5}],created:Date.now()-6*864e5},
 {id:"c2",owner:"sara@example.com",name:"سارة م.",country:"الأردن",city:"عمّان",title:"رسوم جامعية متأخرة",story:"طالبة تمريض في السنة الأخيرة، مهددة بإيقاف التسجيل بسبب رسوم فصلين. أي مساهمة تقربني من التخرج.",amount:2400,raised:410,currency:"$",verified:true,phone:"",phonePublic:false,methods:[{type:"تحويل بنكي",detail:"IBAN: JO00 0000 0000 0000"},{type:"USDT",detail:"TXyzDemoWalletAddress"}],likes:18,likedBy:[],comments:[],created:Date.now()-3*864e5},
@@ -73,14 +74,16 @@ if(u.pass!==pass)return err("كلمة المرور غير صحيحة.");
 session=email;store.set("klear_session",session);enterApp();toast("أهلًا بعودتك، "+u.name)}};
 $("#demoBtn").onclick=()=>{let u=users.find(u=>u.email==="demo@klear.app");
 if(!u){u={name:"زائر تجريبي",email:"demo@klear.app",pass:"demo123",country:"فلسطين",phone:"+970 59 111 2222",
-phonePublic:true,photo:"",methods:[{type:"محفظة جوال",detail:"0591112222"}],role:"admin",profileDone:true};
+phonePublic:false,photo:"",methods:[{type:"محفظة جوال",detail:"0591112222"}],role:"user",profileDone:true};
 users.push(u);saveAll()}
-session=u.email;store.set("klear_session",session);enterApp();toast("دخلت بالحساب التجريبي (صلاحيات إدارة للعرض)")};
+if(u.role!=="user"||u.phonePublic){u.role="user";u.phonePublic=false;saveAll()}
+session=u.email;store.set("klear_session",session);enterApp();toast("دخلت بالحساب التجريبي")};
 $("#logoutBtn").onclick=()=>{session=null;store.set("klear_session",null);location.reload()};
 
 function enterApp(){const u=me();if(!u)return;
 $("#authView").hidden=true;$("#appView").hidden=false;$("#koraFab").hidden=false;
 $("#adminNav").hidden=u.role!=="admin";
+if(u.role!=="admin"){$("#view-admin").hidden=true;$("#adminBox").innerHTML=""}
 $("#avatarTxt").innerHTML=u.photo?`<img src="${u.photo}" alt="">`:esc(u.name.trim()[0]||"؟");
 renderFeed();renderSettled();renderDashboard();renderAdmin();
 if(!u.profileDone)onboarding()}
@@ -125,8 +128,8 @@ openModal(`<div class="wiz">
 <label class="fld"><span>رقم الهاتف</span><input id="pfPhone" class="num" value="${esc(u.phone)}" placeholder="+970 …" dir="ltr"></label>
 <div class="privacy-card"><p>هل تريد جعل رقم هاتفك علنياً أم شخصياً؟</p>
 <div class="segmented" role="radiogroup" aria-label="خصوصية الهاتف">
-<button type="button" data-priv="public" class="${u.phonePublic?"on":""}">علني (يظهر في ملفك)</button>
-<button type="button" data-priv="private" class="${u.phonePublic?"":"on"}">شخصي (مخفي عن الجميع)</button></div></div>
+<button type="button" data-priv="public" class="${u.profileDone&&u.phonePublic?"on":""}">علني (يظهر في ملفك)</button>
+<button type="button" data-priv="private" class="${u.profileDone&&u.phonePublic?"":"on"}">شخصي (مخفي عن الجميع)</button></div></div>
 <button type="button" class="expand-btn" id="payToggle">+ إضافة رابط Stripe أو IBAN للاستلام المباشر (اختياري الآن)</button>
 <div id="payBox" hidden>
 <label class="fld"><span>رابط Stripe أو IBAN</span><input id="pfPay" dir="ltr" placeholder="https://buy.stripe.com/… أو IBAN"></label>
@@ -141,7 +144,7 @@ openModal(`<div class="wiz">
 <button class="btn primary" type="button" id="wizNext">متابعة</button>
 </div></div>`);
 document.querySelector(".modal").classList.add("wiz-modal");
-let photoData=u.photo||"",phonePublic=!!u.phonePublic,step=1;
+let photoData=u.photo||"",phonePublic=u.profileDone?!!u.phonePublic:false,step=1;
 const setStep=n=>{step=n;$("#wizStep1").hidden=n!==1;$("#wizStep2").hidden=n!==2;
 $("#wp1").classList.toggle("on",n>=1);$("#wp2").classList.toggle("on",n>=2);
 $("#wizBack").hidden=n===1;$("#skipProfile").hidden=n===2;
@@ -181,13 +184,13 @@ $("#payError").textContent="رابط غير موثوق: يُقبل Stripe أو P
 u.name=$("#pfName").value.trim()||u.name;u.country=$("#pfCountry").value;
 u.phone=$("#pfPhone").value.trim();u.phonePublic=phonePublic;u.photo=photoData;
 u.methods=$$("[data-method]").map(i=>({type:i.dataset.method,detail:i.value.trim()})).filter(m=>m.detail);
-if(pay)u.methods.unshift({type:pay.startsWith("http")?"Stripe":"تحويل بنكي",detail:pay});
+if(pay)u.methods.unshift({type:pay.includes("paypal.me")?"PayPal":pay.includes("buy.stripe.com")?"Stripe":"تحويل بنكي",detail:pay});
 u.profileDone=true;saveAll();closeModal();enterApp();toast("اكتمل ملفك الشخصي")}}
 
 $("#profileBtn").onclick=onboarding;
 
 /* Navigation */
-$$(".nav-btn").forEach(b=>b.onclick=()=>{$$(".nav-btn").forEach(x=>x.classList.toggle("active",x===b));
+$$(".nav-btn").forEach(b=>b.onclick=()=>{if(b.dataset.view==="admin"&&me()?.role!=="admin")return;$$(".nav-btn").forEach(x=>x.classList.toggle("active",x===b));
 ["feed","settled","dashboard","admin"].forEach(v=>$("#view-"+v).hidden=v!==b.dataset.view);
 if(b.dataset.view==="dashboard")renderDashboard();if(b.dataset.view==="admin")renderAdmin();
 scrollTo({top:0,behavior:"smooth"})});
@@ -206,14 +209,14 @@ ${c.phonePublic&&c.phone?`<p class="meta"><span dir="ltr">${esc(c.phone)}</span>
 <div class="amounts"><span>جُمع <b class="num">${money(c.raised,c.currency)}</b></span>
 <span class="num">${p}%</span><span>الهدف <b class="num">${money(c.amount,c.currency)}</b></span></div>
 <div class="actions">
-<button class="act donate" data-act="donate" ${done?"disabled":""}>${ICONS.heart}${done?"اكتملت":"تبرع مباشر"}</button>
-<button class="act ${liked?"on":""}" data-act="like">${ICONS.like}<span class="num">${fmt(c.likes)}</span></button>
+${done?`<span class="act settled-badge" aria-label="تم السداد 100%">${ICONS.shield}<span>تم السداد <span class="num">100%</span></span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>
+<button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span class="num">${fmt(c.likes)}</span></button>`}
 <button class="act" data-act="comment">${ICONS.comment}<span class="num">${fmt(c.comments.length)}</span></button>
 <button class="act" data-act="share" aria-label="مشاركة">${ICONS.share}</button>
 <button class="act" data-act="kora" aria-label="Kora AI">${ICONS.shield}</button>
 <button class="act" data-act="report" aria-label="بلاغ">${ICONS.flag}</button></div>
 <div class="comments" ${openComments.has(c.id)?"":"hidden"}>
-${c.comments.map(cm=>`<div class="comment"><b>${esc(cm.name)}</b> <small>${new Date(cm.at).toLocaleDateString("ar")}</small><br>${esc(cm.text)}</div>`).join("")||'<p class="meta">لا تعليقات بعد، كن أول من يشجع.</p>'}
+${c.comments.map(cm=>`<div class="comment"><b>${esc(cm.name)}</b> <small>${fmtDate(cm.at)}</small><br>${esc(cm.text)}</div>`).join("")||'<p class="meta">لا تعليقات بعد، كن أول من يشجع.</p>'}
 <form class="comment-form" data-comment="${c.id}"><input placeholder="اكتب تعليقًا مشجعًا…" required maxlength="300">
 <button class="btn small primary" type="submit">نشر</button></form></div></article>`}
 function translateDemo(t){return "[EN demo translation] "+t.replace(/دين/g,"debt").replace(/علاج/g,"treatment")+" — (ترجمة تجريبية داخل النسخة الأولية)"}
@@ -280,16 +283,20 @@ likes:0,likedBy:[],comments:[],created:Date.now()});
 saveCases();closeModal();refresh();toast("نُشرت حالتك وهي قيد التحقق")}};
 
 /* Donate (Phase 5) */
-function methodLink(m,c){const d=m.detail;
-if(m.type==="PayPal")return d.startsWith("http")?d:"https://"+d;
+function methodLink(m,c){const d=String(m.detail||"").trim();
+if(m.type==="PayPal")return d.startsWith("http")?d:"https://"+d.replace(/^\/+/, "");
+if(m.type==="Stripe")return d.startsWith("http")?d:"https://"+d.replace(/^\/+/, "");
+if(m.type==="واتساب"){const n=(d||c.phone||"").replace(/\D/g,"");return n?"https://wa.me/"+n:null}
 if(m.type==="محفظة جوال"&&c.phonePublic&&c.phone)return "https://wa.me/"+c.phone.replace(/\D/g,"");
 return null}
+function methodLinkLabel(m){return m.type==="واتساب"||m.type==="محفظة جوال"?"التبرع عبر واتساب":
+m.type==="PayPal"?"التبرع عبر PayPal":m.type==="Stripe"?"التبرع عبر Stripe":"فتح رابط التبرع"}
 function donateModal(c){const remain=c.amount-c.raised;
 openModal(`<h2>تبرع مباشر</h2><p><b>${esc(c.title)}</b> — ${esc(c.name)}<br>
 المتبقي لإكمال السداد: <b class="num">${money(remain,c.currency)}</b>. التحويل يصل صاحب الحالة مباشرة.</p>
 ${c.methods.map((m,i)=>{const link=methodLink(m,c);return `<div class="method">
 <span><b>${esc(m.type)}</b><br><code>${esc(m.detail)}</code></span>
-<span>${link?`<a class="btn small primary" href="${esc(link)}" target="_blank" rel="noopener">فتح الرابط</a>`:""}
+<span>${link?`<a class="btn small primary donate-link" href="${esc(link)}" target="_blank" rel="noopener">${methodLinkLabel(m)}</a>`:""}
 <button class="btn small" type="button" data-copy="${esc(m.detail)}">نسخ</button></span></div>`}).join("")}
 <form id="donateForm">
 <label>مبلغ تبرعك ($)<input id="dnAmount" type="number" min="1" max="${remain}" value="${Math.min(25,remain)}" required></label>
@@ -307,7 +314,7 @@ function receiptModal(d,c){openModal(`<h2>إيصال تبرع</h2><div class="re
 <p><b>Klear</b> — إيصال ${d.status==="confirmed"?"مؤكد":"قيد التأكيد"}</p>
 <p>الحالة: ${esc(c.title)}<br>المتبرع: ${esc(d.fromName)}<br>
 المبلغ: <b>${money(d.amount,c.currency)}</b> عبر ${esc(d.method)}<br>
-التاريخ: ${new Date(d.at).toLocaleString("ar")}<br>رقم الإيصال: <span dir="ltr">${d.id}</span></p></div>
+التاريخ: ${new Date(d.at).toLocaleString("ar-u-nu-latn")}<br>رقم الإيصال: <span dir="ltr">${d.id}</span></p></div>
 <button class="btn primary wide" id="dlReceipt" type="button">تنزيل الإيصال</button>
 <button class="btn ghost wide" onclick="window.print()" type="button">طباعة</button>`);
 $("#dlReceipt").onclick=()=>{const blob=new Blob([`Klear receipt ${d.id}\n${c.title}\n${d.amount} via ${d.method}\n${new Date(d.at).toISOString()}`],{type:"text/plain"});
@@ -349,14 +356,20 @@ return `<div class="row"><span><b class="num">${money(d.amount)}</b> لـ«${esc
 $$("[data-receipt]").forEach(b=>b.onclick=()=>{const d=donations.find(x=>x.id===b.dataset.receipt);
 receiptModal(d,cases.find(c=>c.id===d.caseId)||{title:"حالة",currency:"$"})})}
 function drawChart(){const cv=$("#chart");if(!cv)return;const ctx=cv.getContext("2d");
-const days=[...Array(7)].map((_,i)=>{const day=new Date();day.setDate(day.getDate()-(6-i));
-return{label:day.toLocaleDateString("ar",{weekday:"short"}),
-v:donations.filter(d=>new Date(d.at).toDateString()===day.toDateString()).reduce((s,d)=>s+d.amount,0)+[40,65,30,90,55,120,75][i]}});
-const max=Math.max(...days.map(d=>d.v),1);ctx.clearRect(0,0,cv.width,cv.height);
-days.forEach((d,i)=>{const w=cv.width/7,h=(cv.height-56)*d.v/max,x=i*w+w*.22,y=cv.height-34-h;
-ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(x,y,w*.56,h,7);ctx.fill();
-ctx.fillStyle="#A1A1AA";ctx.font="15px system-ui";ctx.textAlign="center";
-ctx.fillText(d.label,i*w+w/2,cv.height-10);ctx.fillText("$"+d.v,i*w+w/2,y-7)})}
+const days=[...Array(7)].map((_,i)=>{const day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()-(6-i));
+const next=new Date(day);next.setDate(next.getDate()+1);
+return{label:fmtDate(day,{weekday:"short"}),date:fmt(day.getDate()),
+v:donations.filter(d=>d.status==="confirmed"&&d.at>=day.getTime()&&d.at<next.getTime()).reduce((s,d)=>s+Number(d.amount||0),0)}});
+const max=Math.max(...days.map(d=>d.v),0);ctx.clearRect(0,0,cv.width,cv.height);
+ctx.font='600 14px Inter, "IBM Plex Sans Arabic", sans-serif';ctx.textAlign="center";
+if(!max){ctx.fillStyle="#8E8E93";ctx.font='15px "IBM Plex Sans Arabic", sans-serif';
+ctx.fillText("لا توجد تبرعات مؤكدة خلال آخر 7 أيام بعد",cv.width/2,cv.height/2-8)}
+days.forEach((d,i)=>{const w=cv.width/7,h=max?(cv.height-72)*d.v/max:0,x=i*w+w*.22,y=cv.height-48-h;
+if(h>0){ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(x,y,w*.56,h,7);ctx.fill()}
+ctx.fillStyle="#A1A1AA";ctx.font='600 14px Inter, "IBM Plex Sans Arabic", sans-serif';
+ctx.fillText(d.label,i*w+w/2,cv.height-26);
+ctx.fillStyle="#63636B";ctx.fillText(d.date,i*w+w/2,cv.height-8);
+if(d.v>0){ctx.fillStyle="#F5F5F7";ctx.fillText("$"+fmt(d.v),i*w+w/2,y-7)}})}
 const COACH=["شارك حالتك مع 3 أشخاص تثق بهم اليوم؛ المشاركة الشخصية أقوى من النشر العام.",
 "حدّث قصتك برقم واحد واضح: كم تبقى بالضبط ولماذا هذا الأسبوع مهم.",
 "اشكر كل متبرع بتعليق علني؛ الشكر يضاعف الثقة ويجلب متبرعين جددًا.",
@@ -403,11 +416,11 @@ else if(/لوحة|إحص|تأكيد/.test(q))koraSay("لوحتك تعرض مؤش
 else koraSay("أستطيع التحقق من أي حالة بذكر اسم صاحبها، وشرح التبرع الآمن، ونشر الحالات، ولوحة التحكم. جرّب أحد الأزرار السريعة.")},350)};
 
 /* Admin (Phase 7) */
-function renderAdmin(){const u=me();if(!u||u.role!=="admin")return;
+function renderAdmin(){const u=me();if(!u||u.role!=="admin"){$("#adminNav").hidden=true;$("#view-admin").hidden=true;$("#adminBox").innerHTML="";return}
 $("#adminBox").innerHTML=`
 <div class="kpis"><div class="kpi"><b class="num">${fmt(cases.length)}</b><span>حالة</span></div>
 <div class="kpi"><b class="num">${fmt(cases.filter(c=>c.verified).length)}</b><span>موثقة</span></div>
-<div class="kpi"><b class="num">${money(donations.filter(d=>d.status==="confirmed").reduce((s,d)=>s+d.amount,0))}</b><span>تبرعات مؤكدة</span></div>
+<div class="kpi"><b class="num" id="adminConfirmedTotal">${money(donations.filter(d=>d.status==="confirmed").reduce((s,d)=>s+d.amount,0))}</b><span>تبرعات مؤكدة (${fmt(donations.filter(d=>d.status==="confirmed").length)})</span></div>
 <div class="kpi"><b class="num">${fmt(reports.filter(r=>r.status==="new").length)}</b><span>بلاغ جديد</span></div></div>
 <article class="panel"><h3>توثيق الحالات</h3>${cases.map(c=>`<div class="row">
 <span><b>${esc(c.title)}</b> <span class="meta">${esc(c.name)} · ${pct(c)}%</span></span>

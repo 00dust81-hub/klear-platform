@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Klear — منصة سداد الديون والتكافل المالي</title>
 <meta name="description" content="Klear منصة اجتماعية إنسانية موثقة لسداد الديون والتكافل المالي المباشر، مدعومة بمساعد التحقق Kora AI.">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -75,7 +78,7 @@
     </section>
 
     <section id="view-settled" class="view" hidden>
-      <h2>حالات تم سدادها</h2><p class="sub">قصص اكتملت بفضل المتكافلين، وتُقفل تلقائيًا عند بلوغ 100%.</p>
+      <h2>حالات تم سدادها</h2><p class="sub">قصص اكتملت بفضل المتكافلين، وتُقفل تلقائيًا عند بلوغ <span class="num">100%</span>.</p>
       <div id="settledList" class="cards"></div>
       <p id="settledEmpty" class="empty" hidden>لا توجد حالات مسددة بعد.</p>
     </section>
@@ -122,6 +125,6 @@
 </div></div>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
