@@ -4,7 +4,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Number(n||0).toLocaleString("en-US");
 const fmtDate=(d,o)=>new Date(d).toLocaleDateString("ar-u-nu-latn",o);
-const money=(n,c)=>fmt(n)+" "+(c||"$");
+const money=n=>"$"+fmt(n);
+const initials=n=>String(n||"؟").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("")||"؟";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
  set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
@@ -84,7 +85,7 @@ function enterApp(){const u=me();if(!u)return;
 $("#authView").hidden=true;$("#appView").hidden=false;$("#koraFab").hidden=false;
 $("#adminNav").hidden=u.role!=="admin";
 if(u.role!=="admin"){$("#view-admin").hidden=true;$("#adminBox").innerHTML=""}
-$("#avatarTxt").innerHTML=u.photo?`<img src="${u.photo}" alt="">`:esc(u.name.trim()[0]||"؟");
+$("#avatarTxt").innerHTML=u.photo?`<img src="${u.photo}" alt="">`:esc(initials(u.name));
 renderFeed();renderSettled();renderDashboard();renderAdmin();
 if(!u.profileDone)onboarding()}
 
@@ -117,7 +118,7 @@ openModal(`<div class="wiz">
 <p class="wiz-sub">هذه المعلومات تبني ثقة المتكافلين معك.</p>
 <div class="avatar-up">
 <button type="button" class="avatar-circle" id="avatarCircle" aria-label="إضافة صورة شخصية">
-<span id="avatarInner">${u.photo?`<img src="${u.photo}" alt="">`:esc(u.name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join(""))}</span>
+<span id="avatarInner">${u.photo?`<img src="${u.photo}" alt="">`:esc(initials(u.name))}</span>
 <span class="cam-badge">${ICONS.cam}</span></button>
 <input type="file" id="pfPhoto" accept="image/*" class="hidden-file" hidden>
 <p class="wiz-note" id="avatarHint">${u.photo?'<button type="button" class="text-btn" id="removePhoto">إزالة الصورة</button>':"اضغط لإضافة صورة شخصية (اختياري)"}</p></div>
@@ -145,7 +146,7 @@ openModal(`<div class="wiz">
 </div></div>`);
 document.querySelector(".modal").classList.add("wiz-modal");
 let photoData=u.photo||"",phonePublic=u.profileDone?!!u.phonePublic:false,step=1;
-const setStep=n=>{step=n;$("#wizStep1").hidden=n!==1;$("#wizStep2").hidden=n!==2;
+const setStep=n=>{step=n;document.querySelector(".wiz-progress").dataset.step=n;$("#wizStep1").hidden=n!==1;$("#wizStep2").hidden=n!==2;
 $("#wp1").classList.toggle("on",n>=1);$("#wp2").classList.toggle("on",n>=2);
 $("#wizBack").hidden=n===1;$("#skipProfile").hidden=n===2;
 $("#wizNext").textContent=n===1?"متابعة":"إكمال والدخول إلى Klear"};
@@ -160,7 +161,7 @@ $$("[data-priv]").forEach(b=>b.onclick=()=>{phonePublic=b.dataset.priv==="public
 $$("[data-priv]").forEach(x=>x.classList.toggle("on",x===b))});
 $("#avatarCircle").onclick=()=>$("#pfPhoto").click();
 const bindRemove=()=>{const r=$("#removePhoto");if(r)r.onclick=()=>{photoData="";
-$("#avatarInner").textContent=u.name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("");
+$("#avatarInner").textContent=initials(u.name);
 $("#avatarHint").textContent="اضغط لإضافة صورة شخصية (اختياري)"}};
 bindRemove();
 $("#pfPhoto").onchange=e=>{const f=e.target.files[0];if(!f)return;
@@ -199,17 +200,17 @@ scrollTo({top:0,behavior:"smooth"})});
 function caseCard(c){const p=pct(c),done=p>=100,u=me(),liked=c.likedBy.includes(u?.email);
 const story=translated.has(c.id)?translateDemo(c.story):c.story;
 return `<article class="card" data-case="${c.id}">
-<div class="card-head"><span class="person">${c.photo?`<img src="${c.photo}" alt="">`:esc(c.name[0])}</span>
+<div class="card-head"><span class="person">${c.photo?`<img src="${c.photo}" alt="">`:esc(initials(c.name))}</span>
 <div><h3>${esc(c.title)}</h3><span class="meta">${esc(c.name)} · ${esc(c.city)}، ${esc(c.country)}</span></div>
 <button class="act translate-btn" data-act="translate" aria-label="ترجمة" title="ترجمة">${ICONS.globe}</button><span style="margin-inline-start:auto">${done?'<span class="badge done">تم السداد</span>':
 c.verified?'<span class="badge"><span class="dot"></span>موثقة</span>':'<span class="badge warn">قيد التحقق</span>'}</span></div>
 <p>${esc(story)}</p>
 ${c.phonePublic&&c.phone?`<p class="meta"><span dir="ltr">${esc(c.phone)}</span></p>`:""}
 <div class="progress"><i style="width:${p}%"></i></div>
-<div class="amounts"><span>جُمع <b class="num">${money(c.raised,c.currency)}</b></span>
-<span class="num">${p}%</span><span>الهدف <b class="num">${money(c.amount,c.currency)}</b></span></div>
+<div class="amounts"><span>جُمع <b class="num">${money(c.raised)}</b></span>
+<span class="num">${p}%</span><span>الهدف <b class="num">${money(c.amount)}</b></span></div>
 <div class="actions">
-${done?`<span class="act settled-badge" aria-label="تم السداد 100%">${ICONS.shield}<span>تم السداد <span class="num">100%</span></span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>
+${done?`<span class="act settled-badge" aria-label="تم السداد 100%">${ICONS.shield}<span class="num">100%</span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>
 <button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span class="num">${fmt(c.likes)}</span></button>`}
 <button class="act" data-act="comment">${ICONS.comment}<span class="num">${fmt(c.comments.length)}</span></button>
 <button class="act" data-act="share" aria-label="مشاركة">${ICONS.share}</button>
@@ -244,7 +245,7 @@ if(b.dataset.act==="report")reportModal(c)});
 root.querySelectorAll("[data-comment]").forEach(f=>f.onsubmit=e=>{e.preventDefault();
 const c=cases.find(x=>x.id===f.dataset.comment),text=f.querySelector("input").value.trim();if(!text)return;
 c.comments.push({name:me().name,text,at:Date.now()});saveCases();refresh();toast("نُشر تعليقك")})}
-async function shareCase(c){const text=`${c.title} — ${c.name} يحتاج ${money(c.amount-c.raised,c.currency)} لإكمال سداد دينه على Klear`;
+async function shareCase(c){const text=`${c.title} — ${c.name} يحتاج ${money(c.amount-c.raised)} لإكمال سداد دينه على Klear`;
 const url=location.href.split("#")[0]+"#case-"+c.id;
 try{if(navigator.share)await navigator.share({title:"Klear",text,url});
 else{await navigator.clipboard.writeText(text+"\n"+url);toast("نُسخ رابط الحالة")}}catch{}}
@@ -293,7 +294,7 @@ function methodLinkLabel(m){return m.type==="واتساب"||m.type==="محفظة
 m.type==="PayPal"?"التبرع عبر PayPal":m.type==="Stripe"?"التبرع عبر Stripe":"فتح رابط التبرع"}
 function donateModal(c){const remain=c.amount-c.raised;
 openModal(`<h2>تبرع مباشر</h2><p><b>${esc(c.title)}</b> — ${esc(c.name)}<br>
-المتبقي لإكمال السداد: <b class="num">${money(remain,c.currency)}</b>. التحويل يصل صاحب الحالة مباشرة.</p>
+المتبقي لإكمال السداد: <b class="num">${money(remain)}</b>. التحويل يصل صاحب الحالة مباشرة.</p>
 ${c.methods.map((m,i)=>{const link=methodLink(m,c);return `<div class="method">
 <span><b>${esc(m.type)}</b><br><code>${esc(m.detail)}</code></span>
 <span>${link?`<a class="btn small primary donate-link" href="${esc(link)}" target="_blank" rel="noopener">${methodLinkLabel(m)}</a>`:""}
@@ -313,7 +314,7 @@ donations.push(d);saveAll();receiptModal(d,c);refresh();toast("سُجل تبرع
 function receiptModal(d,c){openModal(`<h2>إيصال تبرع</h2><div class="receipt">
 <p><b>Klear</b> — إيصال ${d.status==="confirmed"?"مؤكد":"قيد التأكيد"}</p>
 <p>الحالة: ${esc(c.title)}<br>المتبرع: ${esc(d.fromName)}<br>
-المبلغ: <b>${money(d.amount,c.currency)}</b> عبر ${esc(d.method)}<br>
+المبلغ: <b>${money(d.amount)}</b> عبر ${esc(d.method)}<br>
 التاريخ: ${new Date(d.at).toLocaleString("ar-u-nu-latn")}<br>رقم الإيصال: <span dir="ltr">${d.id}</span></p></div>
 <button class="btn primary wide" id="dlReceipt" type="button">تنزيل الإيصال</button>
 <button class="btn ghost wide" onclick="window.print()" type="button">طباعة</button>`);
@@ -391,7 +392,7 @@ function koraVerify(c,open){if(open)openKora();
 const checks=[["شارة التوثيق",c.verified?"موثقة من الإدارة":"غير موثقة بعد"],
 ["وسائل الاستلام",c.methods.length+" وسيلة معلنة"],
 ["اكتمال القصة",c.story.length>60?"قصة مفصلة":"قصة قصيرة، اطلب تفاصيل"],
-["تقدم الجمع",pct(c)+"% ("+money(c.raised,c.currency)+" من "+money(c.amount,c.currency)+")"],
+["تقدم الجمع",pct(c)+"% ("+money(c.raised)+" من "+money(c.amount)+")"],
 ["بلاغات",reports.filter(r=>r.caseId===c.id).length+" بلاغ"],
 ["تفاعل المجتمع",c.likes+" إعجاب و"+c.comments.length+" تعليق"]];
 const score=(c.verified?40:10)+Math.min(20,c.methods.length*10)+(c.story.length>60?20:5)+Math.min(20,c.likes);

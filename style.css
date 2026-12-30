@@ -238,3 +238,24 @@ input[type=file]{display:none!important}
 .actions .act.settled-badge>span{white-space:nowrap}
 .donate-link{white-space:nowrap}
 @media(max-width:480px){.auth-wrap{padding-inline:16px}.auth-card{padding:22px 18px}.actions{gap:5px}.actions .act{font-size:12px;padding:0 3px}.actions .act svg{width:15px;height:15px}}
+
+/* ===== Round 7 fixes ===== */
+.cards{align-items:stretch}.card{display:flex;flex-direction:column;height:100%}.card .actions{margin-top:auto;padding-top:14px}
+.actions{flex-wrap:nowrap!important;overflow:hidden;white-space:nowrap}
+.actions .act{flex:0 0 auto!important;min-width:40px;height:40px}
+.actions .act.donate{padding-inline:14px}.actions .act.settled-badge{flex:0 0 auto!important;min-width:0;padding-inline:12px}
+.msg.bot{background:#0E0E11!important;color:#F5F5F7;border:1px solid rgba(255,255,255,.10)}
+.msg.me{background:#F5F5F7!important;color:#000}
+.kora-msgs{max-height:280px!important}
+a,.text-btn,.btn,a.btn,.donate-link{text-decoration:none!important}
+.wiz-progress i{position:relative;overflow:hidden;background:rgba(255,255,255,.12)}
+.wiz-progress i::after{content:"";position:absolute;inset:0;background:#F5F5F7;transform:scaleX(0);transform-origin:right;transition:transform .24s var(--ease)}
+.wiz-progress[data-step="1"] i:first-child::after{transform:scaleX(1)}
+.wiz-progress[data-step="2"] i::after{transform:scaleX(1)}
+.wiz-progress i.on{background:rgba(255,255,255,.12)}
+select{appearance:none;-webkit-appearance:none;padding-inline-end:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;background-size:16px}
+.select-wrap::after{display:none}
+input,select,textarea{min-height:46px;vertical-align:middle}
+.fld input,.fld select,.filters input,.filters select{height:46px;margin-top:0}
+label>input,label>select,label>textarea{margin-top:6px}
+.toast{bottom:76px}
