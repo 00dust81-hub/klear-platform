@@ -6,7 +6,9 @@ const fmt=n=>Number(n||0).toLocaleString("en-US");
 const fmtDate=(d,o)=>new Date(d).toLocaleDateString("ar-u-nu-latn",o);
 const moneyText=n=>"\u2066$"+fmt(n)+"\u2069";
 const money=n=>`<span class="money" dir="ltr">$${fmt(n)}</span>`;
-const initials=n=>String(n||"؟").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("")||"؟";
+const percent=n=>`<span class="percent" dir="ltr">${fmt(n)}%</span>`;
+const percentText=n=>"\u2066"+fmt(n)+"%\u2069";
+const initials=n=>String(n||"؟").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join(" ")||"؟";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
  set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
@@ -25,14 +27,16 @@ bell:ico('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.
 
 const METHODS=["تحويل بنكي","محفظة جوال","واتساب","PayPal","Stripe","USDT","Western Union","نقدًا باليد"];
 const seedCases=[
-{id:"c1",owner:"demo@klear.app",name:"أبو سامي",country:"فلسطين",city:"غزة",title:"دين علاج ودواء شهري",story:"أب لثلاثة أطفال، تراكم دين الصيدلية بعد عملية جراحية. أحتاج سداد المبلغ المتبقي لاستئناف العلاج دون انقطاع.",amount:1200,raised:860,currency:"$",verified:true,phone:"+970 59 000 0001",phonePublic:true,methods:[{type:"محفظة جوال",detail:"0590000001"},{type:"PayPal",detail:"paypal.me/abusami"}],likes:42,likedBy:[],comments:[{name:"أم ليلى",text:"بارك الله في كل من ساهم، قربنا نكمل.",at:Date.now()-864e5}],created:Date.now()-6*864e5},
-{id:"c2",owner:"sara@example.com",name:"سارة م.",country:"الأردن",city:"عمّان",title:"رسوم جامعية متأخرة",story:"طالبة تمريض في السنة الأخيرة، مهددة بإيقاف التسجيل بسبب رسوم فصلين. أي مساهمة تقربني من التخرج.",amount:2400,raised:410,currency:"$",verified:true,phone:"",phonePublic:false,methods:[{type:"تحويل بنكي",detail:"IBAN: JO00 0000 0000 0000"},{type:"USDT",detail:"TXyzDemoWalletAddress"}],likes:18,likedBy:[],comments:[],created:Date.now()-3*864e5},
-{id:"c3",owner:"omar@example.com",name:"عمر خ.",country:"مصر",city:"القاهرة",title:"دين إيجار ثلاثة أشهر",story:"فقدت عملي مؤقتًا وتراكم الإيجار. عدت للعمل وأحتاج جسرًا قصيرًا حتى لا نفقد السكن.",amount:900,raised:900,currency:"$",verified:true,phone:"+20 100 000 0002",phonePublic:true,methods:[{type:"محفظة جوال",detail:"01000000002"}],likes:97,likedBy:[],comments:[{name:"محمود",text:"الحمد لله اكتملت، بالتوفيق.",at:Date.now()-2*864e5}],created:Date.now()-12*864e5},
-{id:"c4",owner:"layla@example.com",name:"ليلى ع.",country:"لبنان",city:"بيروت",title:"أقساط مدرسة الأطفال",story:"أم وحيدة، أقساط طفلين تراكمت بعد انخفاض الدخل. المدرسة أمهلتنا حتى نهاية الشهر.",amount:1500,raised:230,currency:"$",verified:false,phone:"",phonePublic:false,methods:[{type:"Western Union",detail:"Layla A. — Beirut"}],likes:7,likedBy:[],comments:[],created:Date.now()-864e5}];
+{id:"c1",owner:"demo@klear.app",name:"أبو سامي",country:"فلسطين",city:"غزة",title:"دين علاج ودواء شهري",story:"أب لثلاثة أطفال، تراكم دين الصيدلية بعد عملية جراحية. أحتاج سداد المبلغ المتبقي لاستئناف العلاج دون انقطاع.",amount:1200,raised:860,currency:"$",verified:true,phone:"+970 59 000 0001",phonePublic:true,methods:[{type:"محفظة جوال",detail:"0590000001"},{type:"PayPal",detail:"paypal.me/abusami"}],likes:42,dwellReads:128,zakat:true,dueDate:Date.now()+5*864e5,updates:[{text:"تم تأكيد موعد العلاج القادم، وسأشارك تحديثًا بعد كل دفعة.",at:Date.now()-864e5}],likedBy:[],comments:[{name:"أم ليلى",text:"بارك الله في كل من ساهم، قربنا نكمل.",at:Date.now()-864e5}],created:Date.now()-6*864e5},
+{id:"c2",owner:"sara@example.com",name:"سارة م.",country:"الأردن",city:"عمّان",title:"رسوم جامعية متأخرة",story:"طالبة تمريض في السنة الأخيرة، مهددة بإيقاف التسجيل بسبب رسوم فصلين. أي مساهمة تقربني من التخرج.",amount:2400,raised:410,currency:"$",verified:true,phone:"",phonePublic:false,methods:[{type:"تحويل بنكي",detail:"IBAN: JO00 0000 0000 0000"},{type:"USDT",detail:"TXyzDemoWalletAddress"}],likes:18,dwellReads:64,zakat:false,dueDate:Date.now()+18*864e5,updates:[],likedBy:[],comments:[],created:Date.now()-3*864e5},
+{id:"c3",owner:"omar@example.com",name:"عمر خ.",country:"مصر",city:"القاهرة",title:"دين إيجار ثلاثة أشهر",story:"فقدت عملي مؤقتًا وتراكم الإيجار. عدت للعمل وأحتاج جسرًا قصيرًا حتى لا نفقد السكن.",amount:900,raised:900,currency:"$",verified:true,phone:"+20 100 000 0002",phonePublic:true,methods:[{type:"محفظة جوال",detail:"01000000002"}],likes:97,dwellReads:342,zakat:true,dueDate:Date.now()-864e5,updates:[{text:"اكتمل السداد وتم إغلاق الحالة، شكرًا لكل المتكافلين.",at:Date.now()-2*864e5}],likedBy:[],comments:[{name:"محمود",text:"الحمد لله اكتملت، بالتوفيق.",at:Date.now()-2*864e5}],created:Date.now()-12*864e5},
+{id:"c4",owner:"layla@example.com",name:"ليلى ع.",country:"لبنان",city:"بيروت",title:"أقساط مدرسة الأطفال",story:"أم وحيدة، أقساط طفلين تراكمت بعد انخفاض الدخل. المدرسة أمهلتنا حتى نهاية الشهر.",amount:1500,raised:230,currency:"$",verified:false,phone:"",phonePublic:false,methods:[{type:"Western Union",detail:"Layla A. — Beirut"}],likes:7,dwellReads:21,zakat:true,dueDate:Date.now()+9*864e5,updates:[],likedBy:[],comments:[],created:Date.now()-864e5}];
 let users=store.get("klear_users",[]), cases=store.get("klear_cases",null),
  donations=store.get("klear_donations",[]), reports=store.get("klear_reports",[]);
 if(!cases){cases=seedCases;saveCases()}
+cases.forEach(c=>{c.dwellReads??=0;c.zakat??=false;c.dueDate??=null;c.updates??=[];c.proof??=null});
 let session=store.get("klear_session",null), authMode="login", openComments=new Set(), translated=new Set();
+const dwellSeen=new Set(), dwellTimers=new Map(); let dwellObserver=null;
 function saveCases(){store.set("klear_cases",cases)}
 function saveAll(){store.set("klear_users",users);saveCases();store.set("klear_donations",donations);store.set("klear_reports",reports)}
 const me=()=>users.find(u=>u.email===session)||null;
@@ -101,7 +105,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();$("#koraPop").h
 function onboarding(){const u=me();if(!u)return;
 const countries=["فلسطين","الأردن","مصر","السعودية","الإمارات","قطر","الكويت","لبنان","سوريا","العراق","المغرب","الجزائر","تونس","ليبيا","اليمن","تركيا","ألمانيا","أخرى"];
 openModal(`<div class="wiz">
-<div class="wiz-head"><span class="wiz-logo">${LOGO}</span><div class="wiz-progress"><i id="wp1" class="on"></i><i id="wp2"></i></div></div>
+<div class="wiz-head"><span class="wiz-logo">${LOGO}</span><div class="wiz-progress" data-step="1"><i id="wp1" class="on"></i><i id="wp2"></i></div></div>
 <div class="wiz-body">
 <section id="wizStep1">
 <h2 class="wiz-title">أهلاً، ${esc(u.name.split(" ")[0])}</h2>
@@ -150,7 +154,7 @@ let photoData=u.photo||"",phonePublic=u.profileDone?!!u.phonePublic:false,step=1
 const setStep=n=>{step=n;document.querySelector(".wiz-progress").dataset.step=n;$("#wizStep1").hidden=n!==1;$("#wizStep2").hidden=n!==2;
 $("#wp1").classList.toggle("on",n>=1);$("#wp2").classList.toggle("on",n>=2);
 $("#wizBack").hidden=n===1;$("#skipProfile").hidden=n===2;
-$("#wizNext").textContent=n===1?"متابعة":"إكمال والدخول إلى Klear"};
+$("#wizNext").textContent=n===1?"متابعة":(u.profileDone?"حفظ التغييرات":"إكمال والدخول إلى Klear")};
 $("#wizBack").onclick=()=>setStep(1);
 $("#wizNext").onclick=()=>{if(step===1)return setStep(2);$("#profileForm").requestSubmit()};
 const drawDetails=()=>{$("#methodDetails").innerHTML=$$('input[name=pfMethod]:checked').map(c=>{
@@ -161,6 +165,7 @@ $("#payToggle").onclick=()=>{const b=$("#payBox");b.hidden=!b.hidden};
 $$("[data-priv]").forEach(b=>b.onclick=()=>{phonePublic=b.dataset.priv==="public";
 $$("[data-priv]").forEach(x=>x.classList.toggle("on",x===b))});
 $("#avatarCircle").onclick=()=>$("#pfPhoto").click();
+$("#pfName").oninput=e=>{if(!photoData)$("#avatarInner").textContent=initials(e.target.value)};
 const bindRemove=()=>{const r=$("#removePhoto");if(r)r.onclick=()=>{photoData="";
 $("#avatarInner").textContent=initials(u.name);
 $("#avatarHint").textContent="اضغط لإضافة صورة شخصية (اختياري)"}};
@@ -187,7 +192,7 @@ u.name=$("#pfName").value.trim()||u.name;u.country=$("#pfCountry").value;
 u.phone=$("#pfPhone").value.trim();u.phonePublic=phonePublic;u.photo=photoData;
 u.methods=$$("[data-method]").map(i=>({type:i.dataset.method,detail:i.value.trim()})).filter(m=>m.detail);
 if(pay)u.methods.unshift({type:pay.includes("paypal.me")?"PayPal":pay.includes("buy.stripe.com")?"Stripe":"تحويل بنكي",detail:pay});
-u.profileDone=true;saveAll();closeModal();enterApp();toast("اكتمل ملفك الشخصي")}}
+const wasDone=u.profileDone;u.profileDone=true;saveAll();closeModal();enterApp();toast(wasDone?"حُفظت تغييرات ملفك الشخصي":"اكتمل ملفك الشخصي")}}
 
 $("#profileBtn").onclick=onboarding;
 
@@ -203,13 +208,18 @@ const story=translated.has(c.id)?translateDemo(c.story):c.story;
 return `<article class="card" data-case="${c.id}">
 <div class="card-head"><span class="person">${c.photo?`<img src="${c.photo}" alt="">`:esc(initials(c.name))}</span>
 <div><h3>${esc(c.title)}</h3><span class="meta">${esc(c.name)} · ${esc(c.city)}، ${esc(c.country)}</span></div>
-<button class="act translate-btn" data-act="translate" aria-label="ترجمة" title="ترجمة">${ICONS.globe}</button><span style="margin-inline-start:auto">${done?'<span class="badge done">تم السداد</span>':
-c.verified?'<span class="badge"><span class="dot"></span>موثقة</span>':'<span class="badge warn">قيد التحقق</span>'}</span></div>
+<button class="act translate-btn" data-act="translate" aria-label="ترجمة" title="ترجمة">${ICONS.globe}</button><span class="card-badges">${done?'<span class="badge done">تم السداد</span>':
+c.verified?'<span class="badge"><span class="dot"></span>موثقة</span>':'<span class="badge warn">قيد التحقق</span>'}
+${c.zakat?'<span class="badge zakat">مؤهل للزكاة</span>':""}</span></div>
 <p>${esc(story)}</p>
+${c.dueDate?`<p class="meta due">موعد الاستحقاق: ${fmtDate(c.dueDate)}${!done&&c.dueDate<Date.now()+7*864e5?' · <b>قريب</b>':""}</p>`:""}
+${c.proof?`<button class="proof-thumb" data-act="proof" type="button">${c.proof.type?.startsWith("image/")?`<img src="${c.proof.data}" alt="وثيقة إثبات">`:""}<span>وثيقة إثبات مرفقة · عرض بخصوصية</span></button>`:""}
+${c.updates?.length?`<div class="transparency"><b>آخر تحديث شفافية</b><p>${esc(c.updates[c.updates.length-1].text)}</p><small>${fmtDate(c.updates[c.updates.length-1].at)}</small>
+<button class="text-btn" data-act="updates" type="button">سجل التحديثات (${fmt(c.updates.length)})</button></div>`:""}
 ${c.phonePublic&&c.phone?`<p class="meta"><span dir="ltr">${esc(c.phone)}</span></p>`:""}
 <div class="progress"><i style="width:${p}%"></i></div>
 <div class="amounts"><span>جُمع <b class="num">${money(c.raised)}</b></span>
-<span class="num">${p}%</span><span>الهدف <b class="num">${money(c.amount)}</b></span></div>
+<span class="num">${percent(p)}</span><span>الهدف <b class="num">${money(c.amount)}</b></span></div>
 <div class="actions">
 ${done?`<span class="act settled-badge" aria-label="تم السداد">${ICONS.check}<span>تم السداد</span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>
 <button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span class="num">${fmt(c.likes)}</span></button>`}
@@ -217,6 +227,7 @@ ${done?`<span class="act settled-badge" aria-label="تم السداد">${ICONS.c
 <button class="act" data-act="share" aria-label="مشاركة">${ICONS.share}</button>
 <button class="act" data-act="kora" aria-label="Kora AI">${ICONS.shield}</button>
 <button class="act" data-act="report" aria-label="بلاغ">${ICONS.flag}</button></div>
+<p class="dwell-strip">قراءات عميقة <b class="num" data-dwell-count>${fmt(c.dwellReads||0)}</b> · تُحتسب بعد بقاء الحالة ظاهرة 5 ثوانٍ</p>
 <div class="comments" ${openComments.has(c.id)?"":"hidden"}>
 ${c.comments.map(cm=>`<div class="comment"><b>${esc(cm.name)}</b> <small>${fmtDate(cm.at)}</small><br>${esc(cm.text)}</div>`).join("")||'<p class="meta">لا تعليقات بعد، كن أول من يشجع.</p>'}
 <form class="comment-form" data-comment="${c.id}"><input placeholder="اكتب تعليقًا مشجعًا…" required maxlength="300">
@@ -227,12 +238,34 @@ let list=cases.filter(c=>pct(c)<100);
 if(f==="verified")list=list.filter(c=>c.verified);
 if(f==="urgent")list=[...list].sort((a,b)=>pct(a)-pct(b));
 if(f==="near")list=[...list].sort((a,b)=>pct(b)-pct(a));
+if(f==="zakat")list=list.filter(c=>c.zakat);
 if(q)list=list.filter(c=>(c.title+c.name+c.city+c.story).includes(q));
-$("#feedList").innerHTML=list.map(caseCard).join("");$("#feedEmpty").hidden=list.length>0;bindCards($("#feedList"))}
+$("#feedList").innerHTML=list.map(caseCard).join("");$("#feedEmpty").hidden=list.length>0;bindCards($("#feedList"));observeDwell($("#feedList"))}
 function renderSettled(){const list=cases.filter(c=>pct(c)>=100);
-$("#settledList").innerHTML=list.map(caseCard).join("");$("#settledEmpty").hidden=list.length>0;bindCards($("#settledList"))}
+$("#settledList").innerHTML=list.map(caseCard).join("");$("#settledEmpty").hidden=list.length>0;bindCards($("#settledList"));observeDwell($("#settledList"))}
 $("#searchInput").oninput=renderFeed;$("#filterSelect").onchange=renderFeed;
 function refresh(){renderFeed();renderSettled();renderDashboard();renderAdmin()}
+function observeDwell(root){
+ if(!("IntersectionObserver" in window))return;
+ dwellObserver?.disconnect();
+ dwellObserver=new IntersectionObserver(entries=>entries.forEach(en=>{
+  const id=en.target.dataset.case;
+  if(en.isIntersecting&&en.intersectionRatio>=0.6&&!dwellSeen.has(id)){
+   if(!dwellTimers.has(id))dwellTimers.set(id,setTimeout(()=>{
+    dwellTimers.delete(id);if(dwellSeen.has(id))return;dwellSeen.add(id);
+    const c=cases.find(x=>x.id===id);if(!c)return;c.dwellReads=(c.dwellReads||0)+1;saveCases();
+    en.target.querySelector("[data-dwell-count]")&&(en.target.querySelector("[data-dwell-count]").textContent=fmt(c.dwellReads));
+    if(me()&&c.owner===me().email)renderDashboard();
+   },5000));
+  }else if(dwellTimers.has(id)){clearTimeout(dwellTimers.get(id));dwellTimers.delete(id)}
+ }),{threshold:[0,0.6,1]});
+ root.querySelectorAll("[data-case]").forEach(el=>dwellObserver.observe(el));
+}
+function proofModal(c){if(!c.proof)return;
+ openModal(`<h2>وثيقة إثبات الحالة</h2><p class="privacy-note">تُعرض الوثيقة داخل Klear لغرض التحقق فقط. لا تنسخ أو تنشر أي بيانات شخصية قد تظهر فيها.</p>
+ ${c.proof.type?.startsWith("image/")?`<img class="proof-full" src="${c.proof.data}" alt="وثيقة إثبات">`:`<p><b>${esc(c.proof.name||"وثيقة مرفقة")}</b></p><a class="btn primary" href="${c.proof.data}" download="${esc(c.proof.name||"proof")}">تنزيل الوثيقة</a>`}`)}
+function updatesModal(c){openModal(`<h2>سجل تحديثات الشفافية</h2><p>${esc(c.title)}</p>
+ <div class="updates-list">${[...(c.updates||[])].reverse().map(x=>`<article><small>${fmtDate(x.at)}</small><p>${esc(x.text)}</p></article>`).join("")||'<p class="meta">لا تحديثات بعد.</p>'}</div>`)}
 function bindCards(root){root.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
 const id=b.closest("[data-case]").dataset.case,c=cases.find(x=>x.id===id),u=me();
 if(b.dataset.act==="like"){const i=c.likedBy.indexOf(u.email);
@@ -242,14 +275,50 @@ if(b.dataset.act==="share")shareCase(c);
 if(b.dataset.act==="translate"){translated.has(id)?translated.delete(id):translated.add(id);refresh()}
 if(b.dataset.act==="donate")donateModal(c);
 if(b.dataset.act==="kora")koraVerify(c,true);
-if(b.dataset.act==="report")reportModal(c)});
+if(b.dataset.act==="report")reportModal(c);
+if(b.dataset.act==="proof")proofModal(c);
+if(b.dataset.act==="updates")updatesModal(c)});
 root.querySelectorAll("[data-comment]").forEach(f=>f.onsubmit=e=>{e.preventDefault();
 const c=cases.find(x=>x.id===f.dataset.comment),text=f.querySelector("input").value.trim();if(!text)return;
 c.comments.push({name:me().name,text,at:Date.now()});saveCases();refresh();toast("نُشر تعليقك")})}
-async function shareCase(c){const text=`${c.title} — ${c.name} يحتاج ${moneyText(c.amount-c.raised)} لإكمال سداد دينه على Klear`;
+function shareCase(c){const text=`${c.title} — ${c.name} يحتاج ${moneyText(Math.max(0,c.amount-c.raised))} لإكمال سداد دينه على Klear`;
 const url=location.href.split("#")[0]+"#case-"+c.id;
-try{if(navigator.share)await navigator.share({title:"Klear",text,url});
-else{await navigator.clipboard.writeText(text+"\n"+url);toast("نُسخ رابط الحالة")}}catch{}}
+openModal(`<h2>مشاركة الحالة</h2><p>${esc(c.title)}</p>
+<button class="btn primary wide" id="shareCopy" type="button">نسخ نص ورابط الحالة</button>
+<button class="btn wide" id="shareNative" type="button">مشاركة عبر التطبيقات</button>
+<button class="btn wide" id="shareStory" type="button">إنشاء بطاقة ستوري 1080×1920</button>
+<p class="fine">بطاقة الستوري تُنشأ على جهازك كصورة PNG جاهزة للنشر.</p>`);
+$("#shareCopy").onclick=async()=>{try{await navigator.clipboard.writeText(text+"\n"+url);toast("نُسخ رابط الحالة")}catch{toast(url)}};
+$("#shareNative").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Klear",text,url});
+else{await navigator.clipboard.writeText(text+"\n"+url);toast("نُسخ رابط الحالة")}}catch{}};
+$("#shareStory").onclick=()=>storyCard(c,url)}
+async function storyCard(c,url){const cv=document.createElement("canvas");cv.width=1080;cv.height=1920;
+const x=cv.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,1080,1920);
+const g=x.createRadialGradient(540,360,40,540,360,760);g.addColorStop(0,"rgba(255,255,255,.16)");g.addColorStop(1,"rgba(0,0,0,0)");
+x.fillStyle=g;x.fillRect(0,0,1080,1920);x.textAlign="center";x.fillStyle="#F5F5F7";
+x.font="700 92px Inter, Arial";x.fillText("Klear",540,250);
+x.font="500 42px 'IBM Plex Sans Arabic', Arial";x.fillStyle="#A1A1AA";x.fillText("سداد الديون والتكافل المباشر",540,330);
+x.fillStyle="#0E0E11";x.strokeStyle="rgba(255,255,255,.18)";x.lineWidth=2;
+x.beginPath();x.roundRect(90,470,900,900,48);x.fill();x.stroke();
+x.fillStyle="#F5F5F7";x.font="700 68px 'IBM Plex Sans Arabic', Arial";
+const words=c.title.split(/\s+/);let line="",yy=640;
+words.forEach(w=>{if((line+" "+w).length>24){x.fillText(line,540,yy);yy+=92;line=w}else line=line?line+" "+w:w});
+if(line)x.fillText(line,540,yy);
+x.font="500 44px 'IBM Plex Sans Arabic', Arial";x.fillStyle="#A1A1AA";
+x.fillText(c.name+" · "+c.city,540,yy+110);
+if(c.zakat){x.fillStyle="#F5F5F7";x.fillText("حالة مؤهلة للزكاة",540,yy+190)}
+const p=pct(c);x.fillStyle="#27272A";x.beginPath();x.roundRect(190,1120,700,28,14);x.fill();
+x.fillStyle="#F5F5F7";x.beginPath();x.roundRect(190,1120,700*p/100,28,14);x.fill();
+x.font="700 58px Inter, Arial";x.fillText(p+"%",540,1245);
+x.font="600 46px Inter, Arial";x.fillText("$"+fmt(c.raised)+" / $"+fmt(c.amount),540,1335);
+x.font="500 38px 'IBM Plex Sans Arabic', Arial";x.fillStyle="#A1A1AA";
+x.fillText("تبرع مباشر لصاحب الحالة دون وسيط",540,1510);
+x.font="500 30px Inter, Arial";x.fillText(url.replace(/^https?:\/\//,""),540,1760);
+const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+const file=new File([blob],"klear-story-"+c.id+".png",{type:"image/png"});
+try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"Klear"});return}}catch{}
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("نُزّلت بطاقة الستوري PNG")}
 function reportModal(c){openModal(`<h2>بلاغ عن حالة</h2><p>${esc(c.title)}</p>
 <form id="reportForm"><label>سبب البلاغ<select id="repReason">
 <option>معلومات غير دقيقة</option><option>اشتباه احتيال</option><option>محتوى مسيء</option><option>أخرى</option></select></label>
@@ -267,6 +336,14 @@ openModal(`<h2>نشر حالة دين</h2><p>كن صادقًا ومحددًا. �
 <label>قصتك باختصار<textarea id="ncStory" rows="4" required maxlength="600"></textarea></label>
 <label>المدينة<input id="ncCity" required></label>
 <label>المبلغ المطلوب ($)<input id="ncAmount" type="number" min="10" required></label>
+<label>موعد الاستحقاق (اختياري)<input id="ncDue" type="date"></label>
+<div class="privacy-card"><p>هل الحالة مؤهلة للزكاة؟</p><div class="segmented" role="radiogroup" aria-label="أهلية الزكاة">
+<button type="button" data-zakat="yes">نعم، مؤهلة للزكاة</button><button type="button" data-zakat="no" class="on">لا</button></div></div>
+<div class="proof-upload"><b>وثيقة إثبات اختيارية</b>
+<p class="fine">صورة أو PDF حتى 1.5MB. تُعرض للمتكافلين داخل نافذة خصوصية لغرض التحقق؛ أخفِ أرقام الهوية والحسابات قبل الرفع.</p>
+<button class="btn" id="ncProofBtn" type="button">اختيار وثيقة</button>
+<input type="file" id="ncProof" accept="image/*,.pdf" class="hidden-file" hidden>
+<div id="ncProofPreview"></div></div>
 <h3>وسائل الاستلام</h3><div class="checks">${METHODS.map(m=>
 `<label><input type="checkbox" name="ncMethod" value="${m}" ${u.methods.some(x=>x.type===m)?"checked":""}>${m}</label>`).join("")}</div>
 <div id="ncDetails"></div>
@@ -275,13 +352,22 @@ const draw=()=>{$("#ncDetails").innerHTML=$$('input[name=ncMethod]:checked').map
 const old=u.methods.find(x=>x.type===c.value);
 return `<label>${c.value}<input data-ncm="${c.value}" value="${esc(old?.detail||"")}" placeholder="البيانات"></label>`}).join("")};
 $$('input[name=ncMethod]').forEach(c=>c.onchange=draw);draw();
+let ncZakat=false,ncProof=null;
+$$("[data-zakat]").forEach(b=>b.onclick=()=>{ncZakat=b.dataset.zakat==="yes";
+$$("[data-zakat]").forEach(x=>x.classList.toggle("on",x===b))});
+$("#ncProofBtn").onclick=()=>$("#ncProof").click();
+$("#ncProof").onchange=e=>{const f=e.target.files[0];if(!f)return;
+if(f.size>1.5*1024*1024)return toast("الوثيقة أكبر من 1.5MB، اختر ملفًا أصغر");
+const r=new FileReader();r.onload=()=>{ncProof={name:f.name,type:f.type,data:r.result};
+$("#ncProofPreview").innerHTML=f.type.startsWith("image/")?`<img class="proof-preview" src="${r.result}" alt="معاينة الوثيقة"><p class="fine">${esc(f.name)}</p>`:`<p class="fine">تم اختيار: ${esc(f.name)}</p>`};
+r.readAsDataURL(f)};
 $("#caseForm").onsubmit=e=>{e.preventDefault();
 const methods=$$("[data-ncm]").map(i=>({type:i.dataset.ncm,detail:i.value.trim()})).filter(m=>m.detail);
 if(!methods.length)return toast("اختر وسيلة استلام واحدة على الأقل مع بياناتها");
 cases.unshift({id:uid(),owner:u.email,name:u.name,country:u.country||"—",city:$("#ncCity").value.trim(),
 title:$("#ncTitle").value.trim(),story:$("#ncStory").value.trim(),amount:+$("#ncAmount").value,raised:0,
 currency:"$",verified:false,phone:u.phone,phonePublic:u.phonePublic,photo:u.photo,methods,
-likes:0,likedBy:[],comments:[],created:Date.now()});
+likes:0,dwellReads:0,zakat:ncZakat,dueDate:$("#ncDue").value?new Date($("#ncDue").value+"T12:00:00").getTime():null,proof:ncProof,updates:[],likedBy:[],comments:[],created:Date.now()});
 saveCases();closeModal();refresh();toast("نُشرت حالتك وهي قيد التحقق")}};
 
 /* Donate (Phase 5) */
@@ -330,7 +416,7 @@ const pendingIn=donations.filter(d=>d.to===u.email&&d.status==="pending");
 $("#kpiGrid").innerHTML=[
 ["حالاتي",fmt(mine.length)],["جُمع لحالاتي",money(mine.reduce((s,c)=>s+c.raised,0))],
 ["تبرعاتي المؤكدة",money(confirmed.reduce((s,d)=>s+d.amount,0))],
-["بانتظار تأكيدي",fmt(pendingIn.length)]].map(([t,v])=>`<div class="kpi"><b class="num">${v}</b><span>${t}</span></div>`).join("");
+["بانتظار تأكيدي",fmt(pendingIn.length)],["قراءات عميقة لحالاتي",fmt(mine.reduce((s,c)=>s+(c.dwellReads||0),0))]].map(([t,v])=>`<div class="kpi"><b class="num">${v}</b><span>${t}</span></div>`).join("");
 drawChart();coach();
 $("#pendingBox").innerHTML=pendingIn.length?pendingIn.map(d=>{const c=cases.find(x=>x.id===d.caseId);
 return `<div class="row"><span><b>${esc(d.fromName)}</b> حوّل <b class="num">${money(d.amount)}</b>
@@ -346,10 +432,18 @@ saveAll();refresh();toast("تم تأكيد الاستلام واحتسابه")})
 $$("[data-reject]").forEach(b=>b.onclick=()=>{donations.find(x=>x.id===b.dataset.reject).status="rejected";
 saveAll();refresh();toast("سُجل أن التحويل لم يصل")});
 $("#myCases").innerHTML=mine.length?mine.map(c=>`<div class="row"><span><b>${esc(c.title)}</b>
-<span class="meta"> · ${pct(c)}% · ${c.verified?"موثقة":"قيد التحقق"}</span></span>
-<button class="btn small" data-share-my="${c.id}">مشاركة</button></div>`).join("")
+<span class="meta"> · ${percent(pct(c))} · ${c.verified?"موثقة":"قيد التحقق"} · قراءات عميقة ${fmt(c.dwellReads||0)}</span></span>
+<span class="row-actions"><button class="btn small" data-update-my="${c.id}">تحديث شفافية</button>
+<button class="btn small" data-share-my="${c.id}">مشاركة</button></span></div>`).join("")
 :'<p class="meta">لم تنشر حالة بعد. اضغط «حالة جديدة» بالأعلى.</p>';
 $$("[data-share-my]").forEach(b=>b.onclick=()=>shareCase(cases.find(c=>c.id===b.dataset.shareMy)));
+$$("[data-update-my]").forEach(b=>b.onclick=()=>{const c=cases.find(x=>x.id===b.dataset.updateMy);
+openModal(`<h2>تحديث شفافية</h2><p>${esc(c.title)}</p>
+<form id="updateForm"><label>ماذا حدث؟<textarea id="updateText" rows="4" required maxlength="500" placeholder="مثال: استلمت دفعة اليوم وسددت جزءًا من الفاتورة…"></textarea></label>
+<button class="btn primary wide" type="submit">نشر التحديث</button></form>
+${c.updates?.length?`<div class="updates-list">${[...c.updates].reverse().map(x=>`<article><small>${fmtDate(x.at)}</small><p>${esc(x.text)}</p></article>`).join("")}</div>`:""}`);
+$("#updateForm").onsubmit=e=>{e.preventDefault();const text=$("#updateText").value.trim();if(!text)return;
+c.updates??=[];c.updates.push({text,at:Date.now()});saveCases();closeModal();refresh();toast("نُشر تحديث الشفافية")}});
 $("#myDonations").innerHTML=myDon.length?myDon.map(d=>{const c=cases.find(x=>x.id===d.caseId);
 return `<div class="row"><span><b class="num">${money(d.amount)}</b> لـ«${esc(c?.title||"حالة")}»
 <span class="badge ${d.status==="confirmed"?"done":"warn"}">${d.status==="confirmed"?"مؤكد":d.status==="rejected"?"مرفوض":"قيد التأكيد"}</span></span>
@@ -377,7 +471,11 @@ const COACH=["شارك حالتك مع 3 أشخاص تثق بهم اليوم؛ �
 "اشكر كل متبرع بتعليق علني؛ الشكر يضاعف الثقة ويجلب متبرعين جددًا.",
 "فعّل وسيلة استلام ثانية على الأقل؛ خيار واحد يخسرك متبرعين.",
 "اطلب توثيق حالتك من الإدارة؛ الحالات الموثقة تجمع أسرع بثقة أعلى."];
-let coachI=0;function coach(){$("#coachBox").innerHTML=`<p>${COACH[coachI%COACH.length]}</p>`}
+let coachI=0;function coach(){const u=me(),mine=u?cases.filter(c=>c.owner===u.email):[];
+const dwell=mine.reduce((s,c)=>s+(c.dwellReads||0),0);
+const dynamic=dwell?`حالاتك حققت ${fmt(dwell)} قراءة عميقة (بقاء 5 ثوانٍ على الأقل). انشر تحديث شفافية قصيرًا لتحويل هذا الاهتمام إلى تبرعات.`:
+"لا قراءات عميقة بعد لحالاتك؛ شارك رابط الحالة وبطاقة الستوري لجذب قراء يبقون ويتفاعلون.";
+$("#coachBox").innerHTML=`<p>${coachI===0?dynamic:COACH[(coachI-1)%COACH.length]}</p>`}
 $("#coachBtn").onclick=()=>{coachI++;coach()};
 
 /* Kora AI (Phase 4) */
@@ -393,7 +491,7 @@ function koraVerify(c,open){if(open)openKora();
 const checks=[["شارة التوثيق",c.verified?"موثقة من الإدارة":"غير موثقة بعد"],
 ["وسائل الاستلام",c.methods.length+" وسيلة معلنة"],
 ["اكتمال القصة",c.story.length>60?"قصة مفصلة":"قصة قصيرة، اطلب تفاصيل"],
-["تقدم الجمع",pct(c)+"% ("+moneyText(c.raised)+" من "+moneyText(c.amount)+")"],
+["تقدم الجمع",percentText(pct(c))+" ("+moneyText(c.raised)+" من "+moneyText(c.amount)+")"],
 ["بلاغات",reports.filter(r=>r.caseId===c.id).length+" بلاغ"],
 ["تفاعل المجتمع",c.likes+" إعجاب و"+c.comments.length+" تعليق"]];
 const score=(c.verified?40:10)+Math.min(20,c.methods.length*10)+(c.story.length>60?20:5)+Math.min(20,c.likes);
@@ -402,11 +500,11 @@ koraSay(`تحقق Kora من «${c.title}»:\n`+checks.map(([k,v])=>"• "+k+": "
 (c.verified?"مؤشرات جيدة، وتبرع دائمًا عبر الوسائل المعلنة داخل الحالة فقط.":
 "الحالة غير موثقة بعد؛ تبرع بحذر أو انتظر التوثيق."))}
 $$("[data-chip]").forEach(b=>b.onclick=()=>{const k=b.dataset.chip;
-if(k==="verify"){const c=cases.find(x=>pct(x)<100);koraSay("تحقق من أول حالة نشطة:",true);koraVerify(c)}
-if(k==="donate")koraSay("للتبرع بأمان: افتح الحالة، استخدم وسيلة الاستلام المعلنة داخلها فقط، حوّل مباشرة، ثم اضغط «تبرع مباشر» وسجّل تحويلك ليؤكده صاحب الحالة. لا ترسل مالًا لوسيط يدّعي تمثيل Klear.",true);
-if(k==="publish")koraSay("لنشر حالتك: أكمل ملفك ووسائل الاستلام، اضغط «حالة جديدة»، اكتب قصة صادقة ومبلغًا محددًا. تبدأ حالتك «قيد التحقق» ثم توثقها الإدارة.",true);
+if(k==="verify"){const c=cases.find(x=>pct(x)<100);koraSay("تحقق من حالة",true);koraVerify(c)}
+if(k==="donate"){koraSay("كيف أتبرع بأمان؟",true);koraSay("للتبرع بأمان: افتح الحالة، استخدم وسيلة الاستلام المعلنة داخلها فقط، حوّل مباشرة، ثم اضغط «تبرع مباشر» وسجّل تحويلك ليؤكده صاحب الحالة. لا ترسل مالًا لوسيط يدّعي تمثيل Klear.",false)}
+if(k==="publish"){koraSay("كيف أنشر حالتي؟",true);koraSay("لنشر حالتك: أكمل ملفك ووسائل الاستلام، اضغط «حالة جديدة»، اكتب قصة صادقة ومبلغًا محددًا. تبدأ حالتك «قيد التحقق» ثم توثقها الإدارة.",false)}
 if(k==="web"){const q=encodeURIComponent("Klear سداد ديون حالة موثقة");
-koraSay("بحث ويب خارجي (يفتح في نافذة جديدة من الرابط بالأسفل):",true);
+koraSay("بحث ويب عن حالة",true);koraSay("بحث ويب خارجي (يفتح في نافذة جديدة من الرابط بالأسفل):",false);
 $("#koraMsgs").innerHTML+=`<div class="msg bot"><a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">فتح بحث الويب</a></div>`}});
 $("#koraForm").onsubmit=e=>{e.preventDefault();const q=$("#koraInput").value.trim();if(!q)return;
 $("#koraInput").value="";koraSay(q,true);
@@ -425,7 +523,7 @@ $("#adminBox").innerHTML=`
 <div class="kpi"><b class="num" id="adminConfirmedTotal">${money(donations.filter(d=>d.status==="confirmed").reduce((s,d)=>s+d.amount,0))}</b><span>تبرعات مؤكدة (${fmt(donations.filter(d=>d.status==="confirmed").length)})</span></div>
 <div class="kpi"><b class="num">${fmt(reports.filter(r=>r.status==="new").length)}</b><span>بلاغ جديد</span></div></div>
 <article class="panel"><h3>توثيق الحالات</h3>${cases.map(c=>`<div class="row">
-<span><b>${esc(c.title)}</b> <span class="meta">${esc(c.name)} · ${pct(c)}%</span></span>
+<span><b>${esc(c.title)}</b> <span class="meta">${esc(c.name)} · ${percent(pct(c))}</span></span>
 <button class="btn small ${c.verified?"ghost":"primary"}" data-verify="${c.id}">${c.verified?"إلغاء التوثيق":"توثيق"}</button></div>`).join("")}</article>
 <article class="panel"><h3>البلاغات</h3>${reports.length?reports.map(r=>{const c=cases.find(x=>x.id===r.caseId);
 return `<div class="row"><span><b>${esc(r.reason)}</b> عن «${esc(c?.title||"")}» <span class="meta">${esc(r.text)}</span></span>

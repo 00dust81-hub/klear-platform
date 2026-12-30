@@ -264,3 +264,39 @@ label>input,label>select,label>textarea{margin-top:6px}
 .money{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:Inter,"IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
 .actions .act.settled-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .actions .act.settled-badge>span{white-space:nowrap}
+
+/* ===== Dwell, proof, zakat, transparency, share + precision fixes ===== */
+.percent{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:Inter,"IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.kpi{min-width:0}.kpi b{font-size:clamp(22px,3vw,30px);white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.kpi b .money{font-size:inherit}
+.chips button{background:#050506!important;color:#F5F5F7!important;border:1px solid rgba(255,255,255,.14)!important}
+.chips button:hover{background:#0E0E11!important;border-color:rgba(255,255,255,.34)!important}
+.modal-x{z-index:5}
+.modal.wiz-modal .modal-x{top:12px;inset-inline-end:14px}
+.wiz-head{padding-inline-end:56px}
+.avatar-up{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.avatar-circle{margin-inline:auto}
+.card-badges{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-inline-start:auto}
+.badge.zakat{background:#F5F5F7;color:#000;border-color:#F5F5F7}
+.due b{color:#F5F5F7}
+.proof-thumb{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:8px;background:#060608;color:#F5F5F7;border:1px solid rgba(255,255,255,.10);border-radius:14px;cursor:pointer;text-align:start}
+.proof-thumb img{width:54px;height:54px;object-fit:cover;border-radius:10px;flex:none}
+.proof-preview,.proof-full{display:block;max-width:100%;max-height:420px;margin:12px auto;border-radius:16px;border:1px solid rgba(255,255,255,.12);object-fit:contain}
+.proof-upload{margin:16px 0;padding:14px;border:1px dashed rgba(255,255,255,.22);border-radius:16px;background:#060608}
+.privacy-note{background:#060608;border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px}
+.transparency{margin:12px 0;padding:12px 14px;background:#060608;border:1px solid rgba(255,255,255,.09);border-radius:14px}
+.transparency p{margin:5px 0;color:#E4E4E7}.transparency small{color:#63636B;margin-inline-end:10px}
+.updates-list article{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.updates-list small{color:#63636B}.updates-list p{margin:4px 0}
+.dwell-strip{margin:10px 2px 0;color:#63636B;font-size:12px}
+.row-actions{display:inline-flex;gap:8px;flex-wrap:wrap}
+/* Fit all card actions incl. report at 307px card width */
+.actions{gap:4px!important;justify-content:space-between}
+.actions .act{min-width:34px!important;padding:0 7px!important}
+.actions .act.donate{padding-inline:11px!important}
+.actions .act.settled-badge{padding-inline:10px!important}
+@media(max-width:380px){
+ .card{padding:16px}.actions{gap:3px!important}.actions .act{min-width:32px!important;padding:0 5px!important;font-size:12px}
+ .actions .act svg{width:15px;height:15px}.actions .act.donate{padding-inline:9px!important}
+ .card-head{gap:8px}.person{width:42px;height:42px}
+}
