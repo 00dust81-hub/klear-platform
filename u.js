@@ -20,7 +20,7 @@ if(!profile){
  <div class="sub"><span dir="ltr">@${esc(profile.u)}</span>${profile.country?" · "+esc(profile.country):""} · <span class="badge">ملف مفعّل</span>${profile.verified?' <span class="badge">موثقة</span>':""}</div>
  <p class="bio ${profile.bio.length>220?"clamp":""}" id="bio">${esc(profile.bio)}</p>
  ${profile.bio.length>220?'<button class="text-btn" id="bioMore" type="button">المزيد</button>':""}
- ${goal?`<div style="text-align:right;margin:16px 0"><div style="display:flex;justify-content:space-between"><span>تم جمع <b dir="ltr">$${KP.fmt(raised)}</b> من أصل <b dir="ltr">$${KP.fmt(goal)}</b></span><span dir="ltr">${pct}%</span></div><div class="progress" style="margin-top:8px"><i style="width:${pct}%"></i></div></div>`:""}
+ ${goal?`<div style="text-align:right;margin:16px 0"><div style="display:flex;justify-content:space-between"><span>تم جمع <b dir="ltr">$${KP.fmt(raised)}</b> من أصل <b dir="ltr">$${KP.fmt(goal)}</b></span><span dir="ltr">${pct}%</span></div><div class="progress" style="margin-top:8px"><i style="width:${pct}%"></i></div>${KP.microLine(goal,raised)}</div>`:""}
  <div id="donateArea">
  <div class="amounts" id="amounts">${[5,10,25,50,100].map(a=>`<button type="button" class="amount ${a===25?"on":""}" data-amount="${a}">$${a}</button>`).join("")}<button type="button" class="amount" data-amount="custom">مخصص</button></div>
  <input id="customAmount" type="number" min="1" inputmode="decimal" placeholder="المبلغ ($)" hidden>

@@ -480,3 +480,34 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .auth-card form,.auth-card label,.tabs{min-width:0;max-width:100%}
 .auth-card input{max-width:100%;min-width:0}
 @media(max-width:480px){.auth-wrap{width:100%;padding-inline:14px}.auth-card{width:100%;padding:22px 16px}.legal-quick,.legal-consent{overflow-wrap:anywhere}}
+
+/* ===== v17 ===== */
+.micro-line{font-size:12.5px;color:#A1A1AA;margin:6px 0 0;line-height:1.7}
+.thanks-box{background:#0D0D10;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:12px 14px;margin-top:12px}
+.thanks-box small{color:#8E8E93;font-size:11.5px;font-weight:600}
+.thanks-box p{margin:5px 0 0;color:#D1D1D6;line-height:1.75;font-size:14px}
+.impact-strip{border:1px solid rgba(255,255,255,.10);background:#0D0D10;border-radius:14px;padding:13px 16px;margin:14px 0;color:#D1D1D6;font-size:14.5px}
+.ramadan-preview{display:inline-block;border:1px solid rgba(255,255,255,.16);background:#111115;border-radius:999px;padding:6px 13px;font-size:12.5px;color:#D1D1D6}
+.ramadan-banner{display:flex;gap:14px;align-items:center;border:1px solid rgba(255,255,255,.12);background:#070709;border-radius:20px;padding:20px;margin:12px 0 16px}
+.ramadan-banner h2{margin:0 0 4px;font-size:20px}.ramadan-banner p{margin:0;color:#8E8E93;font-size:13.5px}
+.ramadan-moon{width:46px;height:46px;flex:none;border-radius:14px;background:#111115;border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;color:#F5F5F7}
+.ramadan-moon svg{width:24px;height:24px}
+.ramadan-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:16px;padding-bottom:2px}
+.ramadan-chips::-webkit-scrollbar{display:none}.ramadan-chips .chip{flex:none}
+.polish-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 6px}
+.polish-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 12px;border-radius:999px;background:#0E0E12;color:#F5F5F7;border:1px solid rgba(255,255,255,.14);font-size:12.5px;font-weight:600;cursor:pointer}
+.polish-btn:hover{border-color:rgba(255,255,255,.34)}.polish-btn svg{width:16px;height:16px}
+.polish-box{border:1px solid rgba(255,255,255,.12);background:#0D0D10;border-radius:14px;padding:13px 14px;margin-top:10px}
+.polish-box small{color:#8E8E93;font-weight:600}.polish-box p{margin:6px 0;color:#E4E4E7;line-height:1.8;font-size:14px}
+.polish-warn{color:#D8C58F!important;font-size:12.5px!important}
+.polish-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.nc-grid{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:480px){.nc-grid{grid-template-columns:1fr 1fr;gap:12px}}
+.story-overlay{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px}
+.story-box{position:relative;width:min(360px,100%);text-align:center}
+.story-box img{width:100%;max-height:72dvh;object-fit:contain;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:#000}
+.story-x{position:absolute;top:-14px;inset-inline-end:-8px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#16161A;color:#F5F5F7;display:grid;place-items:center;cursor:pointer;z-index:2}
+.story-x svg{width:17px;height:17px}
+.story-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.story-btn{min-height:46px;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:#141418;color:#F5F5F7;font-weight:600;cursor:pointer;font-family:inherit}
+.story-btn.primary{background:#F5F5F7;color:#000;border-color:#F5F5F7}

@@ -23,7 +23,7 @@ const ICONS={like:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2
 comment:ico('<path d="M4 5h16v11H9l-5 4Z"/>'),share:ico('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>'),
 globe:ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/>'),
 shield:ico('<path d="M12 3 5 6v6c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6Z"/><path d="m9 12 2 2 4-4"/>'),
-bell:ico('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),pin:ico('<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'),cam:ico('<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/>'),phone:ico('<path d="M5 4h4l1.5 5L8 11a13 13 0 0 0 5 5l2-2.5 5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/>'),flag:ico('<path d="M5 21V4h11l-2 4 2 4H5"/>'),heart:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/>'),check:ico('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),eye:ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),dots:ico('<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>'),home:ico('<path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>'),checkCircle:ico('<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>'),grid:ico('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')};
+bell:ico('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),pin:ico('<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'),cam:ico('<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/>'),phone:ico('<path d="M5 4h4l1.5 5L8 11a13 13 0 0 0 5 5l2-2.5 5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/>'),flag:ico('<path d="M5 21V4h11l-2 4 2 4H5"/>'),heart:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/>'),check:ico('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),eye:ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),dots:ico('<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>'),home:ico('<path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>'),checkCircle:ico('<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>'),moon:ico('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>'),sparkle:ico('<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>'),grid:ico('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')};
 $$("[data-ico]").forEach(s=>s.innerHTML=ICONS[s.dataset.ico]||"");
 
 /* ===== Smart Direct Pay: official global platforms only ===== */
@@ -99,13 +99,28 @@ function payIcon(id,cls=""){return `<span class="pay-logo ${cls}" data-pay="${id
 const seedCases=[
 {id:"c1",owner:"demo@klear.app",name:"أبو سامي",country:"فلسطين",city:"غزة",title:"دين علاج ودواء شهري",story:"أب لثلاثة أطفال، تراكم دين الصيدلية بعد عملية جراحية. أحتاج سداد المبلغ المتبقي لاستئناف العلاج دون انقطاع.",amount:1200,raised:860,currency:"$",verified:true,phone:"+970 59 000 0001",phonePublic:true,methods:[{platform:"paypal",username:"abusami"},{platform:"binance",mode:"id",payId:"KlearAbuSami"}],likes:42,dwellReads:128,zakat:true,dueDate:Date.now()+5*864e5,updates:[{text:"تم تأكيد موعد العلاج القادم، وسأشارك تحديثًا بعد كل دفعة.",at:Date.now()-864e5}],likedBy:[],comments:[{name:"أم ليلى",text:"بارك الله في كل من ساهم، قربنا نكمل.",at:Date.now()-864e5}],created:Date.now()-6*864e5},
 {id:"c2",owner:"sara@example.com",name:"سارة م.",country:"الأردن",city:"عمّان",title:"رسوم جامعية متأخرة",story:"طالبة تمريض في السنة الأخيرة، مهددة بإيقاف التسجيل بسبب رسوم فصلين. أي مساهمة تقربني من التخرج.",amount:2400,raised:410,currency:"$",verified:true,phone:"",phonePublic:false,methods:[{platform:"bank",bankName:"Arab Bank",holder:"Sara M.",iban:"JO94CBJO0010000000000131000302",swift:"ARABJOAX"},{platform:"wise",tag:"saram",url:"https://wise.com/pay/me/saram"}],likes:18,dwellReads:64,zakat:false,dueDate:Date.now()+18*864e5,updates:[],likedBy:[],comments:[],created:Date.now()-3*864e5},
-{id:"c3",owner:"omar@example.com",name:"عمر خ.",country:"مصر",city:"القاهرة",title:"دين إيجار ثلاثة أشهر",story:"فقدت عملي مؤقتًا وتراكم الإيجار. عدت للعمل وأحتاج جسرًا قصيرًا حتى لا نفقد السكن.",amount:900,raised:900,currency:"$",verified:true,phone:"+20 100 000 0002",phonePublic:true,methods:[{platform:"revolut",tag:"omark",url:"https://revolut.me/omark"}],likes:97,dwellReads:342,zakat:true,dueDate:Date.now()-864e5,updates:[{text:"اكتمل السداد وتم إغلاق الحالة، شكرًا لكل المتكافلين.",at:Date.now()-2*864e5}],likedBy:[],comments:[{name:"محمود",text:"الحمد لله اكتملت، بالتوفيق.",at:Date.now()-2*864e5}],created:Date.now()-12*864e5},
-{id:"c4",owner:"layla@example.com",name:"ليلى ع.",country:"لبنان",city:"بيروت",title:"أقساط مدرسة الأطفال",story:"أم وحيدة، أقساط طفلين تراكمت بعد انخفاض الدخل. المدرسة أمهلتنا حتى نهاية الشهر.",amount:1500,raised:230,currency:"$",verified:false,phone:"",phonePublic:false,methods:[{platform:"stripe",url:"https://buy.stripe.com/test_klear_layla"},{platform:"paypal",username:"laylaa"}],likes:7,dwellReads:21,zakat:true,dueDate:Date.now()+9*864e5,updates:[],likedBy:[],comments:[],created:Date.now()-864e5}];
+{id:"c3",owner:"omar@example.com",name:"عمر خ.",country:"مصر",city:"القاهرة",title:"دين إيجار ثلاثة أشهر",story:"فقدت عملي مؤقتًا وتراكم الإيجار. عدت للعمل وأحتاج جسرًا قصيرًا حتى لا نفقد السكن.",amount:900,raised:900,currency:"$",verified:true,phone:"+20 100 000 0002",phonePublic:true,methods:[{platform:"revolut",tag:"omark",url:"https://revolut.me/omark"}],likes:97,dwellReads:342,zakat:true,dueDate:Date.now()-864e5,updates:[{text:"اكتمل السداد وتم إغلاق الحالة، شكرًا لكل المتكافلين.",at:Date.now()-2*864e5}],likedBy:[],comments:[{name:"محمود",text:"الحمد لله اكتملت، بالتوفيق.",at:Date.now()-2*864e5}],thanks:"جزاكم الله خيرًا، اكتمل سداد الإيجار وعادت أسرتي إلى الاستقرار. أسأل الله أن يبارك لكل من ساهم أو دعا أو شارك.",receipt:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="#0D0D10"/><rect x="40" y="40" width="560" height="340" rx="20" fill="none" stroke="rgba(255,255,255,.25)"/><text x="320" y="150" fill="#F5F5F7" font-size="34" text-anchor="middle" font-family="sans-serif">إيصال سداد — نموذج تجريبي</text><text x="320" y="225" fill="#A1A1AA" font-size="26" text-anchor="middle" font-family="sans-serif">Klear · تم سداد الحالة بالكامل</text><text x="320" y="300" fill="#F5F5F7" font-size="40" text-anchor="middle" font-family="sans-serif">$900</text></svg>'),created:Date.now()-12*864e5},
+{id:"c4",owner:"layla@example.com",name:"ليلى ع.",country:"لبنان",city:"بيروت",title:"أقساط مدرسة الأطفال",story:"أم وحيدة، أقساط طفلين تراكمت بعد انخفاض الدخل. المدرسة أمهلتنا حتى نهاية الشهر.",amount:1500,raised:230,currency:"$",verified:false,phone:"",phonePublic:false,methods:[{platform:"stripe",url:"https://buy.stripe.com/test_klear_layla"},{platform:"paypal",username:"laylaa"}],likes:7,dwellReads:21,zakat:true,dueDate:Date.now()+9*864e5,updates:[],likedBy:[],comments:[],created:Date.now()-864e5},
+{id:"r1",owner:"ramadan1@example.com",name:"أم يوسف",country:"فلسطين",city:"خان يونس",title:"صدقة جارية: بئر ماء لقرية",story:"صدقة جارية لحفر بئر ماء يخدم أسرًا تعاني شح المياه، ويستمر أثره بعد رمضان بإذن الله.",amount:3000,raised:750,currency:"$",verified:true,phone:"",phonePublic:false,methods:[{platform:"paypal",username:"ramadanwell"}],likes:31,dwellReads:88,zakat:true,ramadanCategory:"صدقة جارية",dueDate:null,updates:[],likedBy:[],comments:[],created:Date.now()-2*864e5},
+{id:"r2",owner:"ramadan2@example.com",name:"مطبخ الحي الخيري",country:"الأردن",city:"عمّان",title:"إفطار صائم لخمسين أسرة",story:"تجهيز وجبات إفطار يومية لخمسين أسرة متعففة طوال شهر رمضان، بتكلفة واضحة لكل وجبة.",amount:1800,raised:420,currency:"$",verified:true,phone:"",phonePublic:false,methods:[{platform:"wise",tag:"iftarhome",url:"https://wise.com/pay/me/iftarhome"}],likes:24,dwellReads:57,zakat:true,ramadanCategory:"إفطار صائم",dueDate:null,updates:[],likedBy:[],comments:[],created:Date.now()-864e5}];
 let users=store.get("klear_users",[]), cases=store.get("klear_cases",null),
  donations=store.get("klear_donations",[]), reports=store.get("klear_reports",[]);
 if(!cases){cases=seedCases;saveCases()}
 cases.forEach(c=>{c.dwellReads??=0;if(["c1","c3","c4"].includes(c.id))c.zakat=true;c.zakat??=false;c.dueDate??=null;c.updates??=[];c.proof??=null});
+seedCases.forEach(sc=>{if(!cases.some(c=>c.id===sc.id))cases.push(structuredClone(sc))});
+const seedC3=cases.find(c=>c.id==="c3"),srcC3=seedCases.find(c=>c.id==="c3");
+if(seedC3&&!seedC3.thanks){seedC3.thanks=srcC3.thanks;seedC3.receipt=srcC3.receipt}
 cases.forEach(c=>c.methods=normalizeMethods(c.methods));users.forEach(u=>u.methods=normalizeMethods(u.methods));saveCases();store.set("klear_users",users);
+let ramadanCat="all";
+function isRamadanOpen(){const ov=localStorage.getItem("klear_ramadan_override")||"auto";
+ if(ov==="force_on")return true;if(ov==="force_off")return false;
+ if(new URLSearchParams(location.search).get("preview_ramadan")==="1")return true;
+ const now=Date.now();return now>=new Date("2027-02-07T00:00:00").getTime()&&now<=new Date("2027-03-11T23:59:59").getTime()}
+function applyRamadanVisibility(){const open=isRamadanOpen();
+ $$(".ramadan-nav").forEach(b=>b.hidden=!open);
+ const badge=$("#ramadanPreviewBadge");
+ if(badge)badge.hidden=!(new URLSearchParams(location.search).get("preview_ramadan")==="1");
+ if(!open)$("#view-ramadan").hidden=true}
 let session=store.get("klear_session",null), authMode="login", openComments=new Set(), translated=new Set(), expandedStories=new Set(), activeFilter="all";
 const dwellSeen=new Set(), dwellTimers=new Map(); let dwellObserver=null;
 function saveCases(){store.set("klear_cases",cases)}
@@ -162,7 +177,7 @@ $("#authView").hidden=true;$("#appView").hidden=false;$("#koraFab").hidden=false
 $$(".admin-nav").forEach(b=>b.hidden=u.role!=="admin");
 if(u.role!=="admin"){$("#view-admin").hidden=true;$("#adminBox").innerHTML=""}
 $("#avatarTxt").innerHTML=u.photo?`<img src="${u.photo}" alt="">`:esc(initials(u.name));
-renderFeed();renderSettled();renderDashboard();renderAdmin();
+applyRamadanVisibility();renderFeed();renderSettled();renderRamadan();renderDashboard();renderAdmin();
 if(!u.profileDone)onboarding()}
 
 /* Modal helpers */
@@ -307,8 +322,8 @@ document.addEventListener("click",e=>{if(!e.target.closest(".avatar-wrap"))$("#a
 
 /* Navigation */
 $$(".nav-btn").forEach(b=>b.onclick=()=>{if(b.dataset.view==="admin"&&me()?.role!=="admin")return;$$(".nav-btn").forEach(x=>x.classList.toggle("active",x.dataset.view===b.dataset.view));
-["feed","settled","dashboard","admin"].forEach(v=>$("#view-"+v).hidden=v!==b.dataset.view);
-if(b.dataset.view==="dashboard")renderDashboard();if(b.dataset.view==="admin")renderAdmin();
+["feed","settled","dashboard","admin","ramadan"].forEach(v=>$("#view-"+v).hidden=v!==b.dataset.view);
+if(b.dataset.view==="ramadan")renderRamadan();if(b.dataset.view==="dashboard")renderDashboard();if(b.dataset.view==="admin")renderAdmin();
 scrollTo({top:0,behavior:"smooth"})});
 
 /* Feed (Phase 3) */
@@ -321,11 +336,11 @@ return `<article class="card" data-case="${c.id}">
 <div class="head-tools"><button class="act translate-btn" data-act="translate" aria-label="ترجمة" title="ترجمة">${ICONS.globe}</button>
 <span class="card-menu-wrap"><button class="act dots-btn" data-act="menu" aria-label="خيارات الحالة" aria-haspopup="menu">${ICONS.dots}</button>
 <span class="card-menu" role="menu" hidden>
-<button type="button" data-act="story" role="menuitem">بطاقة ستوري</button>
+<button type="button" data-act="story" role="menuitem">بطاقة ستوري 9:16</button>
 <button type="button" data-act="report" role="menuitem">بلاغ</button></span></span></div></div>
 <h3 class="card-title">${esc(c.title)}</h3>
-${(done||!c.verified||c.zakat||c.dueDate)?`<div class="card-tags">${done?'<span class="badge done">تم السداد</span>':!c.verified?'<span class="badge warn">قيد التحقق</span>':""}
-${c.zakat?'<span class="badge zakat">مؤهل للزكاة</span>':""}
+${(done||!c.verified||c.zakat||c.dueDate||c.ramadanCategory)?`<div class="card-tags">${done?'<span class="badge done">تم السداد</span>':!c.verified?'<span class="badge warn">قيد التحقق</span>':""}
+${c.zakat?'<span class="badge zakat">مؤهل للزكاة</span>':""}${c.ramadanCategory?`<span class="badge">رمضان · ${esc(c.ramadanCategory)}</span>`:""}
 ${c.dueDate&&!done?`<span class="badge">الاستحقاق ${fmtDate(c.dueDate)}${c.dueDate<Date.now()+7*864e5?" · قريب":""}</span>`:""}</div>`:""}
 <p class="story ${expanded?"open":""}">${esc(story)}</p>
 ${story.length>110?`<button class="text-btn more-btn" data-act="more" type="button">${expanded?"إخفاء":"المزيد"}</button>`:""}
@@ -336,6 +351,9 @@ ${c.updates?.length?`<div class="transparency"><b>آخر تحديث</b><p>${esc(
 <div class="amounts"><span>جُمع <b class="num">${money(c.raised)}</b> من <b class="num">${money(c.amount)}</b></span>
 <span class="amounts-side"><span class="dwell-eye" title="قراءات عميقة">${ICONS.eye}<b class="num" data-dwell-count>${fmt(c.dwellReads||0)}</b></span>
 <span class="num">${percent(p)}</span></span></div>
+${done?"":KP.microLine(c.amount,c.raised)}
+${done&&c.thanks?`<div class="thanks-box"><small>رسالة شكر بعد الإغلاق</small><p>${esc(c.thanks)}</p>
+${c.receipt?'<button class="text-btn" data-act="receipt" type="button">عرض إيصال السداد</button>':""}</div>`:""}
 <div class="actions">
 <span class="card-pay-icons" aria-label="منصات الدفع المتاحة">${normalizeMethods(c.methods).map(m=>`<span title="${payMeta(m.platform).name}">${payIcon(m.platform,"mini")}</span>`).join("")}</span>
 ${done?`<span class="act settled-badge" aria-label="تم السداد">${ICONS.check}<span>تم السداد</span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>`}
@@ -350,18 +368,26 @@ ${c.comments.map(cm=>`<div class="comment"><b>${esc(cm.name)}</b> <small>${fmtDa
 <button class="btn small primary" type="submit">نشر</button></form></div></article>`}
 function translateDemo(t){return "[EN demo translation] "+t.replace(/دين/g,"debt").replace(/علاج/g,"treatment")+" — (ترجمة تجريبية داخل النسخة الأولية)"}
 function renderFeed(){const q=($("#searchInput").value||"").trim(),f=activeFilter;
-let list=cases.filter(c=>pct(c)<100);
+let list=cases.filter(c=>pct(c)<100&&!c.ramadanCategory);
 if(f==="verified")list=list.filter(c=>c.verified);
 if(f==="urgent")list=[...list].sort((a,b)=>pct(a)-pct(b));
 if(f==="near")list=[...list].sort((a,b)=>pct(b)-pct(a));
 if(f==="zakat")list=list.filter(c=>c.zakat);
 if(q)list=list.filter(c=>(c.title+c.name+c.city+c.story).includes(q));
 $("#feedList").innerHTML=list.map(caseCard).join("");$("#feedEmpty").hidden=list.length>0;bindCards($("#feedList"));observeDwell($("#feedList"))}
+function renderRamadan(){const el=$("#ramadanList");if(!el)return;
+ const list=cases.filter(c=>c.ramadanCategory&&(ramadanCat==="all"||c.ramadanCategory===ramadanCat));
+ el.innerHTML=list.map(caseCard).join("");$("#ramadanEmpty").hidden=list.length>0;
+ bindCards(el);observeDwell(el)}
+$$("[data-ramadan-cat]").forEach(b=>b.onclick=()=>{ramadanCat=b.dataset.ramadanCat;
+ $$("[data-ramadan-cat]").forEach(x=>x.classList.toggle("on",x===b));renderRamadan()});
 function renderSettled(){const list=cases.filter(c=>pct(c)>=100);
+ const strip=$("#impactStrip");
+ if(strip)strip.innerHTML=`اكتمل سداد <b class="num">${fmt(list.length)}</b> حالة بنجاح · إجمالي المساهمات المباشرة <b class="num">${money(list.reduce((s,c)=>s+c.raised,0))}</b>`;
 $("#settledList").innerHTML=list.map(caseCard).join("");$("#settledEmpty").hidden=list.length>0;bindCards($("#settledList"));observeDwell($("#settledList"))}
 $("#searchInput").oninput=renderFeed;
 $$("[data-filter]").forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;$$("[data-filter]").forEach(x=>x.classList.toggle("on",x===b));renderFeed()});
-function refresh(){renderFeed();renderSettled();renderDashboard();renderAdmin()}
+function refresh(){renderFeed();renderSettled();renderRamadan();renderDashboard();renderAdmin()}
 function observeDwell(root){
  if(!("IntersectionObserver" in window))return;
  dwellObserver?.disconnect();
@@ -397,6 +423,7 @@ if(b.dataset.act==="story")storyCard(c,location.href.split("#")[0]+"#case-"+c.id
 if(b.dataset.act==="more"){expandedStories.has(id)?expandedStories.delete(id):expandedStories.add(id);refresh()}
 if(b.dataset.act==="menu"){const m=b.parentElement.querySelector(".card-menu"),was=m.hidden;$$(".card-menu").forEach(x=>x.hidden=true);m.hidden=!was}
 if(b.dataset.act==="proof")proofModal(c);
+if(b.dataset.act==="receipt")openModal(`<h2>إيصال السداد</h2><p>${esc(c.title)}</p><img class="proof-full" src="${c.receipt}" alt="إيصال سداد">`);
 if(b.dataset.act==="updates")updatesModal(c)});
 root.querySelectorAll("[data-comment]").forEach(f=>f.onsubmit=e=>{e.preventDefault();
 const c=cases.find(x=>x.id===f.dataset.comment),text=f.querySelector("input").value.trim();if(!text)return;
@@ -406,39 +433,15 @@ const url=location.href.split("#")[0]+"#case-"+c.id;
 openModal(`<h2>مشاركة الحالة</h2><p>${esc(c.title)}</p>
 <button class="btn primary wide" id="shareCopy" type="button">نسخ نص ورابط الحالة</button>
 <button class="btn wide" id="shareNative" type="button">مشاركة عبر التطبيقات</button>
-<button class="btn wide" id="shareStory" type="button">إنشاء بطاقة ستوري 1080×1920</button>
+<button class="btn wide" id="shareStory" type="button">بطاقة ستوري 9:16</button>
 <p class="fine">بطاقة الستوري تُنشأ على جهازك كصورة PNG جاهزة للنشر.</p>`);
 $("#shareCopy").onclick=async()=>{try{await navigator.clipboard.writeText(text+"\n"+url);toast("نُسخ رابط الحالة")}catch{toast(url)}};
 $("#shareNative").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Klear",text,url});
 else{await navigator.clipboard.writeText(text+"\n"+url);toast("نُسخ رابط الحالة")}}catch{}};
 $("#shareStory").onclick=()=>storyCard(c,url)}
-async function storyCard(c,url){const cv=document.createElement("canvas");cv.width=1080;cv.height=1920;
-const x=cv.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,1080,1920);
-const g=x.createRadialGradient(540,360,40,540,360,760);g.addColorStop(0,"rgba(255,255,255,.16)");g.addColorStop(1,"rgba(0,0,0,0)");
-x.fillStyle=g;x.fillRect(0,0,1080,1920);x.textAlign="center";x.fillStyle="#F5F5F7";
-x.font="700 92px Inter, Arial";x.fillText("Klear",540,250);
-x.font="500 42px 'IBM Plex Sans Arabic', Arial";x.fillStyle="#A1A1AA";x.fillText("سداد الديون والتكافل المباشر",540,330);
-x.fillStyle="#0E0E11";x.strokeStyle="rgba(255,255,255,.18)";x.lineWidth=2;
-x.beginPath();x.roundRect(90,470,900,900,48);x.fill();x.stroke();
-x.fillStyle="#F5F5F7";x.font="700 68px 'IBM Plex Sans Arabic', Arial";
-const words=c.title.split(/\s+/);let line="",yy=640;
-words.forEach(w=>{if((line+" "+w).length>24){x.fillText(line,540,yy);yy+=92;line=w}else line=line?line+" "+w:w});
-if(line)x.fillText(line,540,yy);
-x.font="500 44px 'IBM Plex Sans Arabic', Arial";x.fillStyle="#A1A1AA";
-x.fillText(c.name+" · "+c.city,540,yy+110);
-if(c.zakat){x.fillStyle="#F5F5F7";x.fillText("حالة مؤهلة للزكاة",540,yy+190)}
-const p=pct(c);x.fillStyle="#27272A";x.beginPath();x.roundRect(190,1120,700,28,14);x.fill();
-x.fillStyle="#F5F5F7";x.beginPath();x.roundRect(190,1120,700*p/100,28,14);x.fill();
-x.font="700 58px Inter, Arial";x.fillText(p+"%",540,1245);
-x.font="600 46px Inter, Arial";x.fillText("$"+fmt(c.raised)+" / $"+fmt(c.amount),540,1335);
-x.font="500 38px 'IBM Plex Sans Arabic', Arial";x.fillStyle="#A1A1AA";
-x.fillText("تبرع مباشر لصاحب الحالة دون وسيط",540,1510);
-x.font="500 30px Inter, Arial";x.fillText(url.replace(/^https?:\/\//,""),540,1760);
-const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
-const file=new File([blob],"klear-story-"+c.id+".png",{type:"image/png"});
-try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"Klear"});return}}catch{}
-const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
-setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("نُزّلت بطاقة الستوري PNG")}
+async function storyCard(c,url){await KP.storyPreview({name:c.name,
+ subtitle:c.title+" · "+c.city+"، "+c.country,story:c.story,goal:c.amount,raised:c.raised,
+ url,photo:c.photo||""})}
 function reportModal(c){openModal(`<h2>بلاغ عن حالة</h2><p>${esc(c.title)}</p>
 <form id="reportForm"><label>سبب البلاغ<select id="repReason">
 <option>معلومات غير دقيقة</option><option>اشتباه احتيال</option><option>محتوى مسيء</option><option>أخرى</option></select></label>
@@ -448,16 +451,32 @@ $("#reportForm").onsubmit=e=>{e.preventDefault();
 reports.push({id:uid(),caseId:c.id,by:me().email,reason:$("#repReason").value,text:$("#repText").value,at:Date.now(),status:"new"});
 saveAll();closeModal();toast("وصل بلاغك للإدارة، شكرًا لحرصك")}}
 
+/* Kora story polisher */
+function bindPolish(btn,field,box,max){btn.innerHTML=ICONS.sparkle+"<span>حسّن الصياغة بـ Kora AI</span>";
+ btn.onclick=()=>{const raw=field.value.trim();
+  if(raw.length<10)return toast("اكتب بضع كلمات أولًا ليحسّنها Kora AI");
+  const r=KP.polishStory(raw,max);box.hidden=false;
+  box.innerHTML=`<div class="polish-box"><small>صياغة مقترحة من Kora AI</small><p>${esc(r.text)}</p>
+  ${r.warning?`<p class="polish-warn">${esc(r.warning)}</p>`:""}
+  <div class="polish-actions"><button type="button" class="btn small primary" data-polish-ok>اعتماد الصياغة</button>
+  <button type="button" class="btn small ghost" data-polish-no>إبقاء نصي</button></div></div>`;
+  box.querySelector("[data-polish-ok]").onclick=()=>{field.value=r.text;
+   field.dispatchEvent(new Event("input",{bubbles:true}));box.hidden=true;box.innerHTML="";toast("اعتُمدت الصياغة المحسّنة")};
+  box.querySelector("[data-polish-no]").onclick=()=>{box.hidden=true;box.innerHTML=""}}}
+
 /* Create case */
 $("#newCaseBtn").onclick=()=>{const u=me();
 openModal(`<h2>نشر حالة دين</h2><p>كن صادقًا ومحددًا. الحالات الجديدة تبدأ «قيد التحقق» حتى تراجعها الإدارة أو Kora.</p>
 <form id="caseForm">
 <label>عنوان الحالة<input id="ncTitle" required maxlength="80" placeholder="مثال: دين دواء شهري"></label>
-<label>قصتك باختصار<textarea id="ncStory" rows="4" required maxlength="600"></textarea></label>
-<label>الدولة<input id="ncCountry" required value="${esc(u.country||"")}" placeholder="مثال: فلسطين"></label>
-<label>المدينة<input id="ncCity" required></label>
+<div class="polish-head"><label for="ncStory" style="margin:0">قصتك باختصار</label><button class="polish-btn" id="ncPolish" type="button"></button></div>
+<textarea id="ncStory" rows="4" required maxlength="600"></textarea><div id="ncPolishBox" hidden></div>
+<div class="nc-grid"><label>الدولة<input id="ncCountry" required value="${esc(u.country||"")}" placeholder="مثال: فلسطين"></label>
+<label>المدينة<input id="ncCity" required></label></div>
 <label>المبلغ المطلوب ($)<input id="ncAmount" type="number" min="10" required></label>
 <label>موعد الاستحقاق (اختياري)<input id="ncDue" type="date"></label>
+${isRamadanOpen()?`<label>التصنيف الرمضاني<select id="ncRamadan"><option value="">بدون تصنيف رمضاني</option>
+<option>صدقة جارية</option><option>إفطار صائم</option><option>سداد دين</option><option>زكاة مال</option><option>كسوة عيد</option></select></label>`:""}
 <div class="privacy-card"><p>هل الحالة مؤهلة للزكاة؟</p><div class="segmented" role="radiogroup" aria-label="أهلية الزكاة">
 <button type="button" data-zakat="yes">نعم، مؤهلة للزكاة</button><button type="button" data-zakat="no" class="on">لا</button></div></div>
 <div class="proof-upload"><b>وثيقة إثبات اختيارية</b>
@@ -467,7 +486,7 @@ openModal(`<h2>نشر حالة دين</h2><p>كن صادقًا ومحددًا. �
 <div id="ncProofPreview"></div></div>
 <h3 class="pay-title">وسائل الاستلام المباشرة</h3><p class="fine">لا يمكن نشر الحالة دون وسيلة رسمية واحدة على الأقل.</p>${payEditorHTML("nc")}
 <button class="btn primary wide" type="submit">نشر الحالة</button></form>`);
-const ncPayEditor=bindPayEditor("nc",u.methods);
+const ncPayEditor=bindPayEditor("nc",u.methods);bindPolish($("#ncPolish"),$("#ncStory"),$("#ncPolishBox"),600);
 let ncZakat=false,ncProof=null;
 $$("[data-zakat]").forEach(b=>b.onclick=()=>{ncZakat=b.dataset.zakat==="yes";
 $$("[data-zakat]").forEach(x=>x.classList.toggle("on",x===b))});
@@ -483,7 +502,7 @@ if(!methods.length)return toast("أضف وسيلة استلام رسمية وا�
 u.country=$("#ncCountry").value.trim();u.methods=methods;cases.unshift({id:uid(),owner:u.email,name:u.name,country:u.country,city:$("#ncCity").value.trim(),
 title:$("#ncTitle").value.trim(),story:$("#ncStory").value.trim(),amount:+$("#ncAmount").value,raised:0,
 currency:"$",verified:false,phone:u.phone,phonePublic:u.phonePublic,photo:u.photo,methods,
-likes:0,dwellReads:0,zakat:ncZakat,dueDate:$("#ncDue").value?new Date($("#ncDue").value+"T12:00:00").getTime():null,proof:ncProof,updates:[],likedBy:[],comments:[],created:Date.now()});
+likes:0,dwellReads:0,zakat:ncZakat,ramadanCategory:$("#ncRamadan")?.value||"",dueDate:$("#ncDue").value?new Date($("#ncDue").value+"T12:00:00").getTime():null,proof:ncProof,updates:[],likedBy:[],comments:[],created:Date.now()});
 saveAll();closeModal();refresh();toast("نُشرت حالتك وهي قيد التحقق")}};
 
 /* Donate: Smart Direct Pay bottom sheet */
@@ -587,9 +606,34 @@ saveAll();refresh();toast("سُجل أن التحويل لم يصل")});
 $("#myCases").innerHTML=mine.length?mine.map(c=>`<div class="row"><span><b>${esc(c.title)}</b>
 <span class="meta"> · ${percent(pct(c))} · ${c.verified?"موثقة":"قيد التحقق"} · قراءات عميقة ${fmt(c.dwellReads||0)}</span></span>
 <span class="row-actions"><button class="btn small" data-update-my="${c.id}">تحديث شفافية</button>
-<button class="btn small" data-share-my="${c.id}">مشاركة</button></span></div>`).join("")
+<button class="btn small" data-share-my="${c.id}">مشاركة</button>
+${pct(c)>=100?`<button class="btn small" data-thanks-my="${c.id}">إضافة رسالة شكر / إيصال سداد</button>`:""}</span></div>`).join("")
 :'<p class="meta">لم تنشر حالة بعد. اضغط «حالة جديدة» بالأعلى.</p>';
 $$("[data-share-my]").forEach(b=>b.onclick=()=>shareCase(cases.find(c=>c.id===b.dataset.shareMy)));
+$$("[data-thanks-my]").forEach(b=>b.onclick=()=>{const c=cases.find(x=>x.id===b.dataset.thanksMy);
+openModal(`<h2>رسالة شكر / إيصال سداد</h2><p>${esc(c.title)}</p>
+<form id="thanksForm"><label>رسالة شكر قصيرة<textarea id="thanksText" rows="3" maxlength="220" placeholder="اشكر من ساهم بعد اكتمال السداد…">${esc(c.thanks||"")}</textarea></label>
+<div class="count"><span id="thanksCount">${(c.thanks||"").length}</span>/220</div>
+<div class="proof-upload"><b>صورة إيصال السداد (اختيارية)</b>
+<p class="fine">احرص على طمس رقم الهوية أو الحساب البنكي قبل رفع الإيصال. تُضغط الصورة تلقائيًا على جهازك.</p>
+<button class="btn" id="receiptBtn" type="button">اختيار صورة الإيصال</button>
+<input type="file" id="receiptFile" accept="image/*" class="hidden-file" hidden>
+<div id="receiptPreview">${c.receipt?`<img class="proof-preview" src="${c.receipt}" alt="إيصال السداد">`:""}</div></div>
+<button class="btn primary wide" type="submit">حفظ رسالة الشكر</button></form>`);
+let receiptData=c.receipt||"";
+$("#thanksText").oninput=e=>$("#thanksCount").textContent=e.target.value.length;
+$("#receiptBtn").onclick=()=>$("#receiptFile").click();
+$("#receiptFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{const scale=Math.min(1,900/Math.max(img.width,img.height));
+  const cv=document.createElement("canvas");cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+  cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+  receiptData=cv.toDataURL("image/jpeg",.82);
+  $("#receiptPreview").innerHTML=`<img class="proof-preview" src="${receiptData}" alt="معاينة إيصال السداد">`};
+ img.src=url};
+$("#thanksForm").onsubmit=e=>{e.preventDefault();
+ c.thanks=$("#thanksText").value.trim().slice(0,220);c.receipt=receiptData;
+ saveCases();closeModal();refresh();toast("حُفظت رسالة الشكر وإيصال السداد")}});
 $$("[data-update-my]").forEach(b=>b.onclick=()=>{const c=cases.find(x=>x.id===b.dataset.updateMy);
 openModal(`<h2>تحديث شفافية</h2><p>${esc(c.title)}</p>
 <form id="updateForm"><label>ماذا حدث؟<textarea id="updateText" rows="4" required maxlength="500" placeholder="مثال: استلمت دفعة اليوم وسددت جزءًا من الفاتورة…"></textarea></label>

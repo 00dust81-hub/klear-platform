@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -54,6 +54,7 @@
       <button data-view="feed" class="nav-btn active" type="button">الحالات</button>
       <button data-view="settled" class="nav-btn" type="button">تم سدادها</button>
       <button data-view="dashboard" class="nav-btn" type="button">لوحتي</button>
+      <button data-view="ramadan" class="nav-btn ramadan-nav" type="button" hidden>رمضان</button>
       <button data-view="admin" class="nav-btn admin-nav" type="button" hidden>الإدارة</button>
     </nav>
     <div class="top-actions">
@@ -89,8 +90,24 @@
 
     <section id="view-settled" class="view" hidden>
       <h2>حالات تم سدادها</h2><p class="sub">قصص اكتملت بفضل المتكافلين، وتُقفل تلقائيًا عند بلوغ <span class="percent" dir="ltr">100%</span>.</p>
+      <div id="impactStrip" class="impact-strip"></div>
       <div id="settledList" class="cards"></div>
       <p id="settledEmpty" class="empty" hidden>لا توجد حالات مسددة بعد.</p>
+    </section>
+
+    <section id="view-ramadan" class="view" hidden>
+      <p id="ramadanPreviewBadge" class="ramadan-preview" hidden>معاينة موسم رمضان — يفتح تلقائيًا في 7 فبراير 2027</p>
+      <div class="ramadan-banner"><span class="ramadan-moon" data-ico="moon"></span><div><h2>موسم رمضان — صدقات جارية وتبرعات مباشرة</h2><p>تبرع مباشر لصاحب الحالة · <span dir="ltr">0%</span> عمولة</p></div></div>
+      <div class="filter-chips ramadan-chips" role="group" aria-label="تصنيفات رمضان">
+        <button type="button" class="chip on" data-ramadan-cat="all">الكل</button>
+        <button type="button" class="chip" data-ramadan-cat="صدقة جارية">صدقة جارية</button>
+        <button type="button" class="chip" data-ramadan-cat="إفطار صائم">إفطار صائم</button>
+        <button type="button" class="chip" data-ramadan-cat="سداد دين">سداد دين</button>
+        <button type="button" class="chip" data-ramadan-cat="زكاة مال">زكاة مال</button>
+        <button type="button" class="chip" data-ramadan-cat="كسوة عيد">كسوة عيد</button>
+      </div>
+      <div id="ramadanList" class="cards"></div>
+      <p id="ramadanEmpty" class="empty" hidden>لا توجد حالات في هذا التصنيف بعد.</p>
     </section>
 
     <section id="view-dashboard" class="view" hidden>
@@ -114,6 +131,7 @@
     <button data-view="feed" class="nav-btn tab-btn active" type="button"><span data-ico="home"></span><small>الحالات</small></button>
     <button data-view="settled" class="nav-btn tab-btn" type="button"><span data-ico="checkCircle"></span><small>تم سدادها</small></button>
     <button data-view="dashboard" class="nav-btn tab-btn" type="button"><span data-ico="grid"></span><small>لوحتي</small></button>
+    <button data-view="ramadan" class="nav-btn tab-btn ramadan-nav" type="button" hidden><span data-ico="moon"></span><small>رمضان</small></button>
     <button data-view="admin" class="nav-btn tab-btn admin-nav" type="button" hidden><span data-ico="shield"></span><small>الإدارة</small></button>
   </nav>
   <footer class="footer">Klear — تكافل مباشر وموثق · Kora AI للتحقق والتوجيه</footer>
@@ -141,6 +159,8 @@
 </div></div>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="app.js?v=16"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="klear-pay.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

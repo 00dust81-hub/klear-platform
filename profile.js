@@ -81,6 +81,20 @@ $("#enableToggle").onclick=()=>{const cs=checks(),missing=cs.find(c=>!c.ok);
 $("#copyLink").onclick=()=>KP.copyText(publicUrl(),"تم نسخ رابط التبرع المباشر");
 $("#shareLink").onclick=async()=>{const url=publicUrl(),data={title:"تبرع مباشر عبر Klear",text:"ادعم "+$("#name").value.trim()+" عبر Klear",url};
  if(navigator.share){try{await navigator.share(data);return}catch{}}open("https://wa.me/?text="+encodeURIComponent(data.text+" "+url),"_blank","noopener")};
+$("#polishBio").innerHTML=KP.ico('<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>')+"<span>حسّن الصياغة بـ Kora AI</span>";
+$("#polishBio").onclick=()=>{const raw=$("#bio").value.trim(),box=$("#bioPolishBox");
+ if(raw.length<10)return KP.toast("اكتب بضع كلمات أولًا ليحسّنها Kora AI");
+ const r=KP.polishStory(raw,280);box.hidden=false;
+ box.innerHTML=`<div class="polish-box"><small>صياغة مقترحة من Kora AI</small><p>${esc(r.text)}</p>
+ ${r.warning?`<p class="polish-warn">${esc(r.warning)}</p>`:""}
+ <div class="polish-actions"><button type="button" class="btn primary" data-polish-ok style="height:38px">اعتماد الصياغة</button>
+ <button type="button" class="btn" data-polish-no style="height:38px">إبقاء نصي</button></div></div>`;
+ box.querySelector("[data-polish-ok]").onclick=()=>{$("#bio").value=r.text;box.hidden=true;box.innerHTML="";render();KP.toast("اعتُمدت الصياغة المحسّنة")};
+ box.querySelector("[data-polish-no]").onclick=()=>{box.hidden=true;box.innerHTML=""}};
+$("#storyBtn").onclick=()=>KP.storyPreview({name:$("#name").value.trim()||"Klear",
+ subtitle:"@"+cleanUser($("#username").value)+($("#country").value.trim()?" · "+$("#country").value.trim():""),
+ story:$("#bio").value.trim(),goal:goalOn?Number($("#goal").value)||0:0,
+ raised:goalOn?Number($("#raised").value)||0:0,url:publicUrl(),photo});
 $("#qrBtn").onclick=async()=>{const box=$("#qrBox");box.hidden=!box.hidden;if(box.hidden)return;box.innerHTML="";
  if(window.QRCode){const c=document.createElement("canvas");box.append(c);await QRCode.toCanvas(c,publicUrl(),{width:220,margin:1})}else box.innerHTML=`<p class="fine">تعذر تحميل مولّد QR، انسخ الرابط بدلًا من ذلك.</p>`};
 render();
