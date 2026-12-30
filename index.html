@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -52,12 +52,16 @@
       <button data-view="feed" class="nav-btn active" type="button">الحالات</button>
       <button data-view="settled" class="nav-btn" type="button">تم سدادها</button>
       <button data-view="dashboard" class="nav-btn" type="button">لوحتي</button>
-      <button data-view="admin" class="nav-btn" id="adminNav" type="button" hidden>الإدارة</button>
+      <button data-view="admin" class="nav-btn admin-nav" type="button" hidden>الإدارة</button>
     </nav>
     <div class="top-actions">
-      <button class="btn small" id="newCaseBtn" type="button">+ حالة جديدة</button>
-      <button class="avatar-btn" id="profileBtn" type="button" aria-label="ملفي الشخصي"><span id="avatarTxt">؟</span></button>
-      <button class="btn small ghost" id="logoutBtn" type="button">خروج</button>
+      <button class="plus-btn" id="newCaseBtn" type="button" aria-label="حالة جديدة" title="حالة جديدة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <div class="avatar-wrap"><button class="avatar-btn" id="profileBtn" type="button" aria-label="ملفي الشخصي" aria-haspopup="menu"><span id="avatarTxt">؟</span></button>
+      <div class="avatar-menu" id="avatarMenu" role="menu" hidden>
+        <button type="button" id="menuProfile" role="menuitem">ملفي الشخصي</button>
+        <button type="button" id="logoutBtn" role="menuitem">تسجيل الخروج</button>
+      </div></div>
+      
     </div>
   </header>
 
@@ -67,10 +71,13 @@
         <div><h2>حالات تحتاج تكافلكم</h2><p>كل حالة تعرض المبلغ، ما جُمع، ووسائل الاستلام المباشرة بعد التحقق.</p></div>
         <div class="filters">
           <input id="searchInput" type="search" placeholder="ابحث عن حالة أو مدينة…">
-          <select id="filterSelect" aria-label="تصفية الحالات">
-            <option value="all">كل التصنيفات</option><option value="verified">الموثقة فقط</option>
-            <option value="urgent">الأكثر إلحاحًا</option><option value="near">قاربت الاكتمال</option><option value="zakat">المؤهلة للزكاة</option>
-          </select>
+          <div class="filter-chips" role="group" aria-label="تصفية الحالات">
+            <button type="button" class="chip on" data-filter="all">الكل</button>
+            <button type="button" class="chip" data-filter="verified">الموثقة</button>
+            <button type="button" class="chip" data-filter="urgent">الأكثر إلحاحًا</button>
+            <button type="button" class="chip" data-filter="near">قاربت الاكتمال</button>
+            <button type="button" class="chip" data-filter="zakat">مؤهلة للزكاة</button>
+          </div>
         </div>
       </div>
       <div id="feedList" class="cards"></div>
@@ -100,6 +107,12 @@
       <h2>إدارة المنصة</h2><div id="adminBox"></div>
     </section>
   </main>
+  <nav class="bottom-tabs" aria-label="التنقل السفلي">
+    <button data-view="feed" class="nav-btn tab-btn active" type="button"><span data-ico="home"></span><small>الحالات</small></button>
+    <button data-view="settled" class="nav-btn tab-btn" type="button"><span data-ico="checkCircle"></span><small>تم سدادها</small></button>
+    <button data-view="dashboard" class="nav-btn tab-btn" type="button"><span data-ico="grid"></span><small>لوحتي</small></button>
+    <button data-view="admin" class="nav-btn tab-btn admin-nav" type="button" hidden><span data-ico="shield"></span><small>الإدارة</small></button>
+  </nav>
   <footer class="footer">Klear — تكافل مباشر وموثق · Kora AI للتحقق والتوجيه</footer>
 </div>
 
@@ -125,6 +138,6 @@
 </div></div>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

@@ -16,14 +16,14 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 const LOGO=`<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 44a20 20 0 1 1 36 0" stroke="#F5F5F7" stroke-width="5" stroke-linecap="round"/><path d="M32 8v14M24 15l8-7 8 7" stroke="#F5F5F7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const KORA=`<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 6 56 32 32 58 8 32Z" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="m21 33 8 8 15-17" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const KORA_W=KORA.replaceAll("#000","#F5F5F7");
-["logoMain","logoTop"].forEach(id=>$("#"+id).innerHTML=LOGO);
-$("#koraLogo").innerHTML=KORA;$("#koraLogo2").innerHTML=KORA_W;
+["logoMain","logoTop"].forEach(id=>$("#"+id).innerHTML=LOGO);$$("[data-ico]").forEach(s=>s.innerHTML=ICONS[s.dataset.ico]||"");
+$("#koraLogo").innerHTML=KORA_W;$("#koraLogo2").innerHTML=KORA_W;
 const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICONS={like:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/>'),
 comment:ico('<path d="M4 5h16v11H9l-5 4Z"/>'),share:ico('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>'),
 globe:ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/>'),
 shield:ico('<path d="M12 3 5 6v6c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6Z"/><path d="m9 12 2 2 4-4"/>'),
-bell:ico('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),pin:ico('<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'),cam:ico('<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/>'),phone:ico('<path d="M5 4h4l1.5 5L8 11a13 13 0 0 0 5 5l2-2.5 5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/>'),flag:ico('<path d="M5 21V4h11l-2 4 2 4H5"/>'),heart:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/>'),check:ico('<path d="m5 12.5 4.5 4.5L19 7.5"/>')};
+bell:ico('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),pin:ico('<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'),cam:ico('<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/>'),phone:ico('<path d="M5 4h4l1.5 5L8 11a13 13 0 0 0 5 5l2-2.5 5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/>'),flag:ico('<path d="M5 21V4h11l-2 4 2 4H5"/>'),heart:ico('<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9Z"/>'),check:ico('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),eye:ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),dots:ico('<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>'),home:ico('<path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>'),checkCircle:ico('<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>'),grid:ico('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')};
 
 const METHODS=["تحويل بنكي","محفظة جوال","واتساب","PayPal","Stripe","USDT","Western Union","نقدًا باليد"];
 const seedCases=[
@@ -35,7 +35,7 @@ let users=store.get("klear_users",[]), cases=store.get("klear_cases",null),
  donations=store.get("klear_donations",[]), reports=store.get("klear_reports",[]);
 if(!cases){cases=seedCases;saveCases()}
 cases.forEach(c=>{c.dwellReads??=0;if(["c1","c3","c4"].includes(c.id))c.zakat=true;c.zakat??=false;c.dueDate??=null;c.updates??=[];c.proof??=null});
-let session=store.get("klear_session",null), authMode="login", openComments=new Set(), translated=new Set();
+let session=store.get("klear_session",null), authMode="login", openComments=new Set(), translated=new Set(), expandedStories=new Set(), activeFilter="all";
 const dwellSeen=new Set(), dwellTimers=new Map(); let dwellObserver=null;
 function saveCases(){store.set("klear_cases",cases)}
 function saveAll(){store.set("klear_users",users);saveCases();store.set("klear_donations",donations);store.set("klear_reports",reports)}
@@ -88,7 +88,7 @@ $("#logoutBtn").onclick=()=>{session=null;store.set("klear_session",null);locati
 
 function enterApp(){const u=me();if(!u)return;
 $("#authView").hidden=true;$("#appView").hidden=false;$("#koraFab").hidden=false;
-$("#adminNav").hidden=u.role!=="admin";
+$$(".admin-nav").forEach(b=>b.hidden=u.role!=="admin");
 if(u.role!=="admin"){$("#view-admin").hidden=true;$("#adminBox").innerHTML=""}
 $("#avatarTxt").innerHTML=u.photo?`<img src="${u.photo}" alt="">`:esc(initials(u.name));
 renderFeed();renderSettled();renderDashboard();renderAdmin();
@@ -194,46 +194,54 @@ u.methods=$$("[data-method]").map(i=>({type:i.dataset.method,detail:i.value.trim
 if(pay)u.methods.unshift({type:pay.includes("paypal.me")?"PayPal":pay.includes("buy.stripe.com")?"Stripe":"تحويل بنكي",detail:pay});
 const wasDone=u.profileDone;u.profileDone=true;saveAll();closeModal();enterApp();toast(wasDone?"حُفظت تغييرات ملفك الشخصي":"اكتمل ملفك الشخصي")}}
 
-$("#profileBtn").onclick=onboarding;
+$("#profileBtn").onclick=e=>{e.stopPropagation();$("#avatarMenu").hidden=!$("#avatarMenu").hidden};
+$("#menuProfile").onclick=()=>{$("#avatarMenu").hidden=true;onboarding()};
+document.addEventListener("click",e=>{if(!e.target.closest(".avatar-wrap"))$("#avatarMenu").hidden=true;if(!e.target.closest(".card-menu-wrap"))$$(".card-menu").forEach(m=>m.hidden=true)});
 
 /* Navigation */
-$$(".nav-btn").forEach(b=>b.onclick=()=>{if(b.dataset.view==="admin"&&me()?.role!=="admin")return;$$(".nav-btn").forEach(x=>x.classList.toggle("active",x===b));
+$$(".nav-btn").forEach(b=>b.onclick=()=>{if(b.dataset.view==="admin"&&me()?.role!=="admin")return;$$(".nav-btn").forEach(x=>x.classList.toggle("active",x.dataset.view===b.dataset.view));
 ["feed","settled","dashboard","admin"].forEach(v=>$("#view-"+v).hidden=v!==b.dataset.view);
 if(b.dataset.view==="dashboard")renderDashboard();if(b.dataset.view==="admin")renderAdmin();
 scrollTo({top:0,behavior:"smooth"})});
 
 /* Feed (Phase 3) */
 function caseCard(c){const p=pct(c),done=p>=100,u=me(),liked=c.likedBy.includes(u?.email);
-const story=translated.has(c.id)?translateDemo(c.story):c.story;
+const story=translated.has(c.id)?translateDemo(c.story):c.story,expanded=expandedStories.has(c.id);
 return `<article class="card" data-case="${c.id}">
 <div class="card-head"><span class="person">${c.photo?`<img src="${c.photo}" alt="">`:esc(initials(c.name))}</span>
-<div><h3>${esc(c.title)}</h3><span class="meta">${esc(c.name)} · ${esc(c.city)}، ${esc(c.country)}</span></div>
-<button class="act translate-btn" data-act="translate" aria-label="ترجمة" title="ترجمة">${ICONS.globe}</button><span class="card-badges">${done?'<span class="badge done">تم السداد</span>':
-c.verified?'<span class="badge"><span class="dot"></span>موثقة</span>':'<span class="badge warn">قيد التحقق</span>'}
-${c.zakat?'<span class="badge zakat">مؤهل للزكاة</span>':""}</span></div>
-<p>${esc(story)}</p>
-${c.dueDate?`<p class="meta due">موعد الاستحقاق: ${fmtDate(c.dueDate)}${!done&&c.dueDate<Date.now()+7*864e5?' · <b>قريب</b>':""}</p>`:""}
+<div class="card-who"><span class="card-name">${esc(c.name)}${c.verified?' <span class="dot" title="موثقة"></span>':""}</span>
+<span class="meta">${esc(c.city)}، ${esc(c.country)} · ${fmtDate(c.created)}</span></div>
+<div class="head-tools"><button class="act translate-btn" data-act="translate" aria-label="ترجمة" title="ترجمة">${ICONS.globe}</button>
+<span class="card-menu-wrap"><button class="act dots-btn" data-act="menu" aria-label="خيارات الحالة" aria-haspopup="menu">${ICONS.dots}</button>
+<span class="card-menu" role="menu" hidden>
+<button type="button" data-act="story" role="menuitem">بطاقة ستوري</button>
+<button type="button" data-act="report" role="menuitem">بلاغ</button></span></span></div></div>
+<h3 class="card-title">${esc(c.title)}</h3>
+${(done||!c.verified||c.zakat||c.dueDate)?`<div class="card-tags">${done?'<span class="badge done">تم السداد</span>':!c.verified?'<span class="badge warn">قيد التحقق</span>':""}
+${c.zakat?'<span class="badge zakat">مؤهل للزكاة</span>':""}
+${c.dueDate&&!done?`<span class="badge">الاستحقاق ${fmtDate(c.dueDate)}${c.dueDate<Date.now()+7*864e5?" · قريب":""}</span>`:""}</div>`:""}
+<p class="story ${expanded?"open":""}">${esc(story)}</p>
+${story.length>110?`<button class="text-btn more-btn" data-act="more" type="button">${expanded?"إخفاء":"المزيد"}</button>`:""}
 ${c.proof?`<button class="proof-thumb" data-act="proof" type="button">${c.proof.type?.startsWith("image/")?`<img src="${c.proof.data}" alt="وثيقة إثبات">`:""}<span>وثيقة إثبات مرفقة · عرض بخصوصية</span></button>`:""}
-${c.updates?.length?`<div class="transparency"><b>آخر تحديث شفافية</b><p>${esc(c.updates[c.updates.length-1].text)}</p><small>${fmtDate(c.updates[c.updates.length-1].at)}</small>
-<button class="text-btn" data-act="updates" type="button">سجل التحديثات (${fmt(c.updates.length)})</button></div>`:""}
-${c.phonePublic&&c.phone?`<p class="meta"><span dir="ltr">${esc(c.phone)}</span></p>`:""}
+${c.updates?.length?`<div class="transparency"><b>آخر تحديث</b><p>${esc(c.updates[c.updates.length-1].text)}</p><small>${fmtDate(c.updates[c.updates.length-1].at)}</small>
+<button class="text-btn" data-act="updates" type="button">السجل (${fmt(c.updates.length)})</button></div>`:""}
 <div class="progress"><i style="width:${p}%"></i></div>
-<div class="amounts"><span>جُمع <b class="num">${money(c.raised)}</b></span>
-<span class="num">${percent(p)}</span><span>الهدف <b class="num">${money(c.amount)}</b></span></div>
+<div class="amounts"><span>جُمع <b class="num">${money(c.raised)}</b> من <b class="num">${money(c.amount)}</b></span>
+<span class="amounts-side"><span class="dwell-eye" title="قراءات عميقة">${ICONS.eye}<b class="num" data-dwell-count>${fmt(c.dwellReads||0)}</b></span>
+<span class="num">${percent(p)}</span></span></div>
 <div class="actions">
-${done?`<span class="act settled-badge" aria-label="تم السداد">${ICONS.check}<span>تم السداد</span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>
-<button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span class="num">${fmt(c.likes)}</span></button>`}
-<button class="act" data-act="comment">${ICONS.comment}<span class="num">${fmt(c.comments.length)}</span></button>
+${done?`<span class="act settled-badge" aria-label="تم السداد">${ICONS.check}<span>تم السداد</span></span>`:`<button class="act donate" data-act="donate">${ICONS.heart}<span>تبرع</span></button>`}
+<span class="actions-spacer"></span>
+${done?"":`<button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span class="num">${fmt(c.likes)}</span></button>`}
+<button class="act" data-act="comment" aria-label="تعليقات">${ICONS.comment}<span class="num">${fmt(c.comments.length)}</span></button>
 <button class="act" data-act="share" aria-label="مشاركة">${ICONS.share}</button>
-<button class="act" data-act="kora" aria-label="Kora AI">${ICONS.shield}</button>
-<button class="act report-btn" data-act="report" aria-label="بلاغ">${ICONS.flag}<span>بلاغ</span></button></div>
-<p class="dwell-strip">قراءات عميقة <b class="num" data-dwell-count>${fmt(c.dwellReads||0)}</b> · تُحتسب بعد بقاء الحالة ظاهرة 5 ثوانٍ</p>
+<button class="act" data-act="kora" aria-label="Kora AI">${ICONS.shield}</button></div>
 <div class="comments" ${openComments.has(c.id)?"":"hidden"}>
 ${c.comments.map(cm=>`<div class="comment"><b>${esc(cm.name)}</b> <small>${fmtDate(cm.at)}</small><br>${esc(cm.text)}</div>`).join("")||'<p class="meta">لا تعليقات بعد، كن أول من يشجع.</p>'}
 <form class="comment-form" data-comment="${c.id}"><input placeholder="اكتب تعليقًا مشجعًا…" required maxlength="300">
 <button class="btn small primary" type="submit">نشر</button></form></div></article>`}
 function translateDemo(t){return "[EN demo translation] "+t.replace(/دين/g,"debt").replace(/علاج/g,"treatment")+" — (ترجمة تجريبية داخل النسخة الأولية)"}
-function renderFeed(){const q=($("#searchInput").value||"").trim(),f=$("#filterSelect").value;
+function renderFeed(){const q=($("#searchInput").value||"").trim(),f=activeFilter;
 let list=cases.filter(c=>pct(c)<100);
 if(f==="verified")list=list.filter(c=>c.verified);
 if(f==="urgent")list=[...list].sort((a,b)=>pct(a)-pct(b));
@@ -243,7 +251,8 @@ if(q)list=list.filter(c=>(c.title+c.name+c.city+c.story).includes(q));
 $("#feedList").innerHTML=list.map(caseCard).join("");$("#feedEmpty").hidden=list.length>0;bindCards($("#feedList"));observeDwell($("#feedList"))}
 function renderSettled(){const list=cases.filter(c=>pct(c)>=100);
 $("#settledList").innerHTML=list.map(caseCard).join("");$("#settledEmpty").hidden=list.length>0;bindCards($("#settledList"));observeDwell($("#settledList"))}
-$("#searchInput").oninput=renderFeed;$("#filterSelect").onchange=renderFeed;
+$("#searchInput").oninput=renderFeed;
+$$("[data-filter]").forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;$$("[data-filter]").forEach(x=>x.classList.toggle("on",x===b));renderFeed()});
 function refresh(){renderFeed();renderSettled();renderDashboard();renderAdmin()}
 function observeDwell(root){
  if(!("IntersectionObserver" in window))return;
@@ -276,6 +285,9 @@ if(b.dataset.act==="translate"){translated.has(id)?translated.delete(id):transla
 if(b.dataset.act==="donate")donateModal(c);
 if(b.dataset.act==="kora")koraVerify(c,true);
 if(b.dataset.act==="report")reportModal(c);
+if(b.dataset.act==="story")storyCard(c,location.href.split("#")[0]+"#case-"+c.id);
+if(b.dataset.act==="more"){expandedStories.has(id)?expandedStories.delete(id):expandedStories.add(id);refresh()}
+if(b.dataset.act==="menu"){const m=b.parentElement.querySelector(".card-menu"),was=m.hidden;$$(".card-menu").forEach(x=>x.hidden=true);m.hidden=!was}
 if(b.dataset.act==="proof")proofModal(c);
 if(b.dataset.act==="updates")updatesModal(c)});
 root.querySelectorAll("[data-comment]").forEach(f=>f.onsubmit=e=>{e.preventDefault();
@@ -516,7 +528,7 @@ else if(/لوحة|إحص|تأكيد/.test(q))koraSay("لوحتك تعرض مؤش
 else koraSay("أستطيع التحقق من أي حالة بذكر اسم صاحبها، وشرح التبرع الآمن، ونشر الحالات، ولوحة التحكم. جرّب أحد الأزرار السريعة.")},350)};
 
 /* Admin (Phase 7) */
-function renderAdmin(){const u=me();if(!u||u.role!=="admin"){$("#adminNav").hidden=true;$("#view-admin").hidden=true;$("#adminBox").innerHTML="";return}
+function renderAdmin(){const u=me();if(!u||u.role!=="admin"){$$(".admin-nav").forEach(b=>b.hidden=true);$("#view-admin").hidden=true;$("#adminBox").innerHTML="";return}
 $("#adminBox").innerHTML=`
 <div class="kpis"><div class="kpi"><b class="num">${fmt(cases.length)}</b><span>حالة</span></div>
 <div class="kpi"><b class="num">${fmt(cases.filter(c=>c.verified).length)}</b><span>موثقة</span></div>
