@@ -317,7 +317,9 @@ box.innerHTML+=`<div class="msg ${meMsg?"me":"bot"}">${esc(text)}</div>`;box.scr
 function openKora(){$("#koraPop").hidden=false;
 if(!$("#koraMsgs").children.length)koraSay("أهلًا، أنا Kora. أتحقق من الحالات داخل المنصة وأوجّهك خطوة بخطوة. جرّب الأزرار بالأسفل أو اسألني مباشرة.")}
 $("#koraFab").onclick=()=>$("#koraPop").hidden?openKora():$("#koraPop").hidden=true;
-$("#koraClose").onclick=()=>$("#koraPop").hidden=true;
+function closeKora(){$("#koraPop").hidden=true}
+closeKora();
+$("#koraClose").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();closeKora()});
 function koraVerify(c,open){if(open)openKora();
 const checks=[["شارة التوثيق",c.verified?"موثقة من الإدارة":"غير موثقة بعد"],
 ["وسائل الاستلام",c.methods.length+" وسيلة معلنة"],
