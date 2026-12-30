@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -41,6 +41,8 @@
       <button class="btn ghost wide" type="button" id="demoBtn">تجربة فورية بحساب تجريبي</button>
       <p class="fine">نسخة تجريبية تحفظ البيانات على جهازك فقط. لا تستخدم كلمة مرور حقيقية مهمة.</p>
     </form>
+    <p class="legal-consent">بمتابعة الدخول أو إنشاء حساب، فإنك توافق على <a href="legal.html#terms">شروط الاستخدام</a> و<a href="legal.html#privacy">سياسة الخصوصية</a> و<a href="legal.html#payments">سياسة التبرعات المباشرة</a>.</p>
+    <nav class="legal-quick" aria-label="روابط قانونية"><a href="legal.html#privacy">الخصوصية</a><span>·</span><a href="legal.html#terms">الشروط</a><span>·</span><a href="legal.html#payments">الدفع المباشر</a><span>·</span><a href="legal.html#safety">الأمان</a><span>·</span><span>© 2026 Klear</span></nav>
   </div>
 </section>
 
@@ -59,6 +61,7 @@
       <div class="avatar-wrap"><button class="avatar-btn" id="profileBtn" type="button" aria-label="ملفي الشخصي" aria-haspopup="menu"><span id="avatarTxt">؟</span></button>
       <div class="avatar-menu" id="avatarMenu" role="menu" hidden>
         <button type="button" id="menuProfile" role="menuitem">ملفي الشخصي</button>
+        <a href="legal.html#privacy" role="menuitem" class="avatar-menu-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>الخصوصية والسياسات</a>
         <button type="button" id="logoutBtn" role="menuitem">تسجيل الخروج</button>
       </div></div>
       
@@ -138,6 +141,6 @@
 </div></div>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
