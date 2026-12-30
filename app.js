@@ -302,7 +302,7 @@ u.methods=pfPayEditor.get();
 const wasDone=u.profileDone;u.profileDone=true;saveAll();closeModal();enterApp();toast(wasDone?"حُفظت تغييرات ملفك الشخصي":"اكتمل ملفك الشخصي")}}
 
 $("#profileBtn").onclick=e=>{e.stopPropagation();$("#avatarMenu").hidden=!$("#avatarMenu").hidden};
-$("#menuProfile").onclick=()=>{$("#avatarMenu").hidden=true;onboarding()};
+$("#menuProfile").onclick=()=>{location.href="profile.html"};
 document.addEventListener("click",e=>{if(!e.target.closest(".avatar-wrap"))$("#avatarMenu").hidden=true;if(!e.target.closest(".card-menu-wrap"))$$(".card-menu").forEach(m=>m.hidden=true)});
 
 /* Navigation */

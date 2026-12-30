@@ -1,0 +1,38 @@
+"use strict";
+const KP=(()=>{
+const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials=n=>String(n||"؟").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join(" ")||"؟";
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICONS={
+paypal:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" opacity=".55" d="M7.2 20.5 8.6 3.8c.1-.5.5-.8 1-.8h4.2c3 0 4.9 1.7 4.7 4.3-.2 3.2-2.5 5-5.8 5H10l-.6 6.8c0 .5-.4.9-.9.9H7.7c-.4 0-.6-.2-.5-.5Z"/><path fill="currentColor" d="M10.2 20.5 11.6 6.7c.1-.5.5-.8 1-.8h3.2c2.4 0 3.9 1.4 3.7 3.5-.2 2.6-2 4.1-4.7 4.1h-2.2l-.5 5.6c0 .5-.4.9-.9.9h-.7c-.3 0-.4-.2-.3-.5Z"/></svg>`,
+binance:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 14.6 5.4 12 8 9.4 5.4Zm-6.6 6.6L8 12l-2.6 2.6L2.8 12Zm13.2 0L21.2 12l-2.6 2.6L16 12ZM12 8.9 15.1 12 12 15.1 8.9 12Zm0 7.1 2.6 2.6L12 21.2l-2.6-2.6Z"/></svg>`,
+stripe:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" opacity=".16"/><path fill="currentColor" d="M15.9 8.2c-.5-.4-1.3-.6-2.3-.6-1.8 0-3 .9-3 2.4 0 3.2 5.4 1.9 5.4 4 0 .7-.7 1.1-1.8 1.1-1.2 0-2.3-.4-3.2-1l-.7 2.2c.8.6 2.2 1 3.8 1 2.2 0 3.7-1.1 3.7-2.9 0-3.4-5.4-2-5.4-4 0-.6.6-1 1.6-1 .9 0 1.8.3 2.5.7Z"/></svg>`,
+wise:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 5.5h3.7l2.5 8.2 2.4-6.2h2.5l2.3 6.2 2.6-8.2h3l-4.3 13h-3.1l-2.3-6-2.4 6H6.3Z"/></svg>`,
+revolut:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 20V4h5.2c3.1 0 5 1.7 5 4.4 0 2-1.1 3.5-2.9 4.1L18 20h-3.8l-3.1-6.8H10V20Zm3-9.4h2.1c1.4 0 2.2-.8 2.2-2s-.8-2-2.2-2H10Z"/></svg>`,
+bank:ico('<path d="m3 9 9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20h17M4 17h16"/>')};
+const PLATFORMS=[{id:"paypal",name:"PayPal",desc:"فتح مباشر مع المبلغ"},{id:"binance",name:"Binance Pay",desc:"صفر عمولة عبر التطبيق"},{id:"stripe",name:"Stripe",desc:"بطاقة / Apple Pay / Google Pay"},{id:"wise",name:"Wise",desc:"تحويل دولي مباشر"},{id:"revolut",name:"Revolut",desc:"فتح مباشر عبر التطبيق"},{id:"bank",name:"تحويل بنكي دولي",desc:"IBAN / SWIFT مع نسخ سريع"}];
+const HOSTS=new Set(["paypal.me","www.paypal.com","paypal.com","buy.stripe.com","checkout.stripe.com","www.binance.com","binance.com","app.binance.com","s.binance.com","wise.com","revolut.me"]);
+const officialUrl=v=>{try{const u=new URL(v);return u.protocol==="https:"&&HOSTS.has(u.hostname.toLowerCase())?u:null}catch{return null}};
+const cleanTag=v=>String(v||"").trim().replace(/^@/,"").replace(/\/+$/,"");
+function validIban(v){const x=String(v||"").replace(/\s/g,"").toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(x))return false;let r=x.slice(4)+x.slice(0,4),rem=0;for(const ch of r){const n=/\d/.test(ch)?ch:String(ch.charCodeAt(0)-55);for(const d of n)rem=(rem*10+ +d)%97}return rem===1}
+function makeMethod(platform,f={}){const bad=m=>({error:m});
+ if(platform==="paypal"){let v=cleanTag(f.value??f.username);const m=v.match(/paypal\.me\/([A-Za-z0-9._-]+)/i);if(m)v=m[1];if(/^https?:/i.test(v)&&!officialUrl(v))return bad("رابط غير رسمي: يُقبل paypal.me فقط.");if(!/^[A-Za-z0-9._-]{1,40}$/.test(v))return bad("أدخل اسم مستخدم PayPal.Me صحيحًا.");return{method:{platform,username:v}}}
+ if(platform==="binance"){const mode=f.mode||(f.url?"link":"id");if(mode==="link"){const u=officialUrl(String(f.url||"").trim());if(!u||!u.hostname.includes("binance.com"))return bad("رابط غير رسمي: نطاقات Binance الرسمية فقط.");return{method:{platform,mode,url:u.href}}}const id=String(f.payId||"").trim();if(!/^[A-Za-z0-9_-]{4,40}$/.test(id))return bad("أدخل Binance Pay ID صحيحًا.");return{method:{platform,mode:"id",payId:id,qr:/^data:image\//.test(f.qr||"")?f.qr:""}}}
+ if(platform==="stripe"){const u=officialUrl(String(f.value??f.url??"").trim());if(!u||!["buy.stripe.com","checkout.stripe.com"].includes(u.hostname))return bad("رابط غير رسمي: buy.stripe.com أو checkout.stripe.com فقط.");return{method:{platform,url:u.href}}}
+ if(platform==="wise"){let v=cleanTag(f.value??f.tag??f.url);const m=v.match(/wise\.com\/pay\/me\/([A-Za-z0-9._-]+)/i);if(m)v=m[1];if(/^https?:/i.test(v)&&!officialUrl(v))return bad("رابط غير رسمي: wise.com/pay/me فقط.");if(!/^[A-Za-z0-9._-]{1,50}$/.test(v))return bad("أدخل Wise Tag صحيحًا.");return{method:{platform,tag:v,url:"https://wise.com/pay/me/"+encodeURIComponent(v)}}}
+ if(platform==="revolut"){let v=cleanTag(f.value??f.tag??f.url);const m=v.match(/revolut\.me\/([A-Za-z0-9._-]+)/i);if(m)v=m[1];if(/^https?:/i.test(v)&&!officialUrl(v))return bad("رابط غير رسمي: revolut.me فقط.");if(!/^[A-Za-z0-9._-]{1,50}$/.test(v))return bad("أدخل Revolut Tag صحيحًا.");return{method:{platform,tag:v,url:"https://revolut.me/"+encodeURIComponent(v)}}}
+ if(platform==="bank"){const iban=String(f.iban||"").replace(/\s/g,"").toUpperCase(),holder=String(f.holder||"").trim(),bank=String(f.bankName||"").trim(),swift=String(f.swift||"").trim().toUpperCase();if(!bank||!holder)return bad("أدخل اسم البنك واسم صاحب الحساب.");if(!validIban(iban))return bad("رقم IBAN غير صحيح.");if(swift&&!/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(swift))return bad("رمز SWIFT غير صحيح.");return{method:{platform,bankName:bank,holder,iban,swift}}}
+ return bad("منصة دفع غير معتمدة.")}
+const normalizeMethods=a=>[...new Map((a||[]).map(m=>m&&makeMethod(m.platform,m).method).filter(Boolean).map(m=>[m.platform+(m.username||m.url||m.payId||m.iban||""),m])).values()];
+const meta=id=>PLATFORMS.find(x=>x.id===id);
+const summary=m=>m.platform==="paypal"?"paypal.me/"+m.username:m.platform==="binance"?(m.mode==="link"?m.url:"Binance ID: "+m.payId):m.platform==="bank"?m.bankName+" · "+m.iban:m.url;
+function payUrl(m,amount){const a=Math.max(0,Math.round(Number(amount)||0));if(m.platform==="paypal")return"https://paypal.me/"+encodeURIComponent(m.username)+(a?"/"+a+"USD":"");if(m.platform==="revolut")return m.url+(a?"/"+a:"");if(m.platform==="binance")return m.mode==="link"?m.url:"https://www.binance.com/";return m.url||null}
+const icon=(id,cls="")=>`<span class="pay-logo ${cls}" data-pay="${id}" aria-hidden="true">${ICONS[id]||""}</span>`;
+const b64urlEncode=obj=>{const bytes=new TextEncoder().encode(JSON.stringify(obj));let s="";bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const b64urlDecode=str=>{const s=str.replace(/-/g,"+").replace(/_/g,"/");const bin=atob(s+"=".repeat((4-s.length%4)%4));return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))};
+let toastT;function toast(m){let t=document.querySelector("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3400)}
+async function copyText(text,msg){try{await navigator.clipboard.writeText(text)}catch{const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();document.execCommand("copy");ta.remove()}toast(msg||"تم النسخ")}
+const LOGO=`<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 44a20 20 0 1 1 36 0" stroke="#F5F5F7" stroke-width="5" stroke-linecap="round"/><path d="M32 8v14M24 15l8-7 8 7" stroke="#F5F5F7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban};
+})();

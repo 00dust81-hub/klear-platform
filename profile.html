@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملفي الشخصي — Klear</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="profile-pages.css?v=15"></head><body>
+<header class="top"><div class="brand"><span class="logo" id="logo"></span>Klear</div><a class="back" href="index.html">← العودة إلى Klear</a></header>
+<main class="wrap" id="main" hidden>
+<section class="card identity"><div class="cover"></div>
+<div class="avatar" id="avatar"><span id="avatarInner">؟</span><button class="cam" id="camBtn" type="button" aria-label="تغيير الصورة"></button></div>
+<input id="photoInput" type="file" accept="image/*" hidden>
+<div class="small-actions"><button class="text-btn" id="changePhoto" type="button">تغيير الصورة</button><button class="text-btn" id="removePhoto" type="button" hidden>إزالة</button></div>
+<h1 id="headName">ملفي الشخصي</h1><p class="sub" id="readyText">جاهزية رابط التبرع: 0/4</p><div class="readiness"><i id="readyBar" style="width:0"></i></div></section>
+
+<section class="card"><h2>البيانات الأساسية والقصة</h2>
+<label>الاسم الظاهر<input id="name" autocomplete="name" placeholder="اسمك الظاهر للمتبرعين"></label>
+<label>اسم المستخدم الفريد<input id="username" dir="ltr" autocomplete="username" placeholder="ahmed_ali" maxlength="24"></label>
+<p class="fine" dir="ltr" style="text-align:right;font-family:Inter">klear / u.html?u=<span id="userPreview"></span></p>
+<div class="row"><label>الدولة<input id="country" placeholder="فلسطين"></label><label>المدينة<input id="city" placeholder="غزة"></label></div>
+<label>النبذة التعريفية / رسالة للمتبرع<textarea id="bio" maxlength="280" placeholder="اكتب كلامًا واضحًا ومختصرًا يظهر تحت صورتك في رابط التبرع…"></textarea></label>
+<div class="count"><span id="bioCount">0</span>/280 · الحد الأدنى 20 حرفًا</div>
+<div class="switch-row"><div><strong>هدف مالي محدد</strong><div class="fine">بدون تفعيله يكون التبرع مفتوحًا بدون سقف.</div></div><button class="switch" id="goalToggle" type="button" role="switch" aria-checked="false" aria-label="هدف مالي محدد"></button></div>
+<div class="row" id="goalFields" hidden><label>المبلغ المستهدف ($)<input id="goal" type="number" min="1" inputmode="decimal"></label><label>المجموع حتى الآن ($)<input id="raised" type="number" min="0" inputmode="decimal"></label></div>
+</section>
+
+<section class="card"><h2>وسائل الاستلام المحفوظة</h2><p class="fine">المنصات العالمية الرسمية فقط. تُحفظ مرة واحدة وتعمل تلقائيًا في رابطك العام.</p>
+<div class="pay-add-grid" id="payAdd"></div><div class="pay-list" id="payList"></div><div id="payForm"></div><p class="error" id="payError" role="alert"></p>
+<button class="btn primary wide" id="saveBtn" type="button">حفظ بيانات الملف</button></section>
+
+<section class="card"><h2>تفعيل رابط التبرع المباشر</h2><div class="check" id="checklist"></div>
+<div class="switch-row"><div><strong>تفعيل صفحة التبرع العامة المباشرة</strong><div class="fine">أي متبرع يفتح الرابط ويتبرع فورًا دون حساب.</div></div><button class="switch" id="enableToggle" type="button" role="switch" aria-checked="false" aria-label="تفعيل صفحة التبرع العامة"></button></div>
+<div id="linkCard" hidden><div class="link-box" id="publicLink"></div>
+<div class="actions3"><button class="btn primary" id="copyLink" type="button">نسخ الرابط</button><a class="btn" id="previewLink" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">معاينة صفحتي ↗</a><button class="btn" id="shareLink" type="button">مشاركة</button></div>
+<div style="text-align:center;margin-top:10px"><button class="text-btn" id="qrBtn" type="button">عرض QR</button></div><div class="qr-box" id="qrBox" hidden></div></div>
+</section></main>
+<main class="wrap" id="loginNeeded" hidden><section class="card" style="text-align:center"><h1>سجّل الدخول أولًا</h1><p class="sub">ملفك الشخصي مرتبط بحسابك في Klear.</p><a class="btn primary" href="index.html" style="display:inline-grid;place-items:center;text-decoration:none;padding:0 22px">العودة إلى Klear</a></section></main>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="klear-pay.js?v=15"></script><script src="profile.js?v=15"></script></body></html>
