@@ -136,3 +136,74 @@ padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:0 14px 40px rgb
 .main-nav{order:3;width:100%;margin:0;justify-content:center}.topbar{gap:9px;padding:10px 12px}
 .checks{grid-template-columns:1fr}h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== Visual upgrade: Obsidian Glass / Apple-Grok ===== */
+:root{--ease:cubic-bezier(.16,1,.3,1);--text-secondary:#8E8E93;--placeholder:#52525B}
+*{transition-timing-function:var(--ease)}
+button{transition:all .22s var(--ease)}button:active{transform:scale(.98)}
+::placeholder{color:var(--placeholder)}
+input,select,textarea{background:#060608;border:1px solid rgba(255,255,255,.08)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(255,255,255,.34);box-shadow:0 0 0 3px rgba(255,255,255,.05)}
+.btn.primary{background:#F5F5F7;color:#000;font-weight:600}
+.btn:not(.primary){background:#0E0E12;border:1px solid rgba(255,255,255,.12);color:#E4E4E7}
+.btn.ghost{background:transparent}
+.ico-well{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:#0D0D11;border:1px solid rgba(255,255,255,.08);color:#F5F5F7}
+.ico-well svg{width:19px;height:19px}.ico-well.sm{width:28px;height:28px;border-radius:8px}.ico-well.sm svg{width:15px;height:15px}
+.phone-line{display:flex;align-items:center;gap:8px}
+/* Modal glass */
+.modal-back{background:rgba(0,0,0,.72);backdrop-filter:blur(10px)}
+.modal{background:rgba(11,11,14,.94);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.10);box-shadow:0 30px 90px rgba(0,0,0,.95);animation:modalIn .24s var(--ease)}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.icon-btn{background:none;border:0;width:32px;height:32px;display:grid;place-items:center;color:#8E8E93}
+.icon-btn svg{width:17px;height:17px}.icon-btn:hover{color:#F5F5F7}
+/* Wizard */
+.modal.wiz-modal{width:min(440px,calc(100vw - 24px));max-height:88dvh;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.wiz{display:flex;flex-direction:column;max-height:88dvh;min-height:0}
+.wiz-head{flex:none;display:flex;align-items:center;gap:14px;padding:16px 24px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.wiz-logo svg{width:30px;height:30px;display:block}
+.wiz-progress{flex:1;display:flex;gap:6px}
+.wiz-progress i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.12);transition:background .24s var(--ease)}
+.wiz-progress i.on{background:#F5F5F7}
+.wiz-body{flex:1;overflow-y:auto;padding:20px 24px;scrollbar-width:thin}
+.wiz-foot{flex:none;display:flex;gap:10px;justify-content:flex-end;padding:14px 24px;border-top:1px solid rgba(255,255,255,.08)}
+.wiz-title{font-size:20px;font-weight:600;color:#F5F5F7;margin:0 0 6px}
+.wiz-sub{color:#8E8E93;font-size:14px;margin:0 0 20px}
+.wiz-note{color:#8E8E93;font-size:13px;text-align:center}
+.perm-card{display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:#070709;border:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.perm-card .ico-well{width:38px;height:38px}
+.perm-txt{flex:1;min-width:0}.perm-txt b{display:block;color:#F5F5F7;font-size:15px}
+.perm-txt small{color:#8E8E93;font-size:13px}
+.ios-toggle{flex:none;width:44px;height:24px;border-radius:999px;border:0;background:#232329;cursor:pointer;padding:2px;display:flex;transition:background .2s var(--ease)}
+.ios-toggle i{width:20px;height:20px;border-radius:50%;background:#8E8E93;transition:transform .2s var(--ease),background .2s}
+.ios-toggle.on{background:#F5F5F7}.ios-toggle.on i{background:#000;transform:translateX(-20px)}
+[dir=rtl] .ios-toggle i{margin-inline-start:auto}
+[dir=rtl] .ios-toggle.on i{transform:translateX(20px)}
+.avatar-up{text-align:center;margin-bottom:8px}
+.avatar-circle{position:relative;width:92px;height:92px;border-radius:50%;background:#09090C;border:1.5px dashed rgba(255,255,255,.22);color:#F5F5F7;font-size:28px;font-weight:600;cursor:pointer;display:grid;place-items:center;padding:0}
+.avatar-circle:hover{border-style:solid;border-color:rgba(255,255,255,.5)}
+#avatarInner{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden}
+#avatarInner img{width:100%;height:100%;object-fit:cover}
+.cam-badge{position:absolute;bottom:0;inset-inline-start:0;width:28px;height:28px;border-radius:50%;background:#F5F5F7;color:#000;display:grid;place-items:center}
+.cam-badge svg{width:15px;height:15px}
+.hidden-file{display:none!important}
+.text-btn{background:none;border:0;color:#F5F5F7;text-decoration:underline;cursor:pointer;font-size:13px}
+.fld{display:block;margin:14px 0}.fld>span{display:block;font-size:12px;color:#8E8E93;margin-bottom:6px}
+.fld input,.fld select{height:46px;margin:0;border-radius:12px}
+.select-wrap{position:relative;display:block;margin:0!important}
+.select-wrap select{appearance:none;width:100%;background:#060608;color:#F5F5F7;padding-inline-end:36px}
+.select-wrap::after{content:"";position:absolute;top:50%;inset-inline-end:14px;width:8px;height:8px;border-inline-end:1.6px solid #8E8E93;border-bottom:1.6px solid #8E8E93;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.privacy-card{padding:14px;border-radius:16px;background:#060608;border:1px solid rgba(255,255,255,.08);margin:16px 0}
+.privacy-card p{color:#F5F5F7;font-size:14px;margin:0 0 12px}
+.segmented{display:flex;background:#000;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:3px}
+.segmented button{flex:1;border:0;background:transparent;color:#8E8E93;padding:9px 6px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600}
+.segmented button.on{background:#F5F5F7;color:#000}
+.expand-btn{width:100%;background:#0E0E12;border:1px solid rgba(255,255,255,.12);color:#E4E4E7;border-radius:12px;padding:12px;cursor:pointer;font-size:14px}
+/* Post actions */
+.actions{align-items:center}
+.act{height:40px;min-width:40px;justify-content:center;background:#050506;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:0 12px}
+.act svg{width:19px;height:19px}
+.act.translate-btn{width:34px;height:34px;min-width:34px;padding:0;margin-inline-start:auto}
+.act.translate-btn svg{width:17px;height:17px}
+/* Kora popover */
+.kora-pop{width:min(340px,calc(100vw - 24px));max-height:420px;display:flex;flex-direction:column;background:rgba(11,11,14,.94);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.10);box-shadow:0 30px 90px rgba(0,0,0,.95);animation:modalIn .22s var(--ease)}
+.kora-msgs{flex:1;min-height:0}
+@media(max-width:480px){.wiz-body{padding:18px 20px}.wiz-head,.wiz-foot{padding-inline:20px}}

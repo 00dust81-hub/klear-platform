@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Klear — منصة سداد الديون والتكافل المالي</title>
 <meta name="description" content="Klear منصة اجتماعية إنسانية موثقة لسداد الديون والتكافل المالي المباشر، مدعومة بمساعد التحقق Kora AI.">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -104,7 +104,7 @@
 <button id="koraFab" class="kora-fab" type="button" aria-label="مساعد Kora AI" hidden><span id="koraLogo"></span></button>
 <div id="koraPop" class="kora-pop" hidden role="dialog" aria-label="Kora AI">
   <div class="kora-head"><span id="koraLogo2"></span><div><strong>Kora AI</strong><small>التحقق والتوجيه داخل Klear</small></div>
-  <button class="icon-btn" id="koraClose" type="button" aria-label="إغلاق">✕</button></div>
+  <button class="icon-btn" id="koraClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="koraMsgs" class="kora-msgs"></div>
   <div class="chips">
     <button type="button" data-chip="verify">تحقق من حالة</button>
@@ -117,11 +117,11 @@
 
 <!-- Generic modal -->
 <div id="modalBack" class="modal-back" hidden><div class="modal" role="dialog" aria-modal="true">
-  <button class="icon-btn modal-x" id="modalClose" type="button" aria-label="إغلاق">✕</button>
+  <button class="icon-btn modal-x" id="modalClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div id="modalBody"></div>
 </div></div>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
