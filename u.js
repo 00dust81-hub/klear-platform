@@ -27,8 +27,14 @@ if(!profile){
  <div class="methods" id="methods" role="radiogroup"></div><div id="copyArea"></div>
  <button class="donate" id="donateBtn" type="button"></button>
  <p class="safety">تحويل مباشر 100% إلى حساب المستلم — Klear لا تحفظ بطاقاتك ولا تأخذ عمولة.</p></div>
- <div id="thanks" hidden><h2 style="margin-top:18px">شكرًا لمساهمتك</h2><p class="sub">إذا أتممت التحويل في المنصة الرسمية، يمكنك إبلاغ صاحب الصفحة.</p>
- <button class="btn primary wide" id="notifyBtn" type="button">إبلاغ صاحب الصفحة بتحويلي</button>
+ <div id="thanks" hidden><h2 style="margin-top:18px">شكرًا لمساهمتك</h2>
+ <p class="sub">إثبات التحويل إلزامي: أدخل رقم العملية TxID أو ارفع صورة الإيصال. يبقى التحويل <b>قيد التأكيد</b> ولا يُضاف إلى المجموع حتى يؤكد صاحب الصفحة الاستلام.</p>
+ <label style="text-align:right">رقم العملية TxID<input id="txid" dir="ltr" autocomplete="off" placeholder="مثال: 8XJ42K9P"></label>
+ <div class="proof-upload"><b>أو صورة إيصال التحويل</b><p class="fine">تُضغط الصورة على جهازك. اطمس رقم الحساب أو الهوية قبل الرفع.</p>
+ <button class="btn" id="proofBtn" type="button">رفع صورة الإيصال</button>
+ <input id="proofFile" type="file" accept="image/*" hidden><div id="proofPreview"></div></div>
+ <p class="error" id="proofError" role="alert"></p>
+ <button class="btn primary wide" id="notifyBtn" type="button">إرسال إثبات التحويل قيد التأكيد</button>
  <button class="btn wide" id="backBtn" type="button" style="margin-top:8px">إغلاق / العودة</button></div>`;
  const bioMore=$("#bioMore");if(bioMore)bioMore.onclick=()=>{$("#bio").classList.remove("clamp");bioMore.remove()};
  function methodLabel(m){const amt=amount>0?` — $${KP.fmt(amount)}`:"";if(m.platform==="paypal")return`تبرع الآن عبر PayPal${amt} ↗`;
@@ -59,9 +65,23 @@ if(!profile){
   const m=profile.methods[selected],url=KP.payUrl(m,amount);
   if(url)open(url,"_blank","noopener,noreferrer");
   $("#donateArea").hidden=true;$("#thanks").hidden=false;scrollTo({top:0,behavior:"smooth"})};
+ let proofData="";
+ $("#proofBtn").onclick=()=>$("#proofFile").click();
+ $("#proofFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{proofData=await KP.compressImageFile(f);$("#proofError").textContent="";
+   $("#proofPreview").innerHTML=`<img class="proof-preview" src="${proofData}" alt="معاينة إيصال التحويل">`}
+  catch(err){proofData="";$("#proofError").textContent=err.message}};
  $("#notifyBtn").onclick=()=>{
-  try{const key="klear_public_donations",arr=JSON.parse(localStorage.getItem(key)||"[]");arr.push({u:username,amount,method:profile.methods[selected].platform,at:Date.now()});localStorage.setItem(key,JSON.stringify(arr))}catch{}
-  KP.toast("تم تسجيل إبلاغك، شكرًا لك");$("#notifyBtn").disabled=true};
+  const key="klear_public_donations";let arr=[];
+  try{arr=JSON.parse(localStorage.getItem(key)||"[]")}catch{}
+  const mine=arr.filter(d=>d.u===username);
+  const proof=KP.validateTransferProof({txid:$("#txid").value,receipt:proofData},mine);
+  if(proof.error){$("#proofError").textContent=proof.error;KP.toast(proof.error);return}
+  arr.push({u:username,amount,method:profile.methods[selected].platform,txid:proof.txid,ref:proof.txid,
+   proofReceipt:proofData,proofHash:proof.proofHash,status:"pending",at:Date.now()});
+  try{localStorage.setItem(key,JSON.stringify(arr))}catch{}
+  KP.toast("أُرسل الإثبات قيد التأكيد، ولم يُحتسب في المجموع بعد");
+  $("#notifyBtn").disabled=true;$("#notifyBtn").textContent="قيد التأكيد · غير محتسب بعد"};
  $("#backBtn").onclick=()=>{$("#thanks").hidden=true;$("#donateArea").hidden=false};
  render();
 }

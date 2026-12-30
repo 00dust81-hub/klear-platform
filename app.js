@@ -110,7 +110,8 @@ cases.forEach(c=>{c.dwellReads??=0;if(["c1","c3","c4"].includes(c.id))c.zakat=tr
 seedCases.forEach(sc=>{if(!cases.some(c=>c.id===sc.id))cases.push(structuredClone(sc))});
 const seedC3=cases.find(c=>c.id==="c3"),srcC3=seedCases.find(c=>c.id==="c3");
 if(seedC3&&!seedC3.thanks){seedC3.thanks=srcC3.thanks;seedC3.receipt=srcC3.receipt}
-cases.forEach(c=>c.methods=normalizeMethods(c.methods));users.forEach(u=>u.methods=normalizeMethods(u.methods));saveCases();store.set("klear_users",users);
+donations.forEach(d=>{d.txid??=d.ref||"";d.ref=d.txid;d.proofReceipt??="";d.proofHash??=(d.proofReceipt?KP.proofHash(d.proofReceipt):"")});
+cases.forEach(c=>c.methods=normalizeMethods(c.methods));users.forEach(u=>u.methods=normalizeMethods(u.methods));saveCases();store.set("klear_users",users);store.set("klear_donations",donations);
 let ramadanCat="all";
 function isRamadanOpen(){const ov=localStorage.getItem("klear_ramadan_override")||"auto";
  if(ov==="force_on")return true;if(ov==="force_off")return false;
@@ -453,16 +454,8 @@ saveAll();closeModal();toast("وصل بلاغك للإدارة، شكرًا لح
 
 /* Kora story polisher */
 function bindPolish(btn,field,box,max){btn.innerHTML=ICONS.sparkle+"<span>حسّن الصياغة بـ Kora AI</span>";
- btn.onclick=()=>{const raw=field.value.trim();
-  if(raw.length<10)return toast("اكتب بضع كلمات أولًا ليحسّنها Kora AI");
-  const r=KP.polishStory(raw,max);box.hidden=false;
-  box.innerHTML=`<div class="polish-box"><small>صياغة مقترحة من Kora AI</small><p>${esc(r.text)}</p>
-  ${r.warning?`<p class="polish-warn">${esc(r.warning)}</p>`:""}
-  <div class="polish-actions"><button type="button" class="btn small primary" data-polish-ok>اعتماد الصياغة</button>
-  <button type="button" class="btn small ghost" data-polish-no>إبقاء نصي</button></div></div>`;
-  box.querySelector("[data-polish-ok]").onclick=()=>{field.value=r.text;
-   field.dispatchEvent(new Event("input",{bubbles:true}));box.hidden=true;box.innerHTML="";toast("اعتُمدت الصياغة المحسّنة")};
-  box.querySelector("[data-polish-no]").onclick=()=>{box.hidden=true;box.innerHTML=""}}}
+ btn.onclick=()=>KP.polishPreview(box,field.value,{max,context:"case",onAccept:text=>{
+  field.value=text;field.dispatchEvent(new Event("input",{bubbles:true}))}})}
 
 /* Create case */
 $("#newCaseBtn").onclick=()=>{const u=me();
@@ -525,10 +518,16 @@ ${payIcon(m.platform)}<span class="pay-card-txt"><b>${x.name}</b><small>${x.desc
 <section class="donate-step"><h3><span>3</span> تابع بأمان</h3><div id="smartAction"></div>
 <p class="trust-line">الدفع يتم مباشرة عبر المنصة الرسمية المختارة — لا نحتفظ بأي بطاقات أو أموال.</p></section></div>
 <section id="donateConfirm" hidden><h3 id="confirmTitle"></h3>
-<p class="fine">بعد إتمام التحويل في المنصة الرسمية، سجّل مساهمتك هنا ليؤكدها صاحب الحالة من لوحته.</p>
-<label class="fld"><span>رقم / مرجع العملية (اختياري)</span><input id="dnRef" placeholder="مرجع العملية"></label>
+<p class="fine">إثبات التحويل إلزامي: أدخل رقم العملية TxID أو ارفع صورة الإيصال. يبقى المبلغ <b>قيد التأكيد</b> ولا يُضاف إلى المجموع حتى يؤكد صاحب الحالة الاستلام.</p>
+<label class="fld"><span>رقم العملية TxID</span><input id="dnRef" dir="ltr" autocomplete="off" placeholder="مثال: 8XJ42K9P"></label>
+<div class="proof-upload transfer-proof"><b>أو صورة إيصال التحويل</b>
+<p class="fine">تُضغط الصورة على جهازك. اطمس رقم الحساب أو الهوية قبل الرفع.</p>
+<button class="btn" id="dnProofBtn" type="button">رفع صورة الإيصال</button>
+<input id="dnProof" type="file" accept="image/*" class="hidden-file" hidden>
+<div id="dnProofPreview"></div></div>
+<p class="error" id="dnProofError" role="alert"></p>
 <label class="anon-row"><input type="checkbox" id="dnAnon"> إخفاء اسمي (فاعل خير)</label>
-<button class="btn primary wide smart-main" id="dnSent" type="button">نعم، أرسلت التحويل</button>
+<button class="btn primary wide smart-main" id="dnSent" type="button">إرسال إثبات التحويل قيد التأكيد</button>
 <button class="btn ghost wide" id="dnBack" type="button">العودة لاختيار طريقة أخرى</button></section>`,"donate-sheet");
 const actionBox=$("#smartAction");
 const showConfirm=()=>{const m=methods[selected];
@@ -563,18 +562,33 @@ $$("[data-amount]").forEach(b=>b.onclick=()=>{$$("[data-amount]").forEach(x=>x.c
 $("#dnCustom").oninput=e=>{amount=Math.min(remain,Math.max(0,Number(e.target.value)||0));renderAction()};
 $$("[data-pay-index]").forEach(b=>b.onclick=()=>{selected=+b.dataset.payIndex;
  $$("[data-pay-index]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b)});renderAction()});
+let dnProofData="";
+$("#dnProofBtn").onclick=()=>$("#dnProof").click();
+$("#dnProof").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{dnProofData=await KP.compressImageFile(f);$("#dnProofError").textContent="";
+  $("#dnProofPreview").innerHTML=`<img class="proof-preview" src="${dnProofData}" alt="معاينة إيصال التحويل">`}
+ catch(err){dnProofData="";$("#dnProofError").textContent=err.message}};
 $("#dnBack").onclick=()=>{$("#donateConfirm").hidden=true;$("#donateSteps").hidden=false};
 $("#dnSent").onclick=()=>{if(!amount||amount>remain)return toast("اختر مبلغًا صحيحًا لا يتجاوز المتبقي");
- const m=methods[selected],anon=$("#dnAnon").checked;
+ const m=methods[selected],anon=$("#dnAnon").checked,txid=$("#dnRef").value.trim();
+ const sameDonorCase=donations.filter(d=>d.from===me().email&&d.caseId===c.id);
+ const proof=KP.validateTransferProof({txid,receipt:dnProofData},sameDonorCase);
+ if(proof.error){$("#dnProofError").textContent=proof.error;toast(proof.error);return}
  const d={id:uid(),caseId:c.id,from:me().email,fromName:anon?"فاعل خير":me().name,to:c.owner,
- amount,method:payMeta(m.platform).name,ref:$("#dnRef").value.trim(),status:"pending",at:Date.now()};
- donations.push(d);saveAll();receiptModal(d,c);refresh();toast("سُجل تبرعك قيد التأكيد، جزاك الله خيرًا")};
+ amount,method:payMeta(m.platform).name,ref:proof.txid,txid:proof.txid,proofReceipt:dnProofData,
+ proofHash:proof.proofHash,status:"pending",at:Date.now()};
+ donations.push(d);saveAll();receiptModal(d,c);refresh();
+ toast("أُرسل الإثبات قيد التأكيد، ولم يُحتسب في المجموع بعد")};
 renderAction()}
 function receiptModal(d,c){openModal(`<h2>إيصال تبرع</h2><div class="receipt">
 <p><b>Klear</b> — إيصال ${d.status==="confirmed"?"مؤكد":"قيد التأكيد"}</p>
 <p>الحالة: ${esc(c.title)}<br>المتبرع: ${esc(d.fromName)}<br>
 المبلغ: <b>${money(d.amount)}</b> عبر ${esc(d.method)}<br>
-التاريخ: ${new Date(d.at).toLocaleString("ar-u-nu-latn")}<br>رقم الإيصال: <span dir="ltr">${d.id}</span></p></div>
+التاريخ: ${new Date(d.at).toLocaleString("ar-u-nu-latn")}<br>رقم الإيصال: <span dir="ltr">${d.id}</span>
+${d.txid||d.ref?`<br>TxID: <span dir="ltr">${esc(d.txid||d.ref)}</span>`:""}
+${d.proofReceipt?'<br>إثبات مرفق: صورة إيصال التحويل':""}
+${d.status==="pending"?'<br><b>قيد التأكيد: لا يُحتسب في مجموع الحالة حتى يؤكد صاحبها الاستلام.</b>':""}</p>
+${d.proofReceipt?`<img class="proof-preview" src="${d.proofReceipt}" alt="إيصال التحويل">`:""}</div>
 <button class="btn primary wide" id="dlReceipt" type="button">تنزيل الإيصال</button>
 <button class="btn ghost wide" onclick="window.print()" type="button">طباعة</button>`);
 $("#dlReceipt").onclick=()=>{const blob=new Blob([`Klear receipt ${d.id}\n${c.title}\n${d.amount} via ${d.method}\n${new Date(d.at).toISOString()}`],{type:"text/plain"});
@@ -590,21 +604,34 @@ $("#kpiGrid").innerHTML=[
 ["تبرعاتي المؤكدة",money(confirmed.reduce((s,d)=>s+d.amount,0))],
 ["بانتظار تأكيدي",fmt(pendingIn.length)],["قراءات عميقة لحالاتي",fmt(mine.reduce((s,c)=>s+(c.dwellReads||0),0))]].map(([t,v])=>`<div class="kpi"><b class="num">${v}</b><span>${t}</span></div>`).join("");
 drawChart();coach();
+const pendingBadge=$("#pendingBadge");
+if(pendingBadge){pendingBadge.textContent=fmt(pendingIn.length);pendingBadge.hidden=!pendingIn.length}
 $("#pendingBox").innerHTML=pendingIn.length?pendingIn.map(d=>{const c=cases.find(x=>x.id===d.caseId);
-return `<div class="row"><span><b>${esc(d.fromName)}</b> حوّل <b class="num">${money(d.amount)}</b>
-عبر ${esc(d.method)} لحالة «${esc(c?.title||"")}» ${d.ref?"· "+esc(d.ref):""}</span>
-<span><button class="btn small primary" data-confirm="${d.id}">تأكيد الاستلام</button>
-<button class="btn small ghost" data-reject="${d.id}">لم يصل</button></span></div>`}).join("")
+return `<div class="row pending-row"><span><b>${esc(d.fromName)}</b> حوّل <b class="num">${money(d.amount)}</b>
+عبر ${esc(d.method)} لحالة «${esc(c?.title||"")}»
+<span class="badge warn">قيد التأكيد</span>
+${d.txid||d.ref?`<span class="badge">TxID: <span dir="ltr">${esc(d.txid||d.ref)}</span></span>`:""}
+${d.proofReceipt?'<span class="badge done">إيصال مرفق</span>':""}
+<span class="meta">لا يُحتسب في المجموع قبل تأكيدك · ${fmtDate(d.at)}</span></span>
+<span class="row-actions">${d.proofReceipt?`<button class="btn small" data-view-proof="${d.id}">عرض الإيصال</button>`:""}
+<button class="btn small primary" data-confirm="${d.id}">تأكيد الاستلام</button>
+<button class="btn small ghost" data-reject="${d.id}">رفض / لم يصل</button></span></div>`}).join("")
 :'<p class="meta">لا تحويلات بانتظار التأكيد.</p>';
+$$("[data-view-proof]").forEach(b=>b.onclick=()=>{const d=donations.find(x=>x.id===b.dataset.viewProof);
+ if(d?.proofReceipt)openModal(`<h2>إيصال تحويل قيد التأكيد</h2><p>${esc(d.fromName)} · ${money(d.amount)} عبر ${esc(d.method)}</p><img class="proof-full" src="${d.proofReceipt}" alt="إيصال التحويل">`)});
 $$("[data-confirm]").forEach(b=>b.onclick=()=>{const d=donations.find(x=>x.id===b.dataset.confirm);
-const c=cases.find(x=>x.id===d.caseId);d.status="confirmed";
+if(!d||d.status!=="pending")return toast("هذا التحويل عولج سابقًا ولن يُحتسب مرتين");
+const c=cases.find(x=>x.id===d.caseId);d.status="confirmed";d.confirmedAt=Date.now();
 if(c){c.raised=Math.min(c.amount,c.raised+d.amount);
 if(pct(c)>=100)toast("اكتمل سداد الحالة وقُفلت تلقائيًا")}
-saveAll();refresh();toast("تم تأكيد الاستلام واحتسابه")});
-$$("[data-reject]").forEach(b=>b.onclick=()=>{donations.find(x=>x.id===b.dataset.reject).status="rejected";
-saveAll();refresh();toast("سُجل أن التحويل لم يصل")});
+saveAll();refresh();toast("تم تأكيد الاستلام واحتسابه في المجموع")});
+$$("[data-reject]").forEach(b=>b.onclick=()=>{const d=donations.find(x=>x.id===b.dataset.reject);
+if(!d||d.status!=="pending")return toast("هذا التحويل عولج سابقًا");
+d.status="rejected";d.rejectedAt=Date.now();saveAll();refresh();
+toast("رُفض الإثبات ولم يُحتسب في المجموع")});
 $("#myCases").innerHTML=mine.length?mine.map(c=>`<div class="row"><span><b>${esc(c.title)}</b>
-<span class="meta"> · ${percent(pct(c))} · ${c.verified?"موثقة":"قيد التحقق"} · قراءات عميقة ${fmt(c.dwellReads||0)}</span></span>
+<span class="meta"> · ${percent(pct(c))} · ${c.verified?"موثقة":"قيد التحقق"} · قراءات عميقة ${fmt(c.dwellReads||0)}</span>
+${donations.some(d=>d.caseId===c.id&&d.status==="pending")?`<span class="badge warn">${fmt(donations.filter(d=>d.caseId===c.id&&d.status==="pending").length)} قيد التأكيد</span>`:""}</span>
 <span class="row-actions"><button class="btn small" data-update-my="${c.id}">تحديث شفافية</button>
 <button class="btn small" data-share-my="${c.id}">مشاركة</button>
 ${pct(c)>=100?`<button class="btn small" data-thanks-my="${c.id}">إضافة رسالة شكر / إيصال سداد</button>`:""}</span></div>`).join("")
@@ -643,7 +670,9 @@ $("#updateForm").onsubmit=e=>{e.preventDefault();const text=$("#updateText").val
 c.updates??=[];c.updates.push({text,at:Date.now()});saveCases();closeModal();refresh();toast("نُشر تحديث الشفافية")}});
 $("#myDonations").innerHTML=myDon.length?myDon.map(d=>{const c=cases.find(x=>x.id===d.caseId);
 return `<div class="row"><span><b class="num">${money(d.amount)}</b> لـ«${esc(c?.title||"حالة")}»
-<span class="badge ${d.status==="confirmed"?"done":"warn"}">${d.status==="confirmed"?"مؤكد":d.status==="rejected"?"مرفوض":"قيد التأكيد"}</span></span>
+<span class="badge ${d.status==="confirmed"?"done":d.status==="rejected"?"rejected":"warn"}">${d.status==="confirmed"?"مؤكد ومحتسب":d.status==="rejected"?"مرفوض":"قيد التأكيد · غير محتسب بعد"}</span>
+${d.txid||d.ref?`<span class="badge">TxID: <span dir="ltr">${esc(d.txid||d.ref)}</span></span>`:""}
+${d.proofReceipt?'<span class="badge done">إيصال مرفق</span>':""}</span>
 <button class="btn small" data-receipt="${d.id}">الإيصال</button></div>`}).join("")
 :'<p class="meta">لا تبرعات بعد.</p>';
 $$("[data-receipt]").forEach(b=>b.onclick=()=>{const d=donations.find(x=>x.id===b.dataset.receipt);

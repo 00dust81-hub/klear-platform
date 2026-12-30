@@ -35,7 +35,7 @@ let toastT;function toast(m){let t=document.querySelector("#toast");if(!t){t=doc
 async function copyText(text,msg){try{await navigator.clipboard.writeText(text)}catch{const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();document.execCommand("copy");ta.remove()}toast(msg||"تم النسخ")}
 const LOGO=`<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 44a20 20 0 1 1 36 0" stroke="#F5F5F7" stroke-width="5" stroke-linecap="round"/><path d="M32 8v14M24 15l8-7 8 7" stroke="#F5F5F7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-/* ===== v17: micro-giving, Kora polish, story card ===== */
+/* ===== v17/v18: micro-giving, Kora polish, branded QR, story, transfer proof ===== */
 function microText(goal,raised){const remaining=Math.max(0,(Number(goal)||0)-(Number(raised)||0));if(!goal||remaining<=0)return"";
  const step=remaining<=50?5:remaining<=200?10:remaining<=1000?20:remaining<=2500?25:50;
  const count=Math.ceil(remaining/step);
@@ -45,22 +45,130 @@ function microText(goal,raised){const remaining=Math.max(0,(Number(goal)||0)-(Nu
  return`تكفي مساهمة ${fmt(count)} شخصًا بـ $${fmt(step)} لتكتمل الحالة`}
 function microLine(goal,raised){const t=microText(goal,raised);if(!t)return"";
  return`<p class="micro-line">${esc(t).replace(/\$[\d,]+/g,m=>`<span dir="ltr">${m}</span>`).replace(/(?<![\d$])(\d[\d,]*)(?=\s+(?:أشخاص|شخصًا))/g,'<span dir="ltr">$1</span>')}</p>`}
-function polishStory(raw,max=600){let t=String(raw||"").trim();
- const warning=/(\+?\d[\d\s-]{7,}\d|https?:\/\/|www\.|\b\d{9,}\b)/.test(t)
-  ?"تنبيه خصوصية: يُفضّل عدم كتابة أرقام حساسة أو روابط داخل النص.":"";
- t=t.replace(/https?:\/\/\S+|www\.\S+/g,"").replace(/\+?\d[\d\s-]{7,}\d/g,"")
-  .replace(/([.!؟،؛])\1+/g,"$1").replace(/\s+([.!؟،؛])/g,"$1").replace(/\s+/g," ").trim();
+const DIALECT=[
+[/(?<![\p{L}])(بدي|بدّي|عايز|عاوز|أبغى|ابغى)(?![\p{L}])/gu,"أحتاج إلى"],
+[/(?<![\p{L}])(علشان|عشان|مشان)(?![\p{L}])/gu,"لأن"],
+[/(?<![\p{L}])(هيك|كده)(?![\p{L}])/gu,"بهذه الصورة"],
+[/(?<![\p{L}])(كتير|كثير)(?![\p{L}])/gu,"كثيرًا"],
+[/(?<![\p{L}])(هلق|دلوقتي|الحين|توّا)(?![\p{L}])/gu,"الآن"],
+[/(?<![\p{L}])(مصاري|فلوس|قروش)(?![\p{L}])/gu,"مال"],
+[/(?<![\p{L}])(شغلي|شغل)(?![\p{L}])/gu,"عملي"],
+[/(?<![\p{L}])(ولادي|عيالي)(?![\p{L}])/gu,"أطفالي"],
+[/(?<![\p{L}])(تعبانين|تعبانة|تعبان)(?![\p{L}])/gu,"متعبون"],
+[/(?<![\p{L}])(مش قادر|مش قادرة|ما بقدر|ما أقدر)(?![\p{L}])/gu,"لا أستطيع"],
+[/(?<![\p{L}])(عندي دين|عليّ دين|علي دين)(?![\p{L}])/gu,"تراكم عليّ دين"],
+[/(?<![\p{L}])(ساعدوني|ساعدني|الله يخليكم)(?![\p{L}])/gu,"أرجو المساعدة"]];
+function polishStory(raw,opts={}){const o=typeof opts==="number"?{max:opts}:opts,max=o.max||600,
+ tone=["formal","warm","concise"].includes(o.tone)?o.tone:"formal",context=o.context==="profile"?"profile":"case";
+ let t=String(raw||"").trim();const found=[];
+ const checks=[["رابطًا خارجيًا",/https?:\/\/|www\./i],["بريدًا إلكترونيًا",/[\w.+-]+@[\w-]+\.[\w.]+/],
+ ["رقم هاتف أو رقمًا طويلًا",/\+?\d[\d\s-]{7,}\d/],["رقم IBAN أو بطاقة",/\b[A-Z]{2}\d{2}[A-Z0-9 ]{11,30}\b|\b(?:\d[ -]?){13,19}\b/i]];
+ checks.forEach(([label,re])=>{if(re.test(t))found.push(label)});
+ const warning=found.length?`تنبيه خصوصية: حُذف من الصياغة المقترحة ما يشبه ${found.join(" و")}. يُفضّل عدم كتابة أرقام حساسة أو روابط داخل النص.`:"";
+ t=t.replace(/https?:\/\/\S+|www\.\S+/gi,"").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"")
+  .replace(/\b[A-Z]{2}\d{2}[A-Z0-9 ]{11,30}\b/gi,"").replace(/\+?\d[\d\s-]{7,}\d/g,"");
+ if(found.length)t=t.replace(/،[^.!؟]*(?:رقمي|هاتفي|رابط|إيميل|بريد)[^.!؟]*(?=[.!؟]|$)/g,"");
+ let dialectChanged=false;
+ for(const [re,repl] of DIALECT){const before=t;t=t.replace(re,repl);if(t!==before)dialectChanged=true}
+ t=t.replace(/([.!؟،؛])\1+/g,"$1").replace(/\s+([.!؟،؛])/g,"$1").replace(/\s+/g," ").trim();
  let parts=t.split(/(?<=[.!؟])\s+/).map(x=>x.trim()).filter(Boolean);
- parts=[...new Map(parts.map(x=>[x.replace(/[.!؟\s]/g,""),x])).values()].slice(0,3);
- t=parts.join(" ");
- t=t.replace(/([.!؟])\./g,"$1");if(t&&!/[.!؟]$/.test(t))t+=".";
- if(parts.length<2&&t)t+=" أي مساهمة مباشرة تساعد على إكمال هذه الحاجة وتخفيف العبء.";
+ parts=[...new Map(parts.map(x=>[x.replace(/[.!؟\s]/g,""),x])).values()];
+ if(tone==="concise")parts=parts.slice(0,2);else parts=parts.slice(0,3);
+ t=parts.join(" ").replace(/([.!؟])\./g,"$1");
+ if(t&&!/[.!؟]$/.test(t))t+=".";
+ const closing=context==="profile"
+  ?{formal:"أي مساهمة مباشرة تساعدني على تجاوز هذه المرحلة بكرامة.",
+    warm:"وجودكم إلى جانبي يصنع فرقًا حقيقيًا، وكل مساهمة مهما صغرت تقرّبني من الاستقرار.",
+    concise:"كل مساهمة مباشرة تقرّبني من تجاوز هذه المرحلة."}[tone]
+  :{formal:"أي مساهمة مباشرة تساعد على إكمال هذه الحاجة وتخفيف العبء.",
+    warm:"كل مساهمة، مهما صغرت، تمنح أسرتي فرصة أهدأ وتقرّبنا من إغلاق هذا الدين.",
+    concise:"كل مساهمة مباشرة تقرّب الحالة من الاكتمال."}[tone];
+ if(tone==="warm"&&t&&!/شكر|جزاكم|بارك/.test(t))t+=" "+closing;
+ else if(parts.length<2&&t)t+=" "+closing;
  if(t.length>max){t=t.slice(0,max-1).replace(/\s+\S*$/,"").trim();if(!/[.!؟]$/.test(t))t+="."}
- return{text:t,warning}}
+ return{text:t,warning,tone,context,dialectChanged}}
+function polishPreview(box,raw,{max=600,context="case",onAccept}={}){
+ if(String(raw||"").trim().length<10){toast("اكتب بضع كلمات أولًا ليحسّنها Kora AI");return}
+ let tone="formal";box.hidden=false;
+ const tones=[["formal","رسمي"],["warm","دافئ"],["concise","مختصر"]];
+ const render=()=>{const r=polishStory(raw,{max,tone,context});
+  box.innerHTML=`<div class="polish-box"><small>صياغة مقترحة من Kora AI · ${context==="profile"?"نبذة ملف تبرع":"قصة حالة"}</small>
+  <div class="polish-tones" role="radiogroup" aria-label="نبرة الصياغة">${tones.map(([id,label])=>`<button type="button" data-tone="${id}" class="${id===tone?"on":""}" role="radio" aria-checked="${id===tone}">${label}</button>`).join("")}</div>
+  <p>${esc(r.text)}</p>${r.dialectChanged?'<p class="polish-note">حُوّلت عبارات عامية إلى فصحى واضحة مع الحفاظ على المعنى.</p>':""}
+  ${r.warning?`<p class="polish-warn">${esc(r.warning)}</p>`:""}
+  <div class="polish-actions"><button type="button" class="btn small primary" data-polish-ok>اعتماد الصياغة</button>
+  <button type="button" class="btn small ghost" data-polish-no>إبقاء نصي</button></div></div>`;
+  box.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;render()});
+  box.querySelector("[data-polish-ok]").onclick=()=>{onAccept?.(r.text);box.hidden=true;box.innerHTML="";toast("اعتُمدت الصياغة المحسّنة")};
+  box.querySelector("[data-polish-no]").onclick=()=>{box.hidden=true;box.innerHTML=""}};
+ render()}
+const loadScript=src=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.async=true;
+ sc.onload=()=>res(true);sc.onerror=()=>{sc.remove();rej(new Error(src))};document.head.append(sc)});
+let qrGenPromise,qrLibPromise;
+async function ensureQRGenerator(){if(typeof window!=="undefined"&&typeof window.qrcode==="function")return true;
+ qrGenPromise??=(async()=>{for(const src of[
+  "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"]){
+   try{await loadScript(src);if(typeof window.qrcode==="function")return true}catch{}}return false})();
+ return qrGenPromise}
 async function ensureQR(){if(window.QRCode)return true;
- return new Promise(res=>{const sc=document.createElement("script");
- sc.src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js";
- sc.onload=()=>res(!!window.QRCode);sc.onerror=()=>res(false);document.head.append(sc)})}
+ qrLibPromise??=(async()=>{try{await loadScript("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js")}catch{}
+  return !!window.QRCode})();
+ return qrLibPromise}
+function drawCenterLogo(x,cx,cy,size){const box=size*.21,half=box/2;
+ x.save();x.fillStyle="#fff";x.beginPath();x.roundRect(cx-half,cy-half,box,box,box*.24);x.fill();
+ x.strokeStyle="#000";x.lineWidth=Math.max(2,size*.012);x.lineCap="round";x.lineJoin="round";
+ const r=box*.27;x.beginPath();x.arc(cx,cy+box*.08,r,Math.PI*.82,Math.PI*2.18);x.stroke();
+ x.beginPath();x.moveTo(cx,cy-box*.34);x.lineTo(cx,cy-box*.08);
+ x.moveTo(cx-box*.14,cy-box*.2);x.lineTo(cx,cy-box*.34);x.lineTo(cx+box*.14,cy-box*.2);x.stroke();x.restore()}
+function drawBrandedQR(x,text,left,top,size){if(typeof window.qrcode!=="function")return false;
+ try{const qr=window.qrcode(0,"H");qr.addData(String(text),"Byte");qr.make();
+  const count=qr.getModuleCount(),quiet=4,cell=size/(count+quiet*2);
+  x.save();x.fillStyle="#fff";x.fillRect(left,top,size,size);x.fillStyle="#000";
+  for(let r=0;r<count;r++)for(let c=0;c<count;c++)if(qr.isDark(r,c))
+   x.fillRect(left+(c+quiet)*cell,top+(r+quiet)*cell,Math.ceil(cell),Math.ceil(cell));
+  drawCenterLogo(x,left+size/2,top+size/2,size);x.restore();return true}catch{return false}}
+async function qrCanvas(text,size=720){const cv=document.createElement("canvas");cv.width=cv.height=size;
+ const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,size,size);
+ if(await ensureQRGenerator()&&drawBrandedQR(x,text,0,0,size))return cv;
+ if(await ensureQR()){try{await QRCode.toCanvas(cv,String(text),
+   {width:size,margin:4,errorCorrectionLevel:"H",color:{dark:"#000000",light:"#ffffff"}});
+  drawCenterLogo(x,size/2,size/2,size);return cv}catch{}}
+ return null}
+async function downloadQR(text,filename="klear-qr.png"){const cv=await qrCanvas(text,900);
+ if(!cv){toast("تعذر إنشاء QR على هذا الجهاز، انسخ الرابط بدلًا من ذلك");return false}
+ const blob=await new Promise(res=>cv.toBlob(res,"image/png"));if(!blob)return false;
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("نُزّل رمز QR بهوية Klear");return true}
+/* Transfer proof: pending only; raised changes solely on owner confirmation. */
+const normalizeTxid=v=>String(v||"").trim().toUpperCase().replace(/[\s_-]+/g,"");
+const proofHash=v=>{let h=2166136261;const s=String(v||"");
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+ return(h>>>0).toString(16).padStart(8,"0")};
+function validateTransferProof({txid="",receipt=""}={},existing=[],{now=Date.now(),cooldownMs=60000,maxPending=3}={}){
+ const cleanTx=normalizeTxid(txid),hash=receipt?proofHash(receipt):"";
+ if(!cleanTx&&!receipt)return{error:"إثبات التحويل إلزامي: أدخل رقم العملية TxID أو ارفع صورة الإيصال."};
+ if(cleanTx&&cleanTx.length<4)return{error:"رقم العملية TxID قصير جدًا، تحقق منه أو ارفع صورة الإيصال."};
+ const active=(existing||[]).filter(d=>["pending","confirmed"].includes(d.status||"pending"));
+ if(cleanTx&&active.some(d=>normalizeTxid(d.txid||d.ref)===cleanTx))
+  return{error:"هذا الرقم TxID مسجل سابقًا، لا يمكن تكرار إثبات التحويل نفسه."};
+ if(hash&&active.some(d=>(d.proofHash||(d.proofReceipt?proofHash(d.proofReceipt):""))===hash))
+  return{error:"صورة الإيصال هذه مسجلة سابقًا، لا يمكن تكرارها."};
+ const pending=active.filter(d=>(d.status||"pending")==="pending");
+ if(pending.length>=maxPending)return{error:"لديك إثباتات قيد التأكيد بالفعل؛ انتظر مراجعة صاحب الحالة قبل إرسال المزيد."};
+ const last=Math.max(0,...active.map(d=>Number(d.at)||0));
+ if(last&&now-last<cooldownMs)return{error:"انتظر دقيقة قبل إرسال إثبات آخر منعًا للتكرار والإزعاج."};
+ return{txid:String(txid||"").trim(),proofHash:hash}}
+async function compressImageFile(file,{max=900,quality=.78,maxBytes=5*1024*1024}={}){
+ if(!file||!/^image\//.test(file.type))throw new Error("اختر صورة إيصال صحيحة.");
+ if(file.size>maxBytes)throw new Error("صورة الإيصال أكبر من 5MB، اختر صورة أصغر.");
+ const url=URL.createObjectURL(file);
+ try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const scale=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+  cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+  cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+  let out=cv.toDataURL("image/webp",quality);if(!out.startsWith("data:image/webp"))out=cv.toDataURL("image/jpeg",quality);
+  return out}finally{URL.revokeObjectURL(url)}}
 function wrapLines(x,text,maxW,maxLines){const words=String(text||"").trim().split(/\s+/).filter(Boolean),lines=[];let line="";
  for(const w of words){const test=line?line+" "+w:w;
   if(x.measureText(test).width>maxW&&line){lines.push(line);line=w;if(lines.length===maxLines)break}else line=test}
@@ -109,9 +217,9 @@ async function makeStoryBlob(o){try{await document.fonts.ready}catch{}
  /* QR */
  const qrY=1420;
  x.fillStyle="#fff";x.beginPath();x.roundRect(400,qrY,280,280,28);x.fill();
- if(await ensureQR()){const qc=document.createElement("canvas");
-  await QRCode.toCanvas(qc,o.url,{width:252,margin:0,color:{dark:"#000000",light:"#ffffff"}});
-  x.drawImage(qc,414,qrY+14,252,252)}
+ const qc=await qrCanvas(o.url,720);
+ if(qc)x.drawImage(qc,414,qrY+14,252,252);
+ else{x.fillStyle="#000";x.font="600 25px Inter, sans-serif";x.fillText("Klear",540,qrY+150)}
  x.font="600 34px 'IBM Plex Sans Arabic', sans-serif";x.fillStyle="#F5F5F7";
  x.fillText("امسح الرمز للتبرع المباشر عبر PayPal · Binance · Stripe",540,qrY+348);
  return new Promise(res=>cv.toBlob(res,"image/png"))}
@@ -135,5 +243,5 @@ async function storyPreview(o){toast("جارٍ إنشاء بطاقة الستو�
   try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"Klear"});return}}catch(e){if(e?.name==="AbortError")return}
   download();toast("المشاركة المباشرة غير مدعومة هنا، نُزّلت الصورة بدلًا من ذلك")};}
 
-return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,makeStoryBlob,storyPreview};
+return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,polishPreview,qrCanvas,downloadQR,normalizeTxid,proofHash,validateTransferProof,compressImageFile,makeStoryBlob,storyPreview};
 })();
