@@ -300,3 +300,14 @@ label>input,label>select,label>textarea{margin-top:6px}
  .actions .act svg{width:15px;height:15px}.actions .act.donate{padding-inline:9px!important}
  .card-head{gap:8px}.person{width:42px;height:42px}
 }
+
+/* Report label, category filter, zakat badge visibility */
+.actions{overflow:visible!important;flex-wrap:nowrap}
+.actions .act.report-btn{flex:0 0 auto!important;min-width:max-content!important;padding-inline:9px!important;gap:5px;white-space:nowrap}
+.actions .act.report-btn span{white-space:nowrap}
+.filters select{min-width:210px;max-width:100%;padding-inline-start:14px;padding-inline-end:42px;text-overflow:clip}
+.card-head{flex-wrap:wrap}
+.card-badges{flex:0 1 auto;max-width:100%}
+.badge.zakat{display:inline-flex;visibility:visible;opacity:1;white-space:nowrap}
+@media(max-width:640px){.filters{width:100%}.filters select{flex:1 1 180px;min-width:min(210px,100%)}}
+@media(max-width:380px){.actions{gap:2px!important}.actions .act{min-width:30px!important;padding-inline:4px!important}.actions .act.donate{padding-inline:7px!important}.actions .act.report-btn{padding-inline:7px!important}}

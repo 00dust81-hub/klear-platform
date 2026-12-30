@@ -34,7 +34,7 @@ const seedCases=[
 let users=store.get("klear_users",[]), cases=store.get("klear_cases",null),
  donations=store.get("klear_donations",[]), reports=store.get("klear_reports",[]);
 if(!cases){cases=seedCases;saveCases()}
-cases.forEach(c=>{c.dwellReads??=0;c.zakat??=false;c.dueDate??=null;c.updates??=[];c.proof??=null});
+cases.forEach(c=>{c.dwellReads??=0;if(["c1","c3","c4"].includes(c.id))c.zakat=true;c.zakat??=false;c.dueDate??=null;c.updates??=[];c.proof??=null});
 let session=store.get("klear_session",null), authMode="login", openComments=new Set(), translated=new Set();
 const dwellSeen=new Set(), dwellTimers=new Map(); let dwellObserver=null;
 function saveCases(){store.set("klear_cases",cases)}
@@ -226,7 +226,7 @@ ${done?`<span class="act settled-badge" aria-label="تم السداد">${ICONS.c
 <button class="act" data-act="comment">${ICONS.comment}<span class="num">${fmt(c.comments.length)}</span></button>
 <button class="act" data-act="share" aria-label="مشاركة">${ICONS.share}</button>
 <button class="act" data-act="kora" aria-label="Kora AI">${ICONS.shield}</button>
-<button class="act" data-act="report" aria-label="بلاغ">${ICONS.flag}</button></div>
+<button class="act report-btn" data-act="report" aria-label="بلاغ">${ICONS.flag}<span>بلاغ</span></button></div>
 <p class="dwell-strip">قراءات عميقة <b class="num" data-dwell-count>${fmt(c.dwellReads||0)}</b> · تُحتسب بعد بقاء الحالة ظاهرة 5 ثوانٍ</p>
 <div class="comments" ${openComments.has(c.id)?"":"hidden"}>
 ${c.comments.map(cm=>`<div class="comment"><b>${esc(cm.name)}</b> <small>${fmtDate(cm.at)}</small><br>${esc(cm.text)}</div>`).join("")||'<p class="meta">لا تعليقات بعد، كن أول من يشجع.</p>'}
