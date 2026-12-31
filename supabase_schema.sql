@@ -47,7 +47,7 @@ create table if not exists public.donations (
   case_id uuid references public.cases(id) on delete cascade,
   profile_id uuid references public.profiles(id) on delete cascade,
   donor_id uuid references auth.users(id) on delete set null,
-  donor_name text default 'فاعل خير', amount numeric(12,2) not null check (amount > 0),
+  donor_name text default 'فاعل خير', amount numeric(12,2) not null check (amount > 0), external_tx_id text default null,
   platform text not null, tx_id text default null, ref_code text default null, receipt_url text default '',
   status text not null default 'pending' check (status in ('pending','confirmed','confirmed_auto','rejected')),
   created_at timestamptz not null default now(),
@@ -297,25 +297,32 @@ create or replace function public.apply_auto_donation(
 begin
   if p_amount is null or p_amount <= 0 then raise exception 'invalid amount'; end if;
   if p_tx_id is null or length(trim(p_tx_id)) < 6 then raise exception 'invalid tx id'; end if;
-  if exists (select 1 from public.donations where upper(trim(tx_id)) = upper(trim(p_tx_id))) then
+  if exists (select 1 from public.donations where external_tx_id = trim(p_tx_id) or upper(trim(tx_id)) = upper(trim(p_tx_id))) then
     return; -- idempotent replay
   end if;
   perform set_config('klear.review','1',true);
   if p_case_id is not null then
     perform 1 from public.cases where id = p_case_id for update;
     if not found then raise exception 'case not found'; end if;
-    insert into public.donations (case_id, donor_name, amount, platform, tx_id, status)
-    values (p_case_id, 'فاعل خير', p_amount, p_platform, trim(p_tx_id), 'confirmed_auto');
+    insert into public.donations (case_id, donor_name, amount, platform, tx_id, external_tx_id, status)
+    values (p_case_id, 'فاعل خير', p_amount, p_platform, trim(p_tx_id), trim(p_tx_id), 'confirmed_auto');
     update public.cases set raised = raised + p_amount,
       status = case when raised + p_amount >= amount then 'settled' else status end
     where id = p_case_id;
   elsif p_profile_id is not null then
     perform 1 from public.profiles where id = p_profile_id for update;
     if not found then raise exception 'profile not found'; end if;
-    insert into public.donations (profile_id, donor_name, amount, platform, tx_id, status)
-    values (p_profile_id, 'فاعل خير', p_amount, p_platform, trim(p_tx_id), 'confirmed_auto');
+    insert into public.donations (profile_id, donor_name, amount, platform, tx_id, external_tx_id, status)
+    values (p_profile_id, 'فاعل خير', p_amount, p_platform, trim(p_tx_id), trim(p_tx_id), 'confirmed_auto');
     update public.profiles set raised = raised + p_amount where id = p_profile_id;
   else raise exception 'target required'; end if;
 end $$;
 revoke all on function public.apply_auto_donation(uuid,uuid,numeric,text,text) from public, anon, authenticated;
 grant execute on function public.apply_auto_donation(uuid,uuid,numeric,text,text) to service_role;
+
+
+-- v25: prevent double-counting gateway payments.
+alter table public.donations add column if not exists external_tx_id text default null;
+create unique index if not exists donations_unique_external_tx
+  on public.donations (external_tx_id)
+  where external_tx_id is not null and trim(external_tx_id) <> '';

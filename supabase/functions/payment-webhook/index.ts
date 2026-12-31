@@ -1,8 +1,8 @@
-// Klear payment-webhook — REFERENCE ONLY. Not deployed by v24.
+// Klear payment-webhook — REFERENCE ONLY. Not deployed by v25.
 //
 // Purpose: when Stripe Checkout / PayPal Business is linked later, verify the
 // gateway webhook signature on the server and record the donation as
-// confirmed_auto via public.apply_auto_donation (see supabase_schema.sql v24
+// confirmed_auto via public.apply_auto_donation (see supabase_schema.sql v25
 // section; run that SQL once before deploying this function).
 //
 // Required Supabase Edge Function secrets (server-side only, never in browser):
@@ -119,7 +119,7 @@ function parseStripe(event: any): Target | null {
     profileId: md.profile_id || null,
     amount: Number(s.amount_total) / 100,
     platform: "stripe",
-    txId: String(s.payment_intent || s.id || ""),
+    txId: `stripe_${String(s.payment_intent || s.id || "")}`,
   };
 }
 
@@ -127,17 +127,19 @@ function parsePayPal(event: any): Target | null {
   if (event?.event_type !== "PAYMENT.CAPTURE.COMPLETED") return null;
   const r = event.resource ?? {};
   let md: Record<string, string> = {};
+  const custom = String(r.custom_id ?? "");
   try {
-    md = JSON.parse(r.custom_id ?? "{}");
+    md = JSON.parse(custom || "{}");
   } catch {
-    md = {};
+    if (custom.startsWith("case:")) md = { case_id: custom.slice(5) };
+    else if (custom.startsWith("profile:")) md = { profile_id: custom.slice(8) };
   }
   return {
     caseId: md.case_id || null,
     profileId: md.profile_id || null,
     amount: Number(r.amount?.value),
     platform: "paypal",
-    txId: String(r.id || ""),
+    txId: `paypal_${String(r.id || "")}`,
   };
 }
 
@@ -175,7 +177,7 @@ Deno.serve(async (req) => {
   });
 
   // Atomic + idempotent (unique tx_id): inserts confirmed_auto, raises
-  // `raised`, settles the case at 100%. See supabase_schema.sql v24.
+  // `raised`, settles the case at 100%. See supabase_schema.sql v25.
   const { error } = await supabase.rpc("apply_auto_donation", {
     p_case_id: target.caseId,
     p_profile_id: target.profileId,

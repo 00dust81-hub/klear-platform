@@ -569,3 +569,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .payment-return .ico-well svg{width:20px;height:20px}
 .payment-return p{margin:0}
 @media(max-width:480px){.card,.case-card{padding:18px}.card-social-bar .act{font-size:12px;gap:4px}}
+
+/* v25 payment return card */
+.payment-return-body{flex:1;min-width:0}.payment-return-body h2{margin:0 0 4px;font-size:17px;line-height:1.5}.payment-return-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.payment-return-actions .btn{min-height:38px}

@@ -1,5 +1,5 @@
 "use strict";
-/* Klear v24 — Supabase production — Supabase only. No seed/demo/local data. */
+/* Klear v25 — Supabase production — Supabase only. No seed/demo/local data. */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=KP.esc,db=window.KlearDB, sb=db&&db.client;
 let user=null,profile=null,cases=[],comments=[],likes=[],donations=[],reports=[];
@@ -62,9 +62,9 @@ function showPaymentReturn(){
  if(!host)return;
  const paid=paymentReturn==="paid",box=document.createElement("div");
  box.className="payment-return";box.setAttribute("role","status");
- box.innerHTML=`<span class="ico-well">${paid?ICONS.checkCircle:ICONS.shield}</span><p>${paid
-  ?"تم استلام تحويلك بنجاح — شكرًا لعطائك"
-  :"لم يكتمل التحويل بعد — لم يتم خصم أي مبلغ، ويمكنك المحاولة مجددًا وقتما تشاء"}</p>`;
+ box.innerHTML=`<span class="ico-well">${paid?ICONS.checkCircle:ICONS.shield}</span><div class="payment-return-body"><h2>${paid?"تم التحويل بنجاح — جزاك الله خيراً":"لم تتم المعاملة بنجاح"}</h2><p>${paid?"وصلت مساهمتك بنجاح، وتم تحديث شريط التقدم تلقائيًا.":"لم يتم إتمام التحويل أو خصم أي مبلغ، ويمكنك المحاولة مجددًا في أي وقت."}</p><div class="payment-return-actions">${paid?"":'<button type="button" class="btn small" data-pay-retry>المحاولة مجددًا</button>'}<button type="button" class="btn small" data-pay-close>إغلاق</button></div></div>`;
+ box.querySelector("[data-pay-close]").onclick=()=>box.remove();
+ const retry=box.querySelector("[data-pay-retry]");if(retry)retry.onclick=()=>{box.remove();paymentReturnShown=false;const b=document.querySelector(".donate-btn:not([disabled])");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})};
  host.prepend(box);paymentReturnShown=true;
 }
 showPaymentReturn();

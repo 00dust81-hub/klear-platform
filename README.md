@@ -31,3 +31,5 @@
 - `legal.html` — مركز الخصوصية والسياسات.
 - `supabase_schema.sql` — مخطط قاعدة البيانات والأمان الكامل.
 - `supabase-client.js` — رابط المشروع والمفتاح العام فقط.
+
+- v25: payment return success/cancelled cards, external_tx_id idempotency, reference webhook (not deployed).
