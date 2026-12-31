@@ -336,7 +336,7 @@ function newCaseModal(){
  ${KP.editorHTML("nc")}
  <p class="error" id="ncError" role="alert"></p>
  <button class="btn primary wide" id="ncPublish">نشر الحالة الآن</button>`,"sheet");
- const editor=KP.bindEditor("nc",methods0);
+ const editor=KP.bindEditor("nc",methods0,{sb});
  $("#ncPolish").onclick=()=>KP.polishPreview($("#ncPolishBox"),$("#ncStory").value,
   {max:600,context:"case",onAccept:t=>$("#ncStory").value=t});
  $("#ncPublish").onclick=async()=>{
@@ -419,8 +419,12 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
  $("#customAmount").oninput=e=>{amount=Number(e.target.value)||0;label()};
  $$("[data-method]").forEach(b=>b.onclick=()=>{sel=methods[+b.dataset.method];
   $$("[data-method]").forEach(x=>x.classList.toggle("on",x===b));detail()});
- $("#smartBtn").onclick=()=>{if(custom&&amount<=0){$("#customAmount").focus();toast("أدخل مبلغ التبرع أولًا");return}
+ $("#smartBtn").onclick=async()=>{if(custom&&amount<=0){$("#customAmount").focus();toast("أدخل مبلغ التبرع أولًا");return}
   if(amount<=0)return toast("اختر مبلغًا صحيحًا أولًا");
+  if(sel.platform==="nowpayments"&&sel.connected){
+   const btn=$("#smartBtn");btn.disabled=true;const old=btn.textContent;btn.textContent="جارٍ إنشاء فاتورة NOWPayments…";
+   try{location.href=await KP.createNowPaymentsInvoice(sb,{case_id:c.id},amount);return}
+   catch(e){btn.disabled=false;btn.textContent=old;toast(e.message);return}}
   const url=KP.payUrl(sel,amount);
   if(url&&KP.isAuto(sel)){location.href=url;return}
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
@@ -585,7 +589,7 @@ function koraVerify(c,open){if(open)openKora();
 $$("[data-chip]").forEach(b=>b.onclick=()=>{openKora();const k=b.dataset.chip;
  if(k==="verify"){const c=cases.find(x=>pct(x)<100);
   koraSay(c?"أفحص أول حالة مفتوحة الآن.":"لا حالات مفتوحة حاليًا لفحصها.");if(c)koraVerify(c)}
- if(k==="donate")koraSay("تبرع فقط عبر المنصات الرسمية داخل البطاقة. الدفع التلقائي عبر Binance Pay Merchant أو NOWPayments يرجع بك لصفحة Klear بنتيجة الدفع ويحدّث الشريط تلقائيًا. لا ترسل كلمات مرور أو رموز تحقق لأي شخص.");
+ if(k==="donate")koraSay("تبرع فقط عبر المنصات الرسمية داخل البطاقة. الدفع التلقائي عبر NOWPayments المربوط ينشئ فاتورة لحالتك ويرجع بك لصفحة Klear بنتيجة الدفع ويحدّث الشريط تلقائيًا. لا ترسل كلمات مرور أو رموز تحقق لأي شخص.");
  if(k==="publish")koraSay("اضغط + أعلى الشاشة، اكتب قصة صادقة، واربط وسيلة استلام رسمية واحدة على الأقل. لا تنشر أرقام هوية أو هاتف في النص.");
  if(k==="web")koraSay("بحث الويب الخارجي غير مفعّل في هذه النسخة؛ أعرض مؤشرات Klear الداخلية فقط ولا أختلق مصادر.")});
 $("#koraForm").onsubmit=e=>{e.preventDefault();const q=$("#koraInput").value.trim();if(!q)return;

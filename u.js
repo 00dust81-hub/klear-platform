@@ -113,8 +113,12 @@ function render(){
   sel=methods[+b.dataset.method];
   document.querySelectorAll("[data-method]").forEach(x=>x.classList.toggle("on",x===b));
   detail()});
- $("#donateBtn").onclick=()=>{
+ $("#donateBtn").onclick=async()=>{
   if(amount<=0){$("#customAmount").focus();KP.toast("أدخل مبلغ التبرع أولًا");return}
+  if(sel.platform==="nowpayments"&&sel.connected){
+   const btn=$("#donateBtn");btn.disabled=true;const old=btn.textContent;btn.textContent="جارٍ إنشاء فاتورة NOWPayments…";
+   try{location.href=await KP.createNowPaymentsInvoice(sb,{profile_id:profile.id},amount);return}
+   catch(e){btn.disabled=false;btn.textContent=old;KP.toast(e.message);return}}
   const url=KP.payUrl(sel,amount);
   if(url&&KP.isAuto(sel)){location.href=url;return}
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");

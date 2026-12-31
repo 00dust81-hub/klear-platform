@@ -1,4 +1,4 @@
-// Klear payment-webhook — REFERENCE ONLY. Not deployed by v26.
+// Klear payment-webhook — deploy with --no-verify-jwt (see below).
 //
 // Purpose: when Stripe Checkout / PayPal Business is linked later, verify the
 // gateway webhook signature on the server and record the donation as
@@ -11,7 +11,10 @@
 //   PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID,
 //   PAYPAL_API_BASE (optional, default https://api-m.paypal.com;
 //                    sandbox: https://api-m.sandbox.paypal.com)
-//   NOWPAYMENTS_IPN_SECRET                (for NOWPayments IPN events)
+//   NOWPayments: per-owner IPN secret, AES-GCM encrypted in
+//                public.payment_provider_secrets (v27); needs
+//                KLEAR_ENCRYPTION_KEY. NOWPAYMENTS_IPN_SECRET is only a
+//                legacy fallback when no owner secret exists.
 //   BINANCE_PAY_API_KEY, BINANCE_PAY_API_SECRET
 //                                         (to fetch Binance cert public key)
 //   BINANCE_PAY_PUBLIC_KEY_PEM (optional override, skips cert fetch)
@@ -30,6 +33,7 @@
 // (gateway webhooks carry no Supabase JWT; signature checks below are the gate.)
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { decryptSecret } from "../_shared/klear.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -155,8 +159,8 @@ async function hmacHex(
 async function verifyNowPayments(
   event: unknown,
   header: string | null,
+  secret: string | null,
 ): Promise<boolean> {
-  const secret = Deno.env.get("NOWPAYMENTS_IPN_SECRET");
   if (!secret || !header) return false;
   const expected = await hmacHex(
     "SHA-512",
@@ -173,13 +177,15 @@ function parseTargetRef(ref: string): { caseId: string | null; profileId: string
       return { caseId: md.case_id || null, profileId: md.profile_id || null };
     }
   } catch { /* fall through */ }
-  if (ref.startsWith("case:")) return { caseId: ref.slice(5), profileId: null };
-  if (ref.startsWith("profile:")) return { caseId: null, profileId: ref.slice(8) };
+  const m = ref.match(/^(case|profile):([0-9a-f-]{36})(?::[a-z0-9]+)?$/i);
+  if (m) return m[1] === "case"
+    ? { caseId: m[2], profileId: null }
+    : { caseId: null, profileId: m[2] };
   return { caseId: null, profileId: null };
 }
 
 function parseNowPayments(event: any): Target | null {
-  if (event?.payment_status !== "finished") return null;
+  if (!event?.payment_status) return null;
   const t = parseTargetRef(String(event.order_id ?? ""));
   return {
     ...t,
@@ -341,10 +347,56 @@ Deno.serve(async (req) => {
     : req.headers.get("binancepay-signature")
     ? "binance-merchant"
     : "paypal";
+  const url0 = Deno.env.get("SUPABASE_URL");
+  const serviceKey0 = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url0 || !serviceKey0) return json({ error: "server not configured" }, 500);
+  const supabase = createClient(url0, serviceKey0, {
+    auth: { persistSession: false },
+  });
+
+  // NOWPayments v27: verify with the case/profile owner's own IPN secret,
+  // decrypted server-side only. Order row (created per donation) is trusted
+  // for target + amount; only payment_status "finished" credits the bar.
+  let nowOrder: any = null;
+  if (provider === "nowpayments") {
+    const orderRef = String(event.order_id ?? "");
+    const { data: order } = await supabase.from("auto_payment_orders")
+      .select("case_id, profile_id, amount, owner_id, status")
+      .eq("external_ref", orderRef).maybeSingle();
+    nowOrder = order ?? null;
+    let ownerId: string | null = order?.owner_id ?? null;
+    if (!ownerId) {
+      const t = parseTargetRef(orderRef);
+      if (t.caseId) {
+        const { data: c } = await supabase.from("cases")
+          .select("owner_id").eq("id", t.caseId).maybeSingle();
+        ownerId = c?.owner_id ?? null;
+      } else if (t.profileId) ownerId = t.profileId;
+    }
+    let ipnSecret: string | null = null;
+    if (ownerId) {
+      const { data: secret } = await supabase
+        .from("payment_provider_secrets")
+        .select("ipn_secret_ciphertext")
+        .eq("owner_id", ownerId).eq("provider", "nowpayments").maybeSingle();
+      if (secret) {
+        try { ipnSecret = await decryptSecret(secret.ipn_secret_ciphertext); }
+        catch { return json({ error: "encryption not configured" }, 500); }
+      }
+    }
+    if (!ipnSecret) ipnSecret = Deno.env.get("NOWPAYMENTS_IPN_SECRET") ?? null;
+    const ok = await verifyNowPayments(
+      event, req.headers.get("x-nowpayments-sig"), ipnSecret);
+    if (!ok) return json({ error: "invalid signature" }, 401);
+    if (event.payment_status !== "finished") {
+      return json({ received: true, ignored: event.payment_status });
+    }
+  }
+
   const verified = provider === "stripe"
     ? await verifyStripe(raw, req.headers.get("stripe-signature"))
     : provider === "nowpayments"
-    ? await verifyNowPayments(event, req.headers.get("x-nowpayments-sig"))
+    ? true
     : provider === "binance-merchant"
     ? await verifyBinance(req, raw)
     : await verifyPayPal(req, event);
@@ -367,15 +419,13 @@ Deno.serve(async (req) => {
     return json({ error: "missing amount or tx id" }, 422);
   }
 
-  const url = Deno.env.get("SUPABASE_URL");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !serviceKey) return json({ error: "server not configured" }, 500);
-  const supabase = createClient(url, serviceKey, {
-    auth: { persistSession: false },
-  });
-
   // Resolve target from the server-side order mapping when the gateway
   // reference does not carry case/profile directly (Binance merchantTradeNo).
+  if (provider === "nowpayments" && nowOrder) {
+    target.caseId = nowOrder.case_id;
+    target.profileId = nowOrder.profile_id;
+    if (Number(nowOrder.amount) > 0) target.amount = Number(nowOrder.amount);
+  }
   if (!target.caseId && !target.profileId && target.orderRef) {
     const { data: order } = await supabase
       .from("auto_payment_orders")

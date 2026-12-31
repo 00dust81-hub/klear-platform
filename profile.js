@@ -62,7 +62,7 @@ async function init(){
  $("#raised").value=profile.raised||0;$("#raised").readOnly=true;
  $("#payAdd").outerHTML=KP.editorHTML("pf");
  $("#payList").remove();$("#payForm").remove();$("#payError").remove();
- editor=KP.bindEditor("pf",KP.normalizeMethods(profile.methods));
+ editor=KP.bindEditor("pf",KP.normalizeMethods(profile.methods),{sb});
  $("#main").hidden=false;render();
  ["name","country","city","bio","goal"].forEach(id=>$("#"+id).addEventListener("input",render));
  let userTimer;

@@ -345,3 +345,51 @@ create table if not exists public.auto_payment_orders (
 alter table public.auto_payment_orders enable row level security;
 revoke all on public.auto_payment_orders from public, anon, authenticated;
 grant all on public.auto_payment_orders to service_role;
+
+-- v27: real NOWPayments per case/profile owner.
+-- Owner API key + IPN secret are AES-256-GCM encrypted by Edge Functions
+-- (KLEAR_ENCRYPTION_KEY in Edge env only) and stored server-only here.
+-- RLS on, no public policies: anon/authenticated cannot read or write.
+alter table public.profiles
+  add column if not exists nowpayments_connected boolean not null default false;
+
+create table if not exists public.payment_provider_secrets (
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  provider text not null check (provider in ('nowpayments')),
+  api_key_ciphertext text not null,
+  ipn_secret_ciphertext text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (owner_id, provider)
+);
+alter table public.payment_provider_secrets enable row level security;
+revoke all on public.payment_provider_secrets from public, anon, authenticated;
+grant all on public.payment_provider_secrets to service_role;
+
+alter table public.auto_payment_orders
+  add column if not exists owner_id uuid references public.profiles(id) on delete cascade,
+  add column if not exists invoice_id text default '',
+  add column if not exists provider_payment_id text default '';
+create index if not exists auto_payment_orders_owner_idx
+  on public.auto_payment_orders (owner_id, created_at desc);
+
+-- Only the server (service_role / review flag / admin) may flip the
+-- connection flag or money fields; owners cannot fake a connection.
+create or replace function public.protect_profile_fields()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  new.updated_at := now();
+  if coalesce(current_setting('klear.review', true),'') <> '1'
+     and coalesce(auth.role(),'') <> 'service_role'
+     and not public.is_admin() then
+    if new.raised is distinct from old.raised or new.verified is distinct from old.verified
+       or new.role is distinct from old.role
+       or new.nowpayments_connected is distinct from old.nowpayments_connected then
+      raise exception 'لا يمكن تعديل المبلغ المجموع أو التوثيق أو الدور أو حالة الربط يدويًا';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists protect_profile_fields on public.profiles;
+create trigger protect_profile_fields before update on public.profiles
+  for each row execute function public.protect_profile_fields();
