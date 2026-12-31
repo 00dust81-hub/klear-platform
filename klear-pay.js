@@ -263,7 +263,7 @@ async function storyPreview(o){toast("جارٍ إنشاء بطاقة الستو�
 /* Shared official-platforms editor (index + profile) */
 function editorHTML(prefix){const origin=location.origin+location.pathname.replace(/[^/]*$/,"");return `<div class="pay-editor" id="${prefix}PayEditor">
 <div class="pay-auto-note"><b>الدفع التلقائي الحقيقي: NOWPayments</b>
-<p>افتح حسابك في NOWPayments، أضف محفظة الاستلام، ثم من شاشة الربط الآمنة أسفل أدخل API Key وIPN Secret مرة واحدة. تُرسل المفاتيح مشفرة إلى خادم Klear فقط ولا تُحفظ في متصفحك أبدًا. بعدها ينشئ Klear فاتورة جديدة لكل تبرع مربوطة بحالتك، ويرجع المتبرع لصفحة Klear بنتيجة الدفع، ويتحرك شريط التقدم تلقائيًا عند وصول إشعار IPN الموقّع — بلا إيصال وبلا موافقة منك.</p>
+<p>افتح حسابك في NOWPayments، أضف محفظة الاستلام، ثم اربطه مرة واحدة من بطاقة «ربط NOWPayments مرة واحدة» في حسابك الشخصي (لوحتي / ملفي الشخصي) أو من شاشة الربط الآمنة أسفل — الربط محفوظ على حسابك وينطبق تلقائيًا على كل منشوراتك الحالية والجديدة بدون إعادة إدخال. تُرسل المفاتيح مشفرة إلى خادم Klear فقط ولا تُحفظ في متصفحك أبدًا. بعدها ينشئ Klear فاتورة جديدة لكل تبرع مربوطة بحالتك، ويرجع المتبرع لصفحة Klear بنتيجة الدفع، ويتحرك شريط التقدم تلقائيًا عند وصول إشعار IPN الموقّع — بلا إيصال وبلا موافقة منك.</p>
 <p>لا ترسل مفاتيحك في المحادثة أبدًا، ولا تلصقها في أي مكان آخر غير شاشة الربط الآمنة هذه.</p></div>
 <div class="pay-add-grid">${PLATFORMS.map(x=>`<button type="button" class="pay-add" data-pay-add="${x.id}">${icon(x.id)}<span>+ ${x.name}</span></button>`).join("")}</div>
 <div class="pay-list" id="${prefix}PayList"></div><div id="${prefix}PayForm"></div>
@@ -337,10 +337,88 @@ function bindEditor(prefix,initial,opts={}){
    methods=normalizeMethods([...methods.filter(m=>m.platform!=="nowpayments"),{platform:"nowpayments",connected:true,auto:true}]);render()}}catch{}})();
  return {get:()=>JSON.parse(JSON.stringify(methods)),hasOpenForm:()=>!!formBox.innerHTML}}
 
+
+/* One-time NOWPayments link card (dashboard + profile).
+   The link lives on the owner's account: saved encrypted server-side once,
+   it applies automatically to all current and future posts + public link. */
+function withOwnerNowPayments(methods,connected){
+ const list=normalizeMethods(methods).filter(m=>!(m.platform==="nowpayments"&&m.connected));
+ if(connected)return normalizeMethods([{platform:"nowpayments",connected:true,auto:true},...list]);
+ return list}
+function nowPaymentsCardHTML(prefix){return `<div class="np-card" id="${prefix}NpCard">
+ <div class="np-head"><span class="np-ico">${icon("nowpayments")}</span>
+  <div class="np-title"><b>ربط NOWPayments مرة واحدة</b>
+  <small>دفع تلقائي لكل منشوراتك — بدون إعادة إدخال أبدًا</small></div>
+  <span class="np-badge" id="${prefix}NpBadge">جارٍ التحقق…</span></div>
+ <p class="np-note">اربط حساب NOWPayments الخاص بك <b>مرة واحدة فقط</b> من حسابك الشخصي هنا. الربط <b>محفوظ ومشفر على الخادم</b>، وينطبق <b>تلقائيًا على كل منشوراتك الحالية والجديدة</b> وعلى رابط تبرعك العام — كل منشور جديد يأخذ الدفع التلقائي فورًا بدون ما تعيد الربط أو تدخل المفاتيح من جديد. المفاتيح لا تُحفظ في متصفحك ولا ترسلها في المحادثة أبدًا.</p>
+ <div class="np-actions" id="${prefix}NpActions"></div>
+ <div id="${prefix}NpForm" hidden>
+  <label class="fld"><span>NOWPayments API Key</span><input id="${prefix}NpApi" type="password" dir="ltr" autocomplete="off" placeholder="API key"></label>
+  <label class="fld"><span>NOWPayments IPN Secret</span><input id="${prefix}NpIpn" type="password" dir="ltr" autocomplete="off" placeholder="IPN secret"></label>
+  <div class="np-actions"><button type="button" class="btn primary" id="${prefix}NpConnect">ربط الآن وحفظه على حسابي</button>
+  <button type="button" class="btn ghost" id="${prefix}NpCancel">إلغاء</button></div>
+ </div>
+ <p class="error" id="${prefix}NpError" role="alert"></p></div>`}
+function bindNowPaymentsCard(prefix,opts={}){
+ const $=q=>document.querySelector(q),badge=$("#"+prefix+"NpBadge"),
+  actions=$("#"+prefix+"NpActions"),form=$("#"+prefix+"NpForm"),err=$("#"+prefix+"NpError");
+ if(!badge)return{connected:()=>false};
+ let connected=!!opts.initialConnected,known=opts.initialConnected!==undefined;
+ const render=()=>{badge.textContent=!known?"جارٍ التحقق…":connected?"مربوط — يعمل على كل منشوراتك":"غير مربوط بعد";
+  badge.classList.toggle("on",known&&connected);
+  actions.innerHTML=connected
+   ?`<button type="button" class="btn" id="${prefix}NpTest">اختبار الربط</button>
+     <button type="button" class="btn ghost" id="${prefix}NpRelink">إعادة الربط بمفاتيح جديدة</button>
+     <button type="button" class="btn ghost" id="${prefix}NpDisconnect">فصل الربط</button>`
+   :`<button type="button" class="btn primary" id="${prefix}NpOpen">ربط سريع مرة واحدة</button>
+     <button type="button" class="btn" id="${prefix}NpTest">اختبار الربط</button>`;
+  const open=$("#"+prefix+"NpOpen"),relink=$("#"+prefix+"NpRelink"),
+   test=$("#"+prefix+"NpTest"),disc=$("#"+prefix+"NpDisconnect");
+  if(open)open.onclick=()=>{form.hidden=false;$("#"+prefix+"NpApi").focus()};
+  if(relink)relink.onclick=()=>{form.hidden=false;$("#"+prefix+"NpApi").focus()};
+  if(test)test.onclick=async()=>{if(!opts.sb)return err.textContent="سجّل الدخول أولًا.";
+   test.disabled=true;test.textContent="جارٍ الاختبار…";err.textContent="";
+   try{const{data,error}=await opts.sb.functions.invoke("connect-nowpayments",{body:{action:"status"}});
+    if(error||!data)throw new Error("x");
+    connected=!!data.connected;known=true;render();
+    toast(connected?"الربط يعمل: NOWPayments مربوط بحسابك وينطبق على كل منشوراتك.":"لا يوجد ربط بعد. اربط مرة واحدة من الزر أعلاه.")}
+   catch{err.textContent="تعذر اختبار الربط الآن، حاول مجددًا."}
+   test.disabled=false};
+  if(disc)disc.onclick=async()=>{if(!opts.sb)return err.textContent="سجّل الدخول أولًا.";
+   if(!confirm("فصل ربط NOWPayments؟ سيتوقف الدفع التلقائي عن كل منشوراتك حتى تعيد الربط."))return;
+   disc.disabled=true;
+   const{error}=await opts.sb.functions.invoke("connect-nowpayments",{body:{action:"disconnect"}});
+   disc.disabled=false;
+   if(error)return err.textContent="تعذر فصل الربط، حاول مجددًا.";
+   connected=false;known=true;form.hidden=true;render();
+   toast("فُصل ربط NOWPayments عن حسابك");
+   if(opts.onChange)opts.onChange(false)}};
+ $("#"+prefix+"NpCancel").onclick=()=>{form.hidden=true;err.textContent=""};
+ $("#"+prefix+"NpConnect").onclick=async()=>{
+  if(!opts.sb)return err.textContent="سجّل الدخول أولًا لربط NOWPayments.";
+  const apiEl=$("#"+prefix+"NpApi"),ipnEl=$("#"+prefix+"NpIpn");
+  const api_key=apiEl.value.trim(),ipn_secret=ipnEl.value.trim();
+  apiEl.value="";ipnEl.value="";
+  if(api_key.length<10||ipn_secret.length<6)
+   return err.textContent="أدخل API Key وIPN Secret من حساب NOWPayments.";
+  const btn=$("#"+prefix+"NpConnect");btn.disabled=true;btn.textContent="جارٍ الربط الآمن…";
+  const{data,error}=await opts.sb.functions.invoke("connect-nowpayments",{body:{api_key,ipn_secret}});
+  btn.disabled=false;btn.textContent="ربط الآن وحفظه على حسابي";
+  if(error||!data||!data.connected)
+   return err.textContent="تعذر الربط: تأكد من المفاتيح أو أن خدمة الربط مفعّلة على الخادم.";
+  connected=true;known=true;form.hidden=true;err.textContent="";render();
+  toast("رُبط NOWPayments بحسابك — يعمل الآن على كل منشوراتك الحالية والجديدة");
+  if(opts.onChange)opts.onChange(true)};
+ render();
+ if(opts.sb)(async()=>{try{const{data}=await opts.sb.functions.invoke("connect-nowpayments",{body:{action:"status"}});
+  if(data&&typeof data.connected==="boolean"){connected=data.connected;known=true;render();
+   if(opts.onChange)opts.onChange(connected)}}catch{known=true;render()}})();
+ return{connected:()=>connected}}
+
 async function createNowPaymentsInvoice(sb,target,amount){
  const{data,error}=await sb.functions.invoke("create-nowpayments-payment",
   {body:{case_id:target.case_id||null,profile_id:target.profile_id||null,amount}});
  if(error||!data||!data.invoice_url)throw new Error("تعذر إنشاء فاتورة NOWPayments. تأكد أن صاحب الحالة ربط حسابه وأن خدمة الدفع مفعّلة.");
  return data.invoice_url}
-return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,isAuto,createNowPaymentsInvoice,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,polishPreview,qrCanvas,downloadQR,makeRefCode,refLineHTML,bindRefCopy,spamBlocked,spamRecord,timeAgo,compressImageFile,makeStoryBlob,storyPreview,editorHTML,bindEditor};
+return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,isAuto,createNowPaymentsInvoice,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,polishPreview,qrCanvas,downloadQR,makeRefCode,refLineHTML,bindRefCopy,spamBlocked,spamRecord,timeAgo,compressImageFile,makeStoryBlob,storyPreview,editorHTML,bindEditor,withOwnerNowPayments,nowPaymentsCardHTML,bindNowPaymentsCard};
 })();

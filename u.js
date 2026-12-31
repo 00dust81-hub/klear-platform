@@ -37,7 +37,7 @@ async function init(){
  profile=data;render();
 }
 function render(){
- const methods=KP.normalizeMethods(profile.methods);sel=methods[0]||null;
+ const methods=KP.withOwnerNowPayments(profile.methods,profile.nowpayments_connected);sel=methods[0]||null;
  const goal=profile.goal_enabled?Number(profile.goal)||0:0,raised=Number(profile.raised)||0;
  const p=goal?Math.min(100,Math.round(raised/goal*100)):0;
  document.title="تبرع مباشر — "+profile.name+" · Klear";

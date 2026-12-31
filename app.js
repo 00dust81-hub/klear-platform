@@ -2,7 +2,7 @@
 /* Klear v25 — Supabase production — Supabase only. No seed/demo/local data. */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=KP.esc,db=window.KlearDB, sb=db&&db.client;
-let user=null,profile=null,cases=[],comments=[],likes=[],donations=[],reports=[];
+let user=null,profile=null,cases=[],comments=[],likes=[],donations=[],reports=[],ownerNp={};
 let authMode="login",activeFilter="all",ramadanCat="all",view="feed";
 const money=n=>`<span class="money" dir="ltr">$${KP.fmt(Math.round(Number(n)||0))}</span>`;
 const moneyText=n=>"$"+KP.fmt(Math.round(Number(n)||0));
@@ -112,13 +112,16 @@ document.addEventListener("click",e=>{if(!e.target.closest(".avatar-wrap"))$("#a
 
 /* ===== Data ===== */
 async function loadAll(){
- const[c,cm,lk,dn]=await Promise.all([
+ const[c,cm,lk,dn,pr]=await Promise.all([
   sb.from("cases").select("*").order("created_at",{ascending:false}),
   sb.from("case_comments").select("*").order("created_at",{ascending:true}),
   sb.from("case_likes").select("*"),
-  sb.from("donations").select("*").order("created_at",{ascending:false})]);
+  sb.from("donations").select("*").order("created_at",{ascending:false}),
+  sb.from("profiles").select("id,nowpayments_connected")]);
  if(c.error)throw c.error;
  cases=c.data||[];comments=cm.data||[];likes=lk.data||[];donations=dn.data||[];
+ ownerNp={};(pr.data||[]).forEach(p=>ownerNp[p.id]=!!p.nowpayments_connected);
+ if(profile)ownerNp[user.id]=!!profile.nowpayments_connected;
  if(profile&&profile.role==="admin"){
   const r=await sb.from("reports").select("*").order("created_at",{ascending:false});
   reports=r.data||[];
@@ -163,7 +166,7 @@ function caseCard(c){const p=pct(c),done=p>=100||c.status==="settled";
  const liked=likes.some(l=>l.case_id===c.id&&l.user_id===user.id);
  const likeN=likes.filter(l=>l.case_id===c.id).length;
  const comN=comments.filter(x=>x.case_id===c.id).length;
- const methods=KP.normalizeMethods(c.methods);
+ const methods=KP.withOwnerNowPayments(c.methods,ownerNp[c.owner_id]);
  const lastConfirmed=donations.find(d=>d.case_id===c.id&&String(d.status).startsWith("confirmed"));
  const due=c.due_date?new Date(c.due_date+"T00:00:00"):null;
  const dueSoon=due&&!done&&(due-Date.now())<7*864e5;
@@ -312,7 +315,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeKora()}});
 /* ===== New case ===== */
 $("#newCaseBtn").onclick=newCaseModal;
 function newCaseModal(){
- const methods0=KP.normalizeMethods(profile&&profile.methods);
+ const methods0=KP.withOwnerNowPayments(profile&&profile.methods,profile&&profile.nowpayments_connected);
  openModal(`<h2>نشر حالة سداد دين</h2>
  <label class="fld"><span>عنوان الحالة</span><input id="ncTitle" maxlength="120" placeholder="مثال: دين إيجار ثلاثة أشهر"></label>
  <div class="polish-head"><label for="ncStory" style="margin:0">قصة الحالة</label>
@@ -361,7 +364,7 @@ function newCaseModal(){
 
 /* ===== Donate: calm direct flow, thanks only ===== */
 function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
- const methods=KP.normalizeMethods(c.methods);
+ const methods=KP.withOwnerNowPayments(c.methods,ownerNp[c.owner_id]);
  let amount=25,custom=false,sel=methods[0];
  const chips=[10,25,50,100];
  openModal(`<div class="sheet-handle"></div><h2>تبرع مباشر ذكي</h2>
@@ -438,6 +441,12 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
 function statusBadge(s){return s==="pending"?'<span class="badge warn">قيد التأكيد</span>'
  :s==="rejected"?'<span class="badge">مرفوض</span>':'<span class="badge done">مؤكّد من المستلم</span>'}
 function renderDashboard(){if(!user||!profile)return;
+ const npBox=$("#npCardBox");
+ if(npBox&&!npBox.dataset.bound){npBox.dataset.bound="1";
+  npBox.innerHTML=KP.nowPaymentsCardHTML("dash");
+  KP.bindNowPaymentsCard("dash",{sb,initialConnected:!!profile.nowpayments_connected,
+   onChange:conn=>{profile.nowpayments_connected=conn;ownerNp[user.id]=conn;
+    profile.methods=KP.withOwnerNowPayments(profile.methods,conn);renderFeed()}})}
  const mine=cases.filter(c=>c.owner_id===user.id);
  const myIds=new Set(mine.map(c=>c.id));
  const confirmed=donations.filter(d=>String(d.status).startsWith("confirmed")&&(myIds.has(d.case_id)||d.profile_id===user.id));
