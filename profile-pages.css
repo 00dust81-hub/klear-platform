@@ -124,7 +124,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
 .pay-auto-note{background:#060608;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;margin:0 0 12px}.pay-auto-note b{font-size:13.5px}.pay-auto-note p{font-size:12.5px;color:#A1A1AA;line-height:1.8;margin:6px 0 0;overflow-wrap:anywhere}.pay-auto-note span{color:#F5F5F7}
 
-/* v28 one-time NOWPayments link card */
+/* v29 one-time NOWPayments link card */
 .np-card{background:#060608;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:16px;margin:16px 0;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.45)}
 .np-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .np-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#0D0D11;border:1px solid rgba(255,255,255,.14);flex:none}
@@ -137,3 +137,14 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .np-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .np-actions .btn{min-height:42px}
 @media(max-width:520px){.np-actions .btn{flex:1 1 auto}}
+
+/* v29 unmissable NOWPayments start card */
+.np-card-hero{border:2px solid rgba(255,255,255,.55);background:linear-gradient(145deg,#15151a,#060608 62%);padding:20px;margin:14px 0 18px}
+.np-card-hero .np-title b{font-size:20px;line-height:1.45}
+.np-card-hero .np-title small{font-size:13.5px;line-height:1.7}
+.np-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0;margin:16px 0 4px}
+.np-steps li{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:11px;color:#D4D4D8;font-size:12.5px;line-height:1.75}
+.np-steps li b{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#F5F5F7;color:#000;font-family:Inter,sans-serif}
+.np-main-actions .btn,.np-main-actions a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px;padding:0 18px;font-weight:700}
+.np-main-actions .np-create,.np-main-actions .np-connect-now{flex:1 1 220px}
+@media(max-width:640px){.np-card-hero{padding:16px}.np-steps{grid-template-columns:1fr}.np-main-actions .btn,.np-main-actions a.btn{flex:1 1 100%;width:100%}}

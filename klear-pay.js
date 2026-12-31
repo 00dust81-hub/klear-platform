@@ -345,13 +345,18 @@ function withOwnerNowPayments(methods,connected){
  const list=normalizeMethods(methods).filter(m=>!(m.platform==="nowpayments"&&m.connected));
  if(connected)return normalizeMethods([{platform:"nowpayments",connected:true,auto:true},...list]);
  return list}
-function nowPaymentsCardHTML(prefix){return `<div class="np-card" id="${prefix}NpCard">
+function nowPaymentsCardHTML(prefix){return `<div class="np-card np-card-hero" id="${prefix}NpCard">
  <div class="np-head"><span class="np-ico">${icon("nowpayments")}</span>
-  <div class="np-title"><b>ربط NOWPayments مرة واحدة</b>
-  <small>دفع تلقائي لكل منشوراتك — بدون إعادة إدخال أبدًا</small></div>
+  <div class="np-title"><b>بطاقة ربط NOWPayments — مرة واحدة فقط</b>
+  <small>هنا تبدأ: أنشئ حسابك، ثم اربطه، ويعمل الدفع التلقائي على كل منشوراتك</small></div>
   <span class="np-badge" id="${prefix}NpBadge">جارٍ التحقق…</span></div>
- <p class="np-note">اربط حساب NOWPayments الخاص بك <b>مرة واحدة فقط</b> من حسابك الشخصي هنا. الربط <b>محفوظ ومشفر على الخادم</b>، وينطبق <b>تلقائيًا على كل منشوراتك الحالية والجديدة</b> وعلى رابط تبرعك العام — كل منشور جديد يأخذ الدفع التلقائي فورًا بدون ما تعيد الربط أو تدخل المفاتيح من جديد. المفاتيح لا تُحفظ في متصفحك ولا ترسلها في المحادثة أبدًا.</p>
- <div class="np-actions" id="${prefix}NpActions"></div>
+ <ol class="np-steps" aria-label="خطوات ربط NOWPayments">
+  <li><b>1</b><span>اضغط «إنشاء حساب NOWPayments» وأنشئ حسابك الرسمي</span></li>
+  <li><b>2</b><span>أضف محفظة الاستلام وانسخ API Key وIPN Secret</span></li>
+  <li><b>3</b><span>ارجع هنا واضغط «ربط حسابي الآن» والصق المفاتيح مرة واحدة</span></li>
+ </ol>
+ <p class="np-note">الربط <b>محفوظ ومشفر على الخادم</b> على حسابك الشخصي، وينطبق <b>تلقائيًا على كل منشوراتك الحالية والجديدة</b> وعلى رابط تبرعك العام — بدون إعادة إدخال أبدًا. المفاتيح لا تُحفظ في متصفحك ولا ترسلها في المحادثة.</p>
+ <div class="np-actions np-main-actions" id="${prefix}NpActions"></div>
  <div id="${prefix}NpForm" hidden>
   <label class="fld"><span>NOWPayments API Key</span><input id="${prefix}NpApi" type="password" dir="ltr" autocomplete="off" placeholder="API key"></label>
   <label class="fld"><span>NOWPayments IPN Secret</span><input id="${prefix}NpIpn" type="password" dir="ltr" autocomplete="off" placeholder="IPN secret"></label>
@@ -367,10 +372,12 @@ function bindNowPaymentsCard(prefix,opts={}){
  const render=()=>{badge.textContent=!known?"جارٍ التحقق…":connected?"مربوط — يعمل على كل منشوراتك":"غير مربوط بعد";
   badge.classList.toggle("on",known&&connected);
   actions.innerHTML=connected
-   ?`<button type="button" class="btn" id="${prefix}NpTest">اختبار الربط</button>
+   ?`<a class="btn np-create" href="https://nowpayments.io/" target="_blank" rel="noopener noreferrer">إنشاء حساب NOWPayments</a>
+     <button type="button" class="btn" id="${prefix}NpTest">اختبار الربط</button>
      <button type="button" class="btn ghost" id="${prefix}NpRelink">إعادة الربط بمفاتيح جديدة</button>
      <button type="button" class="btn ghost" id="${prefix}NpDisconnect">فصل الربط</button>`
-   :`<button type="button" class="btn primary" id="${prefix}NpOpen">ربط سريع مرة واحدة</button>
+   :`<a class="btn primary np-create" href="https://nowpayments.io/" target="_blank" rel="noopener noreferrer">إنشاء حساب NOWPayments</a>
+     <button type="button" class="btn primary np-connect-now" id="${prefix}NpOpen">ربط حسابي الآن</button>
      <button type="button" class="btn" id="${prefix}NpTest">اختبار الربط</button>`;
   const open=$("#"+prefix+"NpOpen"),relink=$("#"+prefix+"NpRelink"),
    test=$("#"+prefix+"NpTest"),disc=$("#"+prefix+"NpDisconnect");
