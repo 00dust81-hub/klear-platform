@@ -17,7 +17,7 @@
 
 - حسابات حقيقية: إنشاء حساب، تسجيل دخول، استعادة كلمة مرور، وجلسة محفوظة بين الصفحات.
 - حالات حقيقية من قاعدة البيانات مع تعليقات وإعجاب ومشاركة وبطاقة ستوري 9:16 وبلاغات.
-- تبرع مباشر صفر حيازة عبر 6 منصات رسمية فقط: PayPal.Me بالمبلغ، Binance Pay (ID دائم + QR أو رابط)، Stripe، Wise، Revolut، IBAN/SWIFT — مع قائمة نطاقات صارمة.
+- تبرع مباشر صفر حيازة عبر منصات رسمية فقط: Binance Pay Merchant وNOWPayments للدفع التلقائي (عودة paid/cancelled وتحديث عبر Webhook بعد نشر دالة الخادم وربط التاجر)، PayPal.Me بالمبلغ، Binance Pay (ID دائم + QR أو رابط)، Stripe، Wise، Revolut، IBAN/SWIFT — مع قائمة نطاقات صارمة.
 - تجربة تبرع هادئة: شكر فقط للمتبرع بلا إيصالات أو أكواد، وصاحب الحالة يسجّل المبالغ التي وصلته فعليًا من «لوحتي» عبر `record_received_donation` فيتحدث الشريط.
 - ملف شخصي كامل بصورة تُرفع إلى Storage، واسم مستخدم فريد، ورابط تبرع عام نظيف `u.html?u=<username>` يعمل دون تسجيل دخول.
 - باركود بشعار Klear وتصحيح أخطاء H، تحسين صياغة Kora AI بنبرتين، حائط حالات مكتملة مع رسائل شكر، وقسم رمضان مقفل تلقائيًا حتى 7 فبراير 2027 (معاينة: `?preview_ramadan=1`).
@@ -33,3 +33,4 @@
 - `supabase-client.js` — رابط المشروع والمفتاح العام فقط.
 
 - v25: payment return success/cancelled cards, external_tx_id idempotency, reference webhook (not deployed).
+- v26: Binance Pay Merchant + NOWPayments auto-pay options in receiving methods (official-link allowlist, one-time merchant linking guide, paid/cancelled return), webhook ready for NOWPayments IPN (HMAC-SHA512) and Binance Pay (RSA cert verify) — reference only, not deployed, no secrets in browser.

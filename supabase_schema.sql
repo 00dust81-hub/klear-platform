@@ -326,3 +326,22 @@ alter table public.donations add column if not exists external_tx_id text defaul
 create unique index if not exists donations_unique_external_tx
   on public.donations (external_tx_id)
   where external_tx_id is not null and trim(external_tx_id) <> '';
+
+-- v26: auto-pay order mapping for Binance Pay Merchant / NOWPayments.
+-- Checkout creation (server-side, later) inserts one row per order so the
+-- webhook can map merchantTradeNo / order_id back to a case or profile.
+-- Service-role only: RLS on, no public policies.
+create table if not exists public.auto_payment_orders (
+  id uuid primary key default gen_random_uuid(),
+  provider text not null check (provider in ('binance-merchant','nowpayments','stripe','paypal')),
+  external_ref text not null unique,
+  case_id uuid references public.cases(id) on delete cascade,
+  profile_id uuid references public.profiles(id) on delete cascade,
+  amount numeric not null check (amount > 0),
+  status text not null default 'created' check (status in ('created','paid','cancelled','expired')),
+  created_at timestamptz not null default now(),
+  check ((case_id is null) <> (profile_id is null))
+);
+alter table public.auto_payment_orders enable row level security;
+revoke all on public.auto_payment_orders from public, anon, authenticated;
+grant all on public.auto_payment_orders to service_role;

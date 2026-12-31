@@ -1,5 +1,5 @@
 "use strict";
-/* Klear public donation page v25 — Supabase profile by clean username, no login. */
+/* Klear public donation page v26 — Supabase profile by clean username, no login. */
 const $=s=>document.querySelector(s),esc=KP.esc,db=window.KlearDB,sb=db&&db.client;
 $("#logo").innerHTML=KP.LOGO;
 const username=(new URLSearchParams(location.search).get("u")||"").toLowerCase();
@@ -82,6 +82,8 @@ function render(){
   $("#donateBtn").textContent=
    sel.platform==="paypal"?`تبرع الآن عبر PayPal${amt} ↗`:
    sel.platform==="binance"?(sel.mode==="link"?"فتح Binance Pay والدفع ↗":"فتح Binance وإكمال التحويل ↗"):
+   sel.platform==="binance-merchant"?"الدفع التلقائي عبر Binance Pay Merchant ↗":
+   sel.platform==="nowpayments"?"الدفع التلقائي عبر NOWPayments ↗":
    sel.platform==="stripe"?"تبرع الآن عبر Stripe ↗":
    sel.platform==="wise"?`المتابعة عبر Wise${amt} ↗`:
    sel.platform==="revolut"?`المتابعة عبر Revolut${amt} ↗`:"عرض بيانات التحويل البنكي"};
@@ -95,6 +97,7 @@ function render(){
    ${sel.swift?`<small dir="ltr">SWIFT: ${esc(sel.swift)}</small>`:""}
    <div class="row-actions"><button class="btn small" id="copyIban" type="button">نسخ IBAN</button>
    <button class="btn small" id="copyHolder" type="button">نسخ الاسم</button></div></div>`;
+  else if(KP.isAuto(sel))box.innerHTML=`<div class="binance-id"><span>دفع تلقائي</span><p class="fine">ستنتقل لصفحة الدفع الرسمية، وبعد الدفع ترجع هنا تلقائيًا برسالة النجاح ويُحدَّث الشريط. إن ألغيت ترجع برسالة عدم إتمام المعاملة.</p></div>`;
   else box.innerHTML="";
   const cb=$("#copyBinId");if(cb)cb.onclick=()=>KP.copyText(sel.payId,"تم نسخ Binance ID");
   const ci=$("#copyIban");if(ci)ci.onclick=()=>KP.copyText(sel.iban,"تم نسخ IBAN");
@@ -113,6 +116,7 @@ function render(){
  $("#donateBtn").onclick=()=>{
   if(amount<=0){$("#customAmount").focus();KP.toast("أدخل مبلغ التبرع أولًا");return}
   const url=KP.payUrl(sel,amount);
+  if(url&&KP.isAuto(sel)){location.href=url;return}
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
   $("#thanksBox").hidden=false;$("#thanksBox").scrollIntoView({behavior:"smooth"})};
  $("#thanksClose").onclick=()=>{$("#thanksBox").hidden=true;window.scrollTo({top:0,behavior:"smooth"})};

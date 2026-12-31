@@ -1,4 +1,4 @@
-// Klear payment-webhook — REFERENCE ONLY. Not deployed by v25.
+// Klear payment-webhook — REFERENCE ONLY. Not deployed by v26.
 //
 // Purpose: when Stripe Checkout / PayPal Business is linked later, verify the
 // gateway webhook signature on the server and record the donation as
@@ -11,11 +11,20 @@
 //   PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID,
 //   PAYPAL_API_BASE (optional, default https://api-m.paypal.com;
 //                    sandbox: https://api-m.sandbox.paypal.com)
+//   NOWPAYMENTS_IPN_SECRET                (for NOWPayments IPN events)
+//   BINANCE_PAY_API_KEY, BINANCE_PAY_API_SECRET
+//                                         (to fetch Binance cert public key)
+//   BINANCE_PAY_PUBLIC_KEY_PEM (optional override, skips cert fetch)
 //
 // Checkout must carry metadata: { case_id } or { profile_id }.
 // Stripe: session.metadata.case_id / profile_id, amount_total (cents).
 // PayPal: purchase_units[0].custom_id = JSON {"case_id":"..."} or
 //         {"profile_id":"..."}; capture amount.value.
+// NOWPayments: order_id = "case:<uuid>" / "profile:<uuid>" (or a row in
+//         public.auto_payment_orders); price_amount is the USD amount.
+// Binance Pay Merchant: merchantTradeNo must match a row in
+//         public.auto_payment_orders (inserted when the order is created
+//         server-side); totalFee in USDT/USD is credited.
 //
 // Deploy later with: supabase functions deploy payment-webhook --no-verify-jwt
 // (gateway webhooks carry no Supabase JWT; signature checks below are the gate.)
@@ -107,7 +116,179 @@ async function verifyPayPal(
   return data.verification_status === "SUCCESS";
 }
 
-type Target = { caseId: string | null; profileId: string | null; amount: number; platform: string; txId: string };
+
+// ---- NOWPayments IPN: HMAC-SHA512 over recursively key-sorted JSON ----
+function sortDeep(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(sortDeep);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(
+      Object.entries(v as Record<string, unknown>)
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([k, val]) => [k, sortDeep(val)]),
+    );
+  }
+  return v;
+}
+
+async function hmacHex(
+  algo: string,
+  secret: string,
+  message: string,
+): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: algo },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(message),
+  );
+  return [...new Uint8Array(sig)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function verifyNowPayments(
+  event: unknown,
+  header: string | null,
+): Promise<boolean> {
+  const secret = Deno.env.get("NOWPAYMENTS_IPN_SECRET");
+  if (!secret || !header) return false;
+  const expected = await hmacHex(
+    "SHA-512",
+    secret,
+    JSON.stringify(sortDeep(event)),
+  );
+  return timingSafeEqual(expected, header.trim().toLowerCase());
+}
+
+function parseTargetRef(ref: string): { caseId: string | null; profileId: string | null } {
+  try {
+    const md = JSON.parse(ref || "{}");
+    if (md.case_id || md.profile_id) {
+      return { caseId: md.case_id || null, profileId: md.profile_id || null };
+    }
+  } catch { /* fall through */ }
+  if (ref.startsWith("case:")) return { caseId: ref.slice(5), profileId: null };
+  if (ref.startsWith("profile:")) return { caseId: null, profileId: ref.slice(8) };
+  return { caseId: null, profileId: null };
+}
+
+function parseNowPayments(event: any): Target | null {
+  if (event?.payment_status !== "finished") return null;
+  const t = parseTargetRef(String(event.order_id ?? ""));
+  return {
+    ...t,
+    amount: Number(event.price_amount),
+    platform: "nowpayments",
+    txId: `nowpayments_${String(event.payment_id || "")}`,
+    orderRef: String(event.order_id ?? ""),
+  };
+}
+
+// ---- Binance Pay Merchant: RSA-SHA256 over "ts\nnonce\nbody\n" ----
+const binanceCertCache = new Map<string, string>();
+
+async function binancePublicKey(certSerial: string): Promise<string | null> {
+  const override = Deno.env.get("BINANCE_PAY_PUBLIC_KEY_PEM");
+  if (override) return override;
+  const cached = binanceCertCache.get(certSerial);
+  if (cached) return cached;
+  const apiKey = Deno.env.get("BINANCE_PAY_API_KEY");
+  const apiSecret = Deno.env.get("BINANCE_PAY_API_SECRET");
+  if (!apiKey || !apiSecret) return null;
+  const ts = String(Date.now());
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+  const body = "{}";
+  const signature = (
+    await hmacHex("SHA-512", apiSecret, `${ts}\n${nonce}\n${body}\n`)
+  ).toUpperCase();
+  const res = await fetch(
+    "https://bpay.binanceapi.com/binancepay/openapi/certificates",
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "BinancePay-Timestamp": ts,
+        "BinancePay-Nonce": nonce,
+        "BinancePay-Certificate-SN": apiKey,
+        "BinancePay-Signature": signature,
+      },
+      body,
+    },
+  );
+  if (!res.ok) return null;
+  const data = await res.json();
+  const certs = Array.isArray(data?.data) ? data.data : [];
+  for (const c of certs) {
+    if (c?.certSerial && c?.certPublic) {
+      binanceCertCache.set(String(c.certSerial), String(c.certPublic));
+    }
+  }
+  return binanceCertCache.get(certSerial) ?? null;
+}
+
+async function verifyBinance(req: Request, raw: string): Promise<boolean> {
+  const ts = req.headers.get("binancepay-timestamp");
+  const nonce = req.headers.get("binancepay-nonce");
+  const signature = req.headers.get("binancepay-signature");
+  const certSerial = req.headers.get("binancepay-certificate-sn") ?? "";
+  if (!ts || !nonce || !signature) return false;
+  if (Math.abs(Date.now() - Number(ts)) > 5 * 60 * 1000) return false;
+  const pem = await binancePublicKey(certSerial);
+  if (!pem) return false;
+  try {
+    const der = Uint8Array.from(
+      atob(pem.replace(/-----[^-]+-----/g, "").replace(/\s/g, "")),
+      (c) => c.charCodeAt(0),
+    );
+    const key = await crypto.subtle.importKey(
+      "spki",
+      der,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
+    const sig = Uint8Array.from(atob(signature), (c) => c.charCodeAt(0));
+    return await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      key,
+      sig,
+      new TextEncoder().encode(`${ts}\n${nonce}\n${raw}\n`),
+    );
+  } catch {
+    return false;
+  }
+}
+
+function parseBinance(event: any): Target | null {
+  if (event?.bizType !== "PAY" || event?.bizStatus !== "PAY_SUCCESS") {
+    return null;
+  }
+  let data: any = {};
+  try {
+    data = typeof event.data === "string" ? JSON.parse(event.data) : event.data ?? {};
+  } catch {
+    return null;
+  }
+  if (!["USDT", "USD", "BUSD"].includes(String(data.currency || "USDT"))) {
+    return null;
+  }
+  return {
+    caseId: null,
+    profileId: null,
+    amount: Number(data.totalFee),
+    platform: "binance-merchant",
+    txId: `binance_${String(data.transactionId || event.bizId || "")}`,
+    orderRef: String(data.merchantTradeNo ?? ""),
+  };
+}
+
+type Target = { caseId: string | null; profileId: string | null; amount: number; platform: string; txId: string; orderRef?: string };
 
 function parseStripe(event: any): Target | null {
   if (event?.type !== "checkout.session.completed") return null;
@@ -153,20 +334,37 @@ Deno.serve(async (req) => {
     return json({ error: "invalid json" }, 400);
   }
 
-  const isStripe = Boolean(req.headers.get("stripe-signature"));
-  const verified = isStripe
+  const provider = req.headers.get("stripe-signature")
+    ? "stripe"
+    : req.headers.get("x-nowpayments-sig")
+    ? "nowpayments"
+    : req.headers.get("binancepay-signature")
+    ? "binance-merchant"
+    : "paypal";
+  const verified = provider === "stripe"
     ? await verifyStripe(raw, req.headers.get("stripe-signature"))
+    : provider === "nowpayments"
+    ? await verifyNowPayments(event, req.headers.get("x-nowpayments-sig"))
+    : provider === "binance-merchant"
+    ? await verifyBinance(req, raw)
     : await verifyPayPal(req, event);
   if (!verified) return json({ error: "invalid signature" }, 401);
 
-  const target = isStripe ? parseStripe(event) : parsePayPal(event);
-  if (!target) return json({ received: true, ignored: true });
-  if (
-    (!target.caseId && !target.profileId) ||
-    !(target.amount > 0) ||
-    target.txId.length < 6
-  ) {
-    return json({ error: "missing target, amount or tx id" }, 422);
+  const target = provider === "stripe"
+    ? parseStripe(event)
+    : provider === "nowpayments"
+    ? parseNowPayments(event)
+    : provider === "binance-merchant"
+    ? parseBinance(event)
+    : parsePayPal(event);
+  if (!target) {
+    // Binance expects an explicit SUCCESS acknowledgement for every event.
+    return provider === "binance-merchant"
+      ? json({ returnCode: "SUCCESS", returnMessage: null })
+      : json({ received: true, ignored: true });
+  }
+  if (!(target.amount > 0) || target.txId.length < 6) {
+    return json({ error: "missing amount or tx id" }, 422);
   }
 
   const url = Deno.env.get("SUPABASE_URL");
@@ -175,6 +373,24 @@ Deno.serve(async (req) => {
   const supabase = createClient(url, serviceKey, {
     auth: { persistSession: false },
   });
+
+  // Resolve target from the server-side order mapping when the gateway
+  // reference does not carry case/profile directly (Binance merchantTradeNo).
+  if (!target.caseId && !target.profileId && target.orderRef) {
+    const { data: order } = await supabase
+      .from("auto_payment_orders")
+      .select("case_id, profile_id, amount")
+      .eq("external_ref", target.orderRef)
+      .maybeSingle();
+    if (order) {
+      target.caseId = order.case_id;
+      target.profileId = order.profile_id;
+      if (Number(order.amount) > 0) target.amount = Number(order.amount);
+    }
+  }
+  if (!target.caseId && !target.profileId) {
+    return json({ error: "missing target" }, 422);
+  }
 
   // Atomic + idempotent (unique tx_id): inserts confirmed_auto, raises
   // `raised`, settles the case at 100%. See supabase_schema.sql v25.
@@ -186,5 +402,11 @@ Deno.serve(async (req) => {
     p_tx_id: target.txId,
   });
   if (error) return json({ error: error.message }, 500);
-  return json({ received: true });
+  if (target.orderRef) {
+    await supabase.from("auto_payment_orders")
+      .update({ status: "paid" }).eq("external_ref", target.orderRef);
+  }
+  return provider === "binance-merchant"
+    ? json({ returnCode: "SUCCESS", returnMessage: null })
+    : json({ received: true });
 });

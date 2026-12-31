@@ -396,6 +396,7 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
    ${sel.swift?`<small dir="ltr">SWIFT: ${esc(sel.swift)}</small>`:""}
    <div class="row-actions"><button class="btn small" id="copyIban">نسخ IBAN</button>
    <button class="btn small" id="copyHolder">نسخ الاسم</button></div></div>`;
+  else if(KP.isAuto(sel))box.innerHTML=`<div class="binance-id"><span>دفع تلقائي</span><p class="fine">ستنتقل لصفحة الدفع الرسمية، وبعد الدفع ترجع هنا تلقائيًا برسالة النجاح ويُحدَّث الشريط. إن ألغيت ترجع برسالة عدم إتمام المعاملة.</p></div>`;
   else box.innerHTML="";
   const cb=$("#copyBinId");if(cb)cb.onclick=()=>KP.copyText(sel.payId,"تم نسخ Binance ID");
   const ci=$("#copyIban");if(ci)ci.onclick=()=>KP.copyText(sel.iban,"تم نسخ IBAN");
@@ -405,6 +406,8 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
   $("#smartBtn").textContent=
    sel.platform==="paypal"?`المتابعة عبر PayPal${amt} ↗`:
    sel.platform==="binance"?(sel.mode==="link"?"فتح تطبيق Binance Pay ↗":"فتح Binance وإكمال التحويل ↗"):
+   sel.platform==="binance-merchant"?"الدفع التلقائي عبر Binance Pay Merchant ↗":
+   sel.platform==="nowpayments"?"الدفع التلقائي عبر NOWPayments ↗":
    sel.platform==="stripe"?"الدفع عبر Stripe Checkout ↗":
    sel.platform==="wise"?`المتابعة عبر Wise${amt} ↗`:
    sel.platform==="revolut"?`المتابعة عبر Revolut${amt} ↗`:"عرض بيانات التحويل البنكي"};
@@ -419,6 +422,7 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
  $("#smartBtn").onclick=()=>{if(custom&&amount<=0){$("#customAmount").focus();toast("أدخل مبلغ التبرع أولًا");return}
   if(amount<=0)return toast("اختر مبلغًا صحيحًا أولًا");
   const url=KP.payUrl(sel,amount);
+  if(url&&KP.isAuto(sel)){location.href=url;return}
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
   $("#thanksBox").hidden=false;$("#thanksBox").scrollIntoView({behavior:"smooth"})};
  $("#thanksClose").onclick=closeModal;
@@ -581,7 +585,7 @@ function koraVerify(c,open){if(open)openKora();
 $$("[data-chip]").forEach(b=>b.onclick=()=>{openKora();const k=b.dataset.chip;
  if(k==="verify"){const c=cases.find(x=>pct(x)<100);
   koraSay(c?"أفحص أول حالة مفتوحة الآن.":"لا حالات مفتوحة حاليًا لفحصها.");if(c)koraVerify(c)}
- if(k==="donate")koraSay("تبرع فقط عبر المنصات الرسمية الست داخل البطاقة، ثم أضف رقم العملية أو صورة الإيصال. لا ترسل كلمات مرور أو رموز تحقق لأي شخص.");
+ if(k==="donate")koraSay("تبرع فقط عبر المنصات الرسمية داخل البطاقة. الدفع التلقائي عبر Binance Pay Merchant أو NOWPayments يرجع بك لصفحة Klear بنتيجة الدفع ويحدّث الشريط تلقائيًا. لا ترسل كلمات مرور أو رموز تحقق لأي شخص.");
  if(k==="publish")koraSay("اضغط + أعلى الشاشة، اكتب قصة صادقة، واربط وسيلة استلام رسمية واحدة على الأقل. لا تنشر أرقام هوية أو هاتف في النص.");
  if(k==="web")koraSay("بحث الويب الخارجي غير مفعّل في هذه النسخة؛ أعرض مؤشرات Klear الداخلية فقط ولا أختلق مصادر.")});
 $("#koraForm").onsubmit=e=>{e.preventDefault();const q=$("#koraInput").value.trim();if(!q)return;

@@ -121,3 +121,5 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
 /* v25 payment return card */
 .payment-return-body{flex:1;min-width:0}.payment-return-body h2{margin:0 0 4px;font-size:17px;line-height:1.5}.payment-return-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.payment-return-actions .btn{min-height:38px}
+
+.pay-auto-note{background:#060608;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;margin:0 0 12px}.pay-auto-note b{font-size:13.5px}.pay-auto-note p{font-size:12.5px;color:#A1A1AA;line-height:1.8;margin:6px 0 0;overflow-wrap:anywhere}.pay-auto-note span{color:#F5F5F7}
