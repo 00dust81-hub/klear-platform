@@ -7,14 +7,12 @@ const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const ICONS={
 paypal:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" opacity=".55" d="M7.2 20.5 8.6 3.8c.1-.5.5-.8 1-.8h4.2c3 0 4.9 1.7 4.7 4.3-.2 3.2-2.5 5-5.8 5H10l-.6 6.8c0 .5-.4.9-.9.9H7.7c-.4 0-.6-.2-.5-.5Z"/><path fill="currentColor" d="M10.2 20.5 11.6 6.7c.1-.5.5-.8 1-.8h3.2c2.4 0 3.9 1.4 3.7 3.5-.2 2.6-2 4.1-4.7 4.1h-2.2l-.5 5.6c0 .5-.4.9-.9.9h-.7c-.3 0-.4-.2-.3-.5Z"/></svg>`,
 binance:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 14.6 5.4 12 8 9.4 5.4Zm-6.6 6.6L8 12l-2.6 2.6L2.8 12Zm13.2 0L21.2 12l-2.6 2.6L16 12ZM12 8.9 15.1 12 12 15.1 8.9 12Zm0 7.1 2.6 2.6L12 21.2l-2.6-2.6Z"/></svg>`,
-nowpayments:ico('<circle cx="12" cy="12" r="9"/><path d="M8.5 16V8l7 8V8"/>'),
 stripe:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" opacity=".16"/><path fill="currentColor" d="M15.9 8.2c-.5-.4-1.3-.6-2.3-.6-1.8 0-3 .9-3 2.4 0 3.2 5.4 1.9 5.4 4 0 .7-.7 1.1-1.8 1.1-1.2 0-2.3-.4-3.2-1l-.7 2.2c.8.6 2.2 1 3.8 1 2.2 0 3.7-1.1 3.7-2.9 0-3.4-5.4-2-5.4-4 0-.6.6-1 1.6-1 .9 0 1.8.3 2.5.7Z"/></svg>`,
 wise:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 5.5h3.7l2.5 8.2 2.4-6.2h2.5l2.3 6.2 2.6-8.2h3l-4.3 13h-3.1l-2.3-6-2.4 6H6.3Z"/></svg>`,
 revolut:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 20V4h5.2c3.1 0 5 1.7 5 4.4 0 2-1.1 3.5-2.9 4.1L18 20h-3.8l-3.1-6.8H10V20Zm3-9.4h2.1c1.4 0 2.2-.8 2.2-2s-.8-2-2.2-2H10Z"/></svg>`,
 bank:ico('<path d="m3 9 9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20h17M4 17h16"/>')};
-const PLATFORMS=[{id:"binance-merchant",name:"Binance Pay Merchant",desc:"دفع تلقائي — عودة وتحديث فوري",auto:true},{id:"nowpayments",name:"NOWPayments",desc:"دفع كريبتو تلقائي — عودة وتحديث فوري",auto:true},{id:"paypal",name:"PayPal",desc:"فتح مباشر مع المبلغ"},{id:"binance",name:"Binance Pay",desc:"صفر عمولة عبر التطبيق"},{id:"stripe",name:"Stripe",desc:"بطاقة / Apple Pay / Google Pay"},{id:"wise",name:"Wise",desc:"تحويل دولي مباشر"},{id:"revolut",name:"Revolut",desc:"فتح مباشر عبر التطبيق"},{id:"bank",name:"تحويل بنكي دولي",desc:"IBAN / SWIFT مع نسخ سريع"}];
-const isAuto=m=>Boolean(m&&(meta(m.platform)||{}).auto);
-const HOSTS=new Set(["paypal.me","www.paypal.com","paypal.com","buy.stripe.com","checkout.stripe.com","www.binance.com","binance.com","app.binance.com","s.binance.com","merchant.binance.com","nowpayments.io","www.nowpayments.io","wise.com","revolut.me"]);
+const PLATFORMS=[{id:"paypal",name:"PayPal",desc:"فتح مباشر مع المبلغ"},{id:"binance",name:"Binance Pay",desc:"صفر عمولة عبر التطبيق"},{id:"stripe",name:"Stripe",desc:"بطاقة / Apple Pay / Google Pay"},{id:"wise",name:"Wise",desc:"تحويل دولي مباشر"},{id:"revolut",name:"Revolut",desc:"فتح مباشر عبر التطبيق"},{id:"bank",name:"تحويل بنكي دولي",desc:"IBAN / SWIFT مع نسخ سريع"}];
+const HOSTS=new Set(["paypal.me","www.paypal.com","paypal.com","buy.stripe.com","checkout.stripe.com","www.binance.com","binance.com","app.binance.com","s.binance.com","wise.com","revolut.me"]);
 const officialUrl=v=>{try{const u=new URL(v);return u.protocol==="https:"&&HOSTS.has(u.hostname.toLowerCase())?u:null}catch{return null}};
 const cleanTag=v=>String(v||"").trim().replace(/^@/,"").replace(/\/+$/,"");
 function validIban(v){const x=String(v||"").replace(/\s/g,"").toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(x))return false;let r=x.slice(4)+x.slice(0,4),rem=0;for(const ch of r){const n=/\d/.test(ch)?ch:String(ch.charCodeAt(0)-55);for(const d of n)rem=(rem*10+ +d)%97}return rem===1}
@@ -24,17 +22,13 @@ function makeMethod(platform,f={}){const bad=m=>({error:m});
  if(platform==="stripe"){const u=officialUrl(String(f.value??f.url??"").trim());if(!u||!["buy.stripe.com","checkout.stripe.com"].includes(u.hostname))return bad("رابط غير رسمي: buy.stripe.com أو checkout.stripe.com فقط.");return{method:{platform,url:u.href}}}
  if(platform==="wise"){let v=cleanTag(f.value??f.tag??f.url);const m=v.match(/wise\.com\/pay\/me\/([A-Za-z0-9._-]+)/i);if(m)v=m[1];if(/^https?:/i.test(v)&&!officialUrl(v))return bad("رابط غير رسمي: wise.com/pay/me فقط.");if(!/^[A-Za-z0-9._-]{1,50}$/.test(v))return bad("أدخل Wise Tag صحيحًا.");return{method:{platform,tag:v,url:"https://wise.com/pay/me/"+encodeURIComponent(v)}}}
  if(platform==="revolut"){let v=cleanTag(f.value??f.tag??f.url);const m=v.match(/revolut\.me\/([A-Za-z0-9._-]+)/i);if(m)v=m[1];if(/^https?:/i.test(v)&&!officialUrl(v))return bad("رابط غير رسمي: revolut.me فقط.");if(!/^[A-Za-z0-9._-]{1,50}$/.test(v))return bad("أدخل Revolut Tag صحيحًا.");return{method:{platform,tag:v,url:"https://revolut.me/"+encodeURIComponent(v)}}}
- if(platform==="binance-merchant"){const u=officialUrl(String(f.value??f.url??"").trim());if(!u||!["www.binance.com","binance.com","app.binance.com","s.binance.com","merchant.binance.com"].includes(u.hostname))return bad("رابط غير رسمي: رابط دفع Binance Pay Merchant من نطاقات Binance الرسمية فقط.");return{method:{platform,url:u.href,auto:true}}}
- if(platform==="nowpayments"){if(f.connected)return{method:{platform,connected:true,auto:true}}
-  const v=String(f.value??f.url??"").trim();if(!v)return{method:{platform,connected:true,auto:true}}
-  const u=officialUrl(v);if(!u||!["nowpayments.io","www.nowpayments.io"].includes(u.hostname)||!/^\/(payment|donation)(\/|$)/.test(u.pathname))return bad("رابط غير رسمي: رابط دفع أو تبرع NOWPayments الرسمي فقط (nowpayments.io/payment أو /donation).");return{method:{platform,url:u.href,auto:true}}}
  if(platform==="bank"){const iban=String(f.iban||"").replace(/\s/g,"").toUpperCase(),holder=String(f.holder||"").trim(),bank=String(f.bankName||"").trim(),swift=String(f.swift||"").trim().toUpperCase();if(!bank||!holder)return bad("أدخل اسم البنك واسم صاحب الحساب.");if(!validIban(iban))return bad("رقم IBAN غير صحيح.");if(swift&&!/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(swift))return bad("رمز SWIFT غير صحيح.");return{method:{platform,bankName:bank,holder,iban,swift}}}
  return bad("منصة دفع غير معتمدة.")}
 const normalizeMethods=a=>[...new Map((a||[]).map(m=>m&&makeMethod(m.platform,m).method).filter(Boolean).map(m=>[m.platform+(m.username||m.url||m.payId||m.iban||""),m])).values()];
 const meta=id=>PLATFORMS.find(x=>x.id===id);
-const summary=m=>m.platform==="nowpayments"?(m.connected?"مربوط — فاتورة تلقائية لكل تبرع":m.url):m.platform==="paypal"?"paypal.me/"+m.username:m.platform==="binance"?(m.mode==="link"?m.url:"Binance ID: "+m.payId):m.platform==="bank"?m.bankName+" · "+m.iban:m.url;
+const summary=m=>m.platform==="paypal"?"paypal.me/"+m.username:m.platform==="binance"?(m.mode==="link"?m.url:"Binance ID: "+m.payId):m.platform==="bank"?m.bankName+" · "+m.iban:m.url;
 function payUrl(m,amount){const a=Math.max(0,Math.round(Number(amount)||0));if(m.platform==="paypal")return"https://paypal.me/"+encodeURIComponent(m.username)+(a?"/"+a+"USD":"");if(m.platform==="revolut")return m.url+(a?"/"+a:"");if(m.platform==="binance")return m.mode==="link"?m.url:"https://www.binance.com/";return m.url||null}
-const icon=(id,cls="")=>`<span class="pay-logo ${cls}" data-pay="${id}" aria-hidden="true">${ICONS[id]||ICONS[id==="binance-merchant"?"binance":""]||""}</span>`;
+const icon=(id,cls="")=>`<span class="pay-logo ${cls}" data-pay="${id}" aria-hidden="true">${ICONS[id]||""}</span>`;
 const b64urlEncode=obj=>{const bytes=new TextEncoder().encode(JSON.stringify(obj));let s="";bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const b64urlDecode=str=>{const s=str.replace(/-/g,"+").replace(/_/g,"/");const bin=atob(s+"=".repeat((4-s.length%4)%4));return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))};
 let toastT;function toast(m){let t=document.querySelector("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3400)}
@@ -261,10 +255,7 @@ async function storyPreview(o){toast("جارٍ إنشاء بطاقة الستو�
 
 
 /* Shared official-platforms editor (index + profile) */
-function editorHTML(prefix){const origin=location.origin+location.pathname.replace(/[^/]*$/,"");return `<div class="pay-editor" id="${prefix}PayEditor">
-<div class="pay-auto-note"><b>الدفع التلقائي الحقيقي: NOWPayments</b>
-<p>افتح حسابك في NOWPayments، أضف محفظة الاستلام، ثم اربطه مرة واحدة من بطاقة «ربط NOWPayments مرة واحدة» في حسابك الشخصي (لوحتي / ملفي الشخصي) أو من شاشة الربط الآمنة أسفل — الربط محفوظ على حسابك وينطبق تلقائيًا على كل منشوراتك الحالية والجديدة بدون إعادة إدخال. تُرسل المفاتيح مشفرة إلى خادم Klear فقط ولا تُحفظ في متصفحك أبدًا. بعدها ينشئ Klear فاتورة جديدة لكل تبرع مربوطة بحالتك، ويرجع المتبرع لصفحة Klear بنتيجة الدفع، ويتحرك شريط التقدم تلقائيًا عند وصول إشعار IPN الموقّع — بلا إيصال وبلا موافقة منك.</p>
-<p>لا ترسل مفاتيحك في المحادثة أبدًا، ولا تلصقها في أي مكان آخر غير شاشة الربط الآمنة هذه.</p></div>
+function editorHTML(prefix){return `<div class="pay-editor" id="${prefix}PayEditor">
 <div class="pay-add-grid">${PLATFORMS.map(x=>`<button type="button" class="pay-add" data-pay-add="${x.id}">${icon(x.id)}<span>+ ${x.name}</span></button>`).join("")}</div>
 <div class="pay-list" id="${prefix}PayList"></div><div id="${prefix}PayForm"></div>
 <p class="error" id="${prefix}PayError" role="alert"></p></div>`}
@@ -283,12 +274,6 @@ function bindEditor(prefix,initial,opts={}){
    <div id="${prefix}BinId">${field("PayId","Binance Pay ID","123456789")}<button type="button" class="btn" id="${prefix}QrBtn">رفع صورة QR (اختياري)</button>
    <input type="file" id="${prefix}Qr" accept="image/*" hidden><div id="${prefix}QrPreview"></div></div>
    <div id="${prefix}BinLink" hidden>${field("PayUrl","رابط Binance Pay الرسمي","https://s.binance.com/…")}<p class="fine">رابط طلب الدفع في Binance ينتهي بعد 30 يومًا، بينما Pay ID دائم.</p></div>`;
-  if(id==="binance-merchant")h=field("PayValue","رابط دفع Binance Pay Merchant الرسمي","https://app.binance.com/…")+`<p class="fine">من لوحة Binance Merchant: أنشئ رابط الدفع مرة واحدة واضبط Webhook ورابطي العودة paid/cancelled كما في الشرح أعلاه، ثم الصق الرابط الرسمي هنا.</p>`;
-  if(id==="nowpayments"){const linked=methods.some(m=>m.platform==="nowpayments"&&m.connected);
-   h=`<p class="fine">${linked?"حساب NOWPayments مربوط. لإعادة الربط بمفاتيح جديدة أدخلها أسفل، أو افصل الربط.":"شاشة ربط آمنة: المفاتيح تُرسل لخادم Klear فقط وتُحفظ مشفرة، ولا تبقى في متصفحك."}</p>
-   <label class="fld"><span>NOWPayments API Key</span><input id="${prefix}NpApi" type="password" dir="ltr" autocomplete="off" placeholder="API key"></label>
-   <label class="fld"><span>NOWPayments IPN Secret</span><input id="${prefix}NpIpn" type="password" dir="ltr" autocomplete="off" placeholder="IPN secret"></label>
-   ${linked?`<button type="button" class="btn ghost" id="${prefix}NpDisconnect">فصل ربط NOWPayments</button>`:""}`}
   if(id==="stripe")h=field("PayValue","رابط Stripe Payment Link","https://buy.stripe.com/…");
   if(id==="wise")h=field("PayValue","Wise Tag أو الرابط الرسمي","ahmedali")+`<p class="pay-preview" id="${prefix}PayPreview" dir="ltr">wise.com/pay/me/ahmedali</p>`;
   if(id==="revolut")h=field("PayValue","Revolut Tag أو الرابط الرسمي","ahmedali")+`<p class="pay-preview" id="${prefix}PayPreview" dir="ltr">revolut.me/ahmedali</p>`;
@@ -308,23 +293,7 @@ function bindEditor(prefix,initial,opts={}){
     try{qrData=await compressImageFile(f,{max:512,quality:.82});$("#"+prefix+"QrPreview").innerHTML=`<img class="qr-preview" src="${qrData}" alt="Binance QR" style="max-width:160px;border-radius:12px">`}
     catch(ex){err.textContent=ex.message||"تعذر قراءة صورة QR."}}};
   $("#"+prefix+"PayCancel").onclick=()=>{formBox.innerHTML="";err.textContent=""};
-  const npDisc=$("#"+prefix+"NpDisconnect");
-  if(npDisc)npDisc.onclick=async()=>{if(!opts.sb)return err.textContent="سجّل الدخول أولًا لفصل الربط.";
-   npDisc.disabled=true;const{error}=await opts.sb.functions.invoke("connect-nowpayments",{body:{action:"disconnect"}});
-   npDisc.disabled=false;if(error)return err.textContent="تعذر فصل الربط، حاول مجددًا.";
-   methods=methods.filter(m=>m.platform!=="nowpayments");formBox.innerHTML="";render();toast("فُصل ربط NOWPayments")};
   $("#"+prefix+"PaySave").onclick=async()=>{let f={};
-   if(id==="nowpayments"){if(!opts.sb)return err.textContent="سجّل الدخول أولًا لربط NOWPayments.";
-    const apiEl=$("#"+prefix+"NpApi"),ipnEl=$("#"+prefix+"NpIpn");
-    const api_key=apiEl.value.trim(),ipn_secret=ipnEl.value.trim();
-    apiEl.value="";ipnEl.value="";
-    if(api_key.length<10||ipn_secret.length<6)return err.textContent="أدخل API Key وIPN Secret من حساب NOWPayments.";
-    const btn=$("#"+prefix+"PaySave");btn.disabled=true;btn.textContent="جارٍ الربط الآمن…";
-    const{data,error}=await opts.sb.functions.invoke("connect-nowpayments",{body:{api_key,ipn_secret}});
-    btn.disabled=false;
-    if(error||!data||!data.connected)return err.textContent="تعذر الربط: تأكد من المفاتيح أو أن خدمة الربط مفعّلة على الخادم.";
-    methods=normalizeMethods([...methods.filter(m=>m.platform!=="nowpayments"),{platform:"nowpayments",connected:true,auto:true}]);
-    formBox.innerHTML="";err.textContent="";render();toast("رُبط NOWPayments بنجاح — المفاتيح مشفرة على الخادم");return}
    if(id==="binance")f={mode:bmode,payId:$("#"+prefix+"PayId")?.value,url:$("#"+prefix+"PayUrl")?.value,qr:qrData};
    else if(id==="bank")f={bankName:$("#"+prefix+"BankName").value,holder:$("#"+prefix+"Holder").value,iban:$("#"+prefix+"Iban").value,swift:$("#"+prefix+"Swift").value};
    else f={value:val.value};
@@ -332,100 +301,8 @@ function bindEditor(prefix,initial,opts={}){
    methods=normalizeMethods([...methods.filter(m=>m.platform!==id),r.method]);formBox.innerHTML="";err.textContent="";render();toast("أُضيفت وسيلة "+meta(id).name)}};
  document.querySelectorAll("#"+prefix+"PayEditor [data-pay-add]").forEach(b=>b.onclick=()=>showForm(b.dataset.payAdd));
  render();
- if(opts.sb)(async()=>{try{const{data}=await opts.sb.functions.invoke("connect-nowpayments",{body:{action:"status"}});
-  if(data&&data.connected&&!methods.some(m=>m.platform==="nowpayments"&&m.connected)){
-   methods=normalizeMethods([...methods.filter(m=>m.platform!=="nowpayments"),{platform:"nowpayments",connected:true,auto:true}]);render()}}catch{}})();
  return {get:()=>JSON.parse(JSON.stringify(methods)),hasOpenForm:()=>!!formBox.innerHTML}}
 
 
-/* One-time NOWPayments link card (dashboard + profile).
-   The link lives on the owner's account: saved encrypted server-side once,
-   it applies automatically to all current and future posts + public link. */
-function withOwnerNowPayments(methods,connected){
- const list=normalizeMethods(methods).filter(m=>!(m.platform==="nowpayments"&&m.connected));
- if(connected)return normalizeMethods([{platform:"nowpayments",connected:true,auto:true},...list]);
- return list}
-function nowPaymentsCardHTML(prefix){return `<div class="np-card np-card-hero" id="${prefix}NpCard">
- <div class="np-head"><span class="np-ico">${icon("nowpayments")}</span>
-  <div class="np-title"><b>بطاقة ربط NOWPayments — مرة واحدة فقط</b>
-  <small>هنا تبدأ: أنشئ حسابك، ثم اربطه، ويعمل الدفع التلقائي على كل منشوراتك</small></div>
-  <span class="np-badge" id="${prefix}NpBadge">جارٍ التحقق…</span></div>
- <ol class="np-steps" aria-label="خطوات ربط NOWPayments">
-  <li><b>1</b><span>اضغط «إنشاء حساب NOWPayments» وأنشئ حسابك الرسمي</span></li>
-  <li><b>2</b><span>أضف محفظة الاستلام وانسخ API Key وIPN Secret</span></li>
-  <li><b>3</b><span>ارجع هنا واضغط «ربط حسابي الآن» والصق المفاتيح مرة واحدة</span></li>
- </ol>
- <p class="np-note">الربط <b>محفوظ ومشفر على الخادم</b> على حسابك الشخصي، وينطبق <b>تلقائيًا على كل منشوراتك الحالية والجديدة</b> وعلى رابط تبرعك العام — بدون إعادة إدخال أبدًا. المفاتيح لا تُحفظ في متصفحك ولا ترسلها في المحادثة.</p>
- <div class="np-actions np-main-actions" id="${prefix}NpActions"></div>
- <div id="${prefix}NpForm" hidden>
-  <label class="fld"><span>NOWPayments API Key</span><input id="${prefix}NpApi" type="password" dir="ltr" autocomplete="off" placeholder="API key"></label>
-  <label class="fld"><span>NOWPayments IPN Secret</span><input id="${prefix}NpIpn" type="password" dir="ltr" autocomplete="off" placeholder="IPN secret"></label>
-  <div class="np-actions"><button type="button" class="btn primary" id="${prefix}NpConnect">ربط الآن وحفظه على حسابي</button>
-  <button type="button" class="btn ghost" id="${prefix}NpCancel">إلغاء</button></div>
- </div>
- <p class="error" id="${prefix}NpError" role="alert"></p></div>`}
-function bindNowPaymentsCard(prefix,opts={}){
- const $=q=>document.querySelector(q),badge=$("#"+prefix+"NpBadge"),
-  actions=$("#"+prefix+"NpActions"),form=$("#"+prefix+"NpForm"),err=$("#"+prefix+"NpError");
- if(!badge)return{connected:()=>false};
- let connected=!!opts.initialConnected,known=opts.initialConnected!==undefined;
- const render=()=>{badge.textContent=!known?"جارٍ التحقق…":connected?"مربوط — يعمل على كل منشوراتك":"غير مربوط بعد";
-  badge.classList.toggle("on",known&&connected);
-  actions.innerHTML=connected
-   ?`<a class="btn np-create" href="https://nowpayments.io/" target="_blank" rel="noopener noreferrer">إنشاء حساب NOWPayments</a>
-     <button type="button" class="btn" id="${prefix}NpTest">اختبار الربط</button>
-     <button type="button" class="btn ghost" id="${prefix}NpRelink">إعادة الربط بمفاتيح جديدة</button>
-     <button type="button" class="btn ghost" id="${prefix}NpDisconnect">فصل الربط</button>`
-   :`<a class="btn primary np-create" href="https://nowpayments.io/" target="_blank" rel="noopener noreferrer">إنشاء حساب NOWPayments</a>
-     <button type="button" class="btn primary np-connect-now" id="${prefix}NpOpen">ربط حسابي الآن</button>
-     <button type="button" class="btn" id="${prefix}NpTest">اختبار الربط</button>`;
-  const open=$("#"+prefix+"NpOpen"),relink=$("#"+prefix+"NpRelink"),
-   test=$("#"+prefix+"NpTest"),disc=$("#"+prefix+"NpDisconnect");
-  if(open)open.onclick=()=>{form.hidden=false;$("#"+prefix+"NpApi").focus()};
-  if(relink)relink.onclick=()=>{form.hidden=false;$("#"+prefix+"NpApi").focus()};
-  if(test)test.onclick=async()=>{if(!opts.sb)return err.textContent="سجّل الدخول أولًا.";
-   test.disabled=true;test.textContent="جارٍ الاختبار…";err.textContent="";
-   try{const{data,error}=await opts.sb.functions.invoke("connect-nowpayments",{body:{action:"status"}});
-    if(error||!data)throw new Error("x");
-    connected=!!data.connected;known=true;render();
-    toast(connected?"الربط يعمل: NOWPayments مربوط بحسابك وينطبق على كل منشوراتك.":"لا يوجد ربط بعد. اربط مرة واحدة من الزر أعلاه.")}
-   catch{err.textContent="تعذر اختبار الربط الآن، حاول مجددًا."}
-   test.disabled=false};
-  if(disc)disc.onclick=async()=>{if(!opts.sb)return err.textContent="سجّل الدخول أولًا.";
-   if(!confirm("فصل ربط NOWPayments؟ سيتوقف الدفع التلقائي عن كل منشوراتك حتى تعيد الربط."))return;
-   disc.disabled=true;
-   const{error}=await opts.sb.functions.invoke("connect-nowpayments",{body:{action:"disconnect"}});
-   disc.disabled=false;
-   if(error)return err.textContent="تعذر فصل الربط، حاول مجددًا.";
-   connected=false;known=true;form.hidden=true;render();
-   toast("فُصل ربط NOWPayments عن حسابك");
-   if(opts.onChange)opts.onChange(false)}};
- $("#"+prefix+"NpCancel").onclick=()=>{form.hidden=true;err.textContent=""};
- $("#"+prefix+"NpConnect").onclick=async()=>{
-  if(!opts.sb)return err.textContent="سجّل الدخول أولًا لربط NOWPayments.";
-  const apiEl=$("#"+prefix+"NpApi"),ipnEl=$("#"+prefix+"NpIpn");
-  const api_key=apiEl.value.trim(),ipn_secret=ipnEl.value.trim();
-  apiEl.value="";ipnEl.value="";
-  if(api_key.length<10||ipn_secret.length<6)
-   return err.textContent="أدخل API Key وIPN Secret من حساب NOWPayments.";
-  const btn=$("#"+prefix+"NpConnect");btn.disabled=true;btn.textContent="جارٍ الربط الآمن…";
-  const{data,error}=await opts.sb.functions.invoke("connect-nowpayments",{body:{api_key,ipn_secret}});
-  btn.disabled=false;btn.textContent="ربط الآن وحفظه على حسابي";
-  if(error||!data||!data.connected)
-   return err.textContent="تعذر الربط: تأكد من المفاتيح أو أن خدمة الربط مفعّلة على الخادم.";
-  connected=true;known=true;form.hidden=true;err.textContent="";render();
-  toast("رُبط NOWPayments بحسابك — يعمل الآن على كل منشوراتك الحالية والجديدة");
-  if(opts.onChange)opts.onChange(true)};
- render();
- if(opts.sb)(async()=>{try{const{data}=await opts.sb.functions.invoke("connect-nowpayments",{body:{action:"status"}});
-  if(data&&typeof data.connected==="boolean"){connected=data.connected;known=true;render();
-   if(opts.onChange)opts.onChange(connected)}}catch{known=true;render()}})();
- return{connected:()=>connected}}
-
-async function createNowPaymentsInvoice(sb,target,amount){
- const{data,error}=await sb.functions.invoke("create-nowpayments-payment",
-  {body:{case_id:target.case_id||null,profile_id:target.profile_id||null,amount}});
- if(error||!data||!data.invoice_url)throw new Error("تعذر إنشاء فاتورة NOWPayments. تأكد أن صاحب الحالة ربط حسابه وأن خدمة الدفع مفعّلة.");
- return data.invoice_url}
-return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,isAuto,createNowPaymentsInvoice,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,polishPreview,qrCanvas,downloadQR,makeRefCode,refLineHTML,bindRefCopy,spamBlocked,spamRecord,timeAgo,compressImageFile,makeStoryBlob,storyPreview,editorHTML,bindEditor,withOwnerNowPayments,nowPaymentsCardHTML,bindNowPaymentsCard};
+return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,polishPreview,qrCanvas,downloadQR,makeRefCode,refLineHTML,bindRefCopy,spamBlocked,spamRecord,timeAgo,compressImageFile,makeStoryBlob,storyPreview,editorHTML,bindEditor};
 })();

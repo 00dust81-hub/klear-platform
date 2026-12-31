@@ -24,7 +24,7 @@ border-radius:999px;padding:10px 20px;cursor:pointer;font-weight:600;transition:
 .btn.primary{background:var(--accent-mono);color:#000;border-color:#fff}
 .btn.ghost{background:transparent}.btn.small{padding:7px 14px;font-size:14px}
 .btn.wide{width:100%;margin-top:10px}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.error{color:var(--danger);min-height:1.4em}.fine{font-size:12.5px;color:var(--text-muted)}
+.error{color:var(--danger);min-height:1.4em}.fine{font-size:12.5px;color:#A1A1AA}
 /* Auth */
 .auth-wrap{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;
 width:min(1080px,100%);margin-inline:auto;padding:36px clamp(24px,4vw,44px);overflow-x:clip}
@@ -564,38 +564,32 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .card-social-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1px solid rgba(255,255,255,.07);padding-top:10px}
 .card-social-bar .act{height:38px;min-height:38px;min-width:0;width:100%;padding:0 4px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;white-space:nowrap}
 .card-social-bar .act svg{width:17px;height:17px;flex:none}
-.payment-return{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,255,255,.16);background:#0D0D10;border-radius:16px;padding:15px 17px;margin:0 0 18px;color:#F5F5F7;line-height:1.75}
-.payment-return .ico-well{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#16161A;border:1px solid rgba(255,255,255,.12)}
-.payment-return .ico-well svg{width:20px;height:20px}
-.payment-return p{margin:0}
 @media(max-width:480px){.card,.case-card{padding:18px}.card-social-bar .act{font-size:12px;gap:4px}}
 
 /* v25 payment return card */
-.payment-return-body{flex:1;min-width:0}.payment-return-body h2{margin:0 0 4px;font-size:17px;line-height:1.5}.payment-return-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.payment-return-actions .btn{min-height:38px}
 
-.pay-auto-note{background:#060608;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;margin:0 0 12px}.pay-auto-note b{font-size:13.5px}.pay-auto-note p{font-size:12.5px;color:#A1A1AA;line-height:1.8;margin:6px 0 0;overflow-wrap:anywhere}.pay-auto-note span{color:#F5F5F7}
 
 /* v29 one-time NOWPayments link card */
-.np-card{background:#060608;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:16px;margin:16px 0;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.45)}
-.np-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.np-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#0D0D11;border:1px solid rgba(255,255,255,.14);flex:none}
-.np-title{flex:1;min-width:160px}.np-title b{display:block;font-size:16px}
-.np-title small{color:#A1A1AA;font-size:12.5px}
-.np-badge{border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;font-size:12px;color:#A1A1AA;white-space:nowrap}
-.np-badge.on{background:#F5F5F7;color:#000;border-color:#F5F5F7;font-weight:700}
-.np-note{color:#A1A1AA;font-size:13px;line-height:1.9;margin:10px 0 0;overflow-wrap:anywhere}
-.np-note b{color:#F5F5F7}
-.np-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.np-actions .btn{min-height:42px}
-@media(max-width:520px){.np-actions .btn{flex:1 1 auto}}
 
 /* v29 unmissable NOWPayments start card */
-.np-card-hero{border:2px solid rgba(255,255,255,.55);background:linear-gradient(145deg,#15151a,#060608 62%);padding:20px;margin:14px 0 18px}
-.np-card-hero .np-title b{font-size:20px;line-height:1.45}
-.np-card-hero .np-title small{font-size:13.5px;line-height:1.7}
-.np-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0;margin:16px 0 4px}
-.np-steps li{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:11px;color:#D4D4D8;font-size:12.5px;line-height:1.75}
-.np-steps li b{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#F5F5F7;color:#000;font-family:Inter,sans-serif}
-.np-main-actions .btn,.np-main-actions a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px;padding:0 18px;font-weight:700}
-.np-main-actions .np-create,.np-main-actions .np-connect-now{flex:1 1 220px}
-@media(max-width:640px){.np-card-hero{padding:16px}.np-steps{grid-template-columns:1fr}.np-main-actions .btn,.np-main-actions a.btn{flex:1 1 100%;width:100%}}
+
+/* ===== v30 Email OTP ===== */
+#otpPanel,#forgotPanel,#recoveryPanel{text-align:center}
+.otp-ico{width:58px;height:58px;margin:2px auto 14px;display:grid;place-items:center;border-radius:50%;background:#000;border:1px solid rgba(255,255,255,.16);color:#F5F5F7;box-shadow:0 0 24px rgba(255,255,255,.08)}
+.otp-ico svg{width:26px;height:26px}
+.otp-title{margin:0 0 6px;font-size:20px;line-height:1.5}
+.otp-sub{margin:0;color:#A1A1AA;font-size:13.5px;line-height:1.8}
+.otp-email{margin:6px 0 18px;color:#F5F5F7;font-family:Inter,sans-serif;font-size:13.5px;overflow-wrap:anywhere}
+.otp-boxes{display:flex;justify-content:center;gap:10px;direction:ltr;margin:0 auto 6px}
+.auth-card .otp-box{width:52px;height:58px;flex:none;text-align:center;padding:0;background:#09090B;border:1px solid rgba(255,255,255,.12);border-radius:14px;color:#FFFFFF;font-family:Inter,monospace;font-size:22px;font-weight:600;caret-color:#fff;transition:all .22s ease;outline:none}
+.auth-card .otp-box.filled{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.50);box-shadow:0 0 18px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.16)}
+.auth-card .otp-box:focus{border-color:rgba(255,255,255,.85);box-shadow:0 0 0 3px rgba(255,255,255,.12),0 0 22px rgba(255,255,255,.18)}
+.auth-card .otp-box.bad{border-color:rgba(248,113,113,.65);box-shadow:0 0 16px rgba(248,113,113,.16)}
+.otp-boxes.shake{animation:otpShake .45s ease}
+@keyframes otpShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.otp-resend,.otp-change{display:block;margin:14px auto 0}
+.otp-resend:disabled{opacity:.45;cursor:default}
+#forgotPanel label,#recoveryPanel label{text-align:start;margin-top:16px}
+@media(max-width:480px){.otp-boxes{gap:8px}.auth-card .otp-box{width:44px;height:52px;font-size:20px}}
+@media(max-width:360px){.otp-boxes{gap:6px}.auth-card .otp-box{width:40px;height:50px}}
+@media(prefers-reduced-motion:reduce){.otp-boxes.shake{animation:none}.auth-card .otp-box{transition:none}}

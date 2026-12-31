@@ -1,8 +1,8 @@
 "use strict";
-/* Klear v25 — Supabase production — Supabase only. No seed/demo/local data. */
+/* Klear v30 — Supabase production — Supabase only. No seed/demo/local data. */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=KP.esc,db=window.KlearDB, sb=db&&db.client;
-let user=null,profile=null,cases=[],comments=[],likes=[],donations=[],reports=[],ownerNp={};
+let user=null,profile=null,cases=[],comments=[],likes=[],donations=[],reports=[];
 let authMode="login",activeFilter="all",ramadanCat="all",view="feed";
 const money=n=>`<span class="money" dir="ltr">$${KP.fmt(Math.round(Number(n)||0))}</span>`;
 const moneyText=n=>"$"+KP.fmt(Math.round(Number(n)||0));
@@ -49,25 +49,6 @@ $("#ramadanPreviewBadge").hidden=!(open&&new URLSearchParams(location.search).ge
 if(!open&&view==="ramadan")switchView("feed")}
 
 
-/* ===== Payment return (?status=paid|cancelled) ===== */
-const paymentReturn=(()=>{const q=new URLSearchParams(location.search),st=q.get("status");
- if(st!=="paid"&&st!=="cancelled")return null;
- q.delete("status");const qs=q.toString();
- history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
- return st})();
-let paymentReturnShown=false;
-function showPaymentReturn(){
- if(!paymentReturn||paymentReturnShown)return;
- const host=document.querySelector("#appView:not([hidden]) .container")||$("#authView");
- if(!host)return;
- const paid=paymentReturn==="paid",box=document.createElement("div");
- box.className="payment-return";box.setAttribute("role","status");
- box.innerHTML=`<span class="ico-well">${paid?ICONS.checkCircle:ICONS.shield}</span><div class="payment-return-body"><h2>${paid?"تم التحويل بنجاح — جزاك الله خيراً":"لم تتم المعاملة بنجاح"}</h2><p>${paid?"وصلت مساهمتك بنجاح، وتم تحديث شريط التقدم تلقائيًا.":"لم يتم إتمام التحويل أو خصم أي مبلغ، ويمكنك المحاولة مجددًا في أي وقت."}</p><div class="payment-return-actions">${paid?"":'<button type="button" class="btn small" data-pay-retry>المحاولة مجددًا</button>'}<button type="button" class="btn small" data-pay-close>إغلاق</button></div></div>`;
- box.querySelector("[data-pay-close]").onclick=()=>box.remove();
- const retry=box.querySelector("[data-pay-retry]");if(retry)retry.onclick=()=>{box.remove();paymentReturnShown=false;const b=document.querySelector(".donate-btn:not([disabled])");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})};
- host.prepend(box);paymentReturnShown=true;
-}
-showPaymentReturn();
 
 /* ===== Auth ===== */
 function setAuthMode(m){authMode=m;$("#tabLogin").classList.toggle("active",m==="login");
@@ -77,16 +58,135 @@ $("#authSubmit").textContent=m==="login"?"دخول إلى Klear":"إنشاء ح�
 $("#authPass").autocomplete=m==="login"?"current-password":"new-password";$("#authError").textContent=""}
 $("#tabLogin").onclick=()=>setAuthMode("login");
 $("#tabRegister").onclick=()=>setAuthMode("register");
-$("#forgotBtn").onclick=async()=>{const email=$("#authEmail").value.trim();
-if(!email){$("#authError").textContent="أدخل بريدك الإلكتروني أولًا لإرسال رابط الاستعادة.";return}
-const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-$("#authError").textContent=error?authMsg(error):"أرسلنا رابط استعادة كلمة المرور إلى بريدك إن كان الحساب موجودًا."};
 function authMsg(e){const m=String(e&&e.message||e||"");
 if(/invalid login/i.test(m))return"البريد أو كلمة المرور غير صحيحة.";
 if(/already registered|already exists/i.test(m))return"هذا البريد مسجل مسبقًا. سجّل الدخول.";
 if(/password/i.test(m))return"كلمة المرور يجب أن تكون 8 أحرف على الأقل.";
+if(/rate|too many/i.test(m))return"محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.";
+if(/otp|token|expired/i.test(m))return"الرمز غير صحيح أو منتهي الصلاحية.";
 if(/email/i.test(m))return"تحقق من صحة البريد الإلكتروني.";
 return m||"حدث خطأ. حاول مرة أخرى."}
+/* ===== Email OTP (6 digits) ===== */
+let otpState=null,otpTimer=null,otpBusy=false,recoveryPending=false;
+const otpBoxes=()=>$$("#otpBoxes .otp-box");
+function showAuthPanel(which){
+ $("#authForm").hidden=which!=="form";
+ $(".tabs").hidden=which!=="form";
+ $("#otpPanel").hidden=which!=="otp";
+ $("#forgotPanel").hidden=which!=="forgot";
+ $("#recoveryPanel").hidden=which!=="recovery";
+}
+function clearOtp(){otpBoxes().forEach(b=>{b.value="";b.classList.remove("filled","bad")});
+ $("#otpBoxes").classList.remove("shake");$("#otpError").textContent=""}
+function startResendCountdown(){
+ const btn=$("#otpResendBtn");let left=60;clearInterval(otpTimer);
+ btn.disabled=true;btn.textContent="إعادة إرسال الرمز ("+left+")";
+ otpTimer=setInterval(()=>{left--;
+  if(left<=0){clearInterval(otpTimer);btn.disabled=false;btn.textContent="إعادة إرسال الرمز"}
+  else btn.textContent="إعادة إرسال الرمز ("+left+")"},1000);
+}
+function openOtp(email,type){
+ otpState={email,type};clearOtp();
+ $("#otpEmail").textContent=email;
+ $("#otpTitle").textContent=type==="recovery"?"رمز استعادة كلمة المرور":"تحقق من بريدك الإلكتروني";
+ $("#otpSub").textContent=type==="recovery"
+  ?"أرسلنا رمز استعادة من 6 أرقام إلى بريدك الإلكتروني"
+  :"أرسلنا رمز تحقق من 6 أرقام إلى بريدك الإلكتروني";
+ showAuthPanel("otp");startResendCountdown();
+ setTimeout(()=>otpBoxes()[0].focus(),60);
+}
+async function verifyOtpCode(){
+ if(otpBusy||!otpState)return;
+ const token=otpBoxes().map(b=>b.value).join("");
+ if(token.length!==6)return;
+ otpBusy=true;if(otpState.type==="recovery")recoveryPending=true;$("#otpVerifyBtn").disabled=true;$("#otpError").textContent="";
+ try{
+  const{data,error}=await sb.auth.verifyOtp({email:otpState.email,token,type:otpState.type});
+  if(error)throw error;
+  clearInterval(otpTimer);
+  if(otpState.type==="recovery"){showAuthPanel("recovery");$("#newPass").focus()}
+  else if(data&&data.user){
+   const name=data.user.user_metadata&&(data.user.user_metadata.full_name||data.user.user_metadata.name);
+   if(name)await sb.from("profiles").upsert({id:data.user.id,name},{onConflict:"id",ignoreDuplicates:true});
+   /* onAuthStateChange opens the platform */
+  }
+ }catch(err){recoveryPending=false;
+  const boxes=$("#otpBoxes");boxes.classList.remove("shake");void boxes.offsetWidth;
+  boxes.classList.add("shake");
+  otpBoxes().forEach(b=>b.classList.add("bad"));
+  $("#otpError").textContent="الرمز غير صحيح أو منتهي الصلاحية. تحقق من بريدك وحاول مجددًا.";
+  setTimeout(()=>{clearOtp();otpBoxes()[0].focus()},650);
+ }finally{otpBusy=false;$("#otpVerifyBtn").disabled=false}
+}
+otpBoxes().forEach((box,i,boxes)=>{
+ box.addEventListener("input",()=>{
+  box.value=box.value.replace(/\D/g,"").slice(-1);
+  box.classList.toggle("filled",!!box.value);box.classList.remove("bad");
+  if(box.value&&i<5)boxes[i+1].focus();
+  if(boxes.every(b=>b.value))verifyOtpCode();
+ });
+ box.addEventListener("keydown",e=>{
+  if(e.key==="Backspace"&&!box.value&&i>0){boxes[i-1].focus();boxes[i-1].value="";
+   boxes[i-1].classList.remove("filled");e.preventDefault()}
+  if(e.key==="Enter")verifyOtpCode();
+ });
+ box.addEventListener("paste",e=>{
+  e.preventDefault();
+  const digits=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);
+  digits.split("").forEach((d,j)=>{boxes[j].value=d;boxes[j].classList.add("filled")});
+  if(digits.length===6)verifyOtpCode();
+  else if(digits.length)boxes[Math.min(digits.length,5)].focus();
+ });
+});
+$("#otpVerifyBtn").onclick=verifyOtpCode;
+$("#otpResendBtn").onclick=async()=>{
+ if(!otpState)return;const btn=$("#otpResendBtn");btn.disabled=true;
+ try{
+  const{error}=otpState.type==="recovery"
+   ?await sb.auth.resetPasswordForEmail(otpState.email)
+   :await sb.auth.resend({type:"signup",email:otpState.email});
+  if(error)throw error;
+  $("#otpError").textContent="";toast("أُرسل رمز جديد إلى بريدك الإلكتروني.");
+  clearOtp();startResendCountdown();otpBoxes()[0].focus();
+ }catch(err){$("#otpError").textContent=authMsg(err);btn.disabled=false;btn.textContent="إعادة إرسال الرمز"}
+};
+$("#otpChangeBtn").onclick=()=>{clearInterval(otpTimer);otpState=null;showAuthPanel("form");$("#authEmail").focus()};
+$("#forgotBtn").onclick=()=>{
+ $("#forgotEmail").value=$("#authEmail").value.trim();
+ $("#forgotError").textContent="";showAuthPanel("forgot");$("#forgotEmail").focus();
+};
+$("#forgotBackBtn").onclick=()=>showAuthPanel("form");
+$("#sendRecoveryBtn").onclick=async()=>{
+ const email=$("#forgotEmail").value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+  $("#forgotError").textContent="أدخل بريدًا إلكترونيًا صحيحًا.";return}
+ $("#sendRecoveryBtn").disabled=true;$("#forgotError").textContent="";
+ try{
+  const{error}=await sb.auth.resetPasswordForEmail(email);
+  if(error)throw error;
+  openOtp(email,"recovery");
+ }catch(err){$("#forgotError").textContent=authMsg(err)}
+ finally{$("#sendRecoveryBtn").disabled=false}
+};
+$("#savePassBtn").onclick=async()=>{
+ const pass=$("#newPass").value;
+ if(pass.length<8){$("#recoveryError").textContent="كلمة المرور يجب أن تكون 8 أحرف على الأقل، أو ادخل مباشرة دون تغييرها.";return}
+ $("#savePassBtn").disabled=true;$("#recoveryError").textContent="";
+ try{
+  const{error}=await sb.auth.updateUser({password:pass});
+  if(error)throw error;
+  recoveryPending=false;otpState=null;toast("حُفظت كلمة المرور الجديدة. مرحبًا بعودتك.");
+  const{data}=await sb.auth.getSession();
+  user=data.session&&data.session.user||user;
+  if(user)await enterApp();
+ }catch(err){$("#recoveryError").textContent=authMsg(err)}
+ finally{$("#savePassBtn").disabled=false}
+};
+$("#directEnterBtn").onclick=async()=>{recoveryPending=false;otpState=null;
+ const{data}=await sb.auth.getSession();
+ user=data.session&&data.session.user||user;
+ if(user)await enterApp();else showAuthPanel("form");
+};
 $("#authForm").addEventListener("submit",async e=>{e.preventDefault();
 const email=$("#authEmail").value.trim(),pass=$("#authPass").value,name=$("#authName").value.trim();
 $("#authError").textContent="";
@@ -95,13 +195,16 @@ if(pass.length<8){$("#authError").textContent="كلمة المرور يجب أن
 $("#authSubmit").disabled=true;
 try{
  if(authMode==="register"){
-  const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name},
-   emailRedirectTo:location.origin+location.pathname}});
+  const{data,error}=await sb.auth.signUp({email,password:pass,
+   options:{data:{full_name:name,name}}});
   if(error)throw error;
-  if(!data.session){$("#authError").textContent="تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد ثم سجّل الدخول.";setAuthMode("login")}
+  if(!data.session)openOtp(email,"signup");
  }else{
   const{error}=await sb.auth.signInWithPassword({email,password:pass});
-  if(error)throw error;
+  if(error){
+   if(/email not confirmed/i.test(error.message||"")){openOtp(email,"signup");return}
+   throw error;
+  }
  }
 }catch(err){$("#authError").textContent=authMsg(err)}
 finally{$("#authSubmit").disabled=false}});
@@ -112,16 +215,13 @@ document.addEventListener("click",e=>{if(!e.target.closest(".avatar-wrap"))$("#a
 
 /* ===== Data ===== */
 async function loadAll(){
- const[c,cm,lk,dn,pr]=await Promise.all([
+ const[c,cm,lk,dn]=await Promise.all([
   sb.from("cases").select("*").order("created_at",{ascending:false}),
   sb.from("case_comments").select("*").order("created_at",{ascending:true}),
   sb.from("case_likes").select("*"),
-  sb.from("donations").select("*").order("created_at",{ascending:false}),
-  sb.from("profiles").select("id,nowpayments_connected")]);
+  sb.from("donations").select("*").order("created_at",{ascending:false})]);
  if(c.error)throw c.error;
  cases=c.data||[];comments=cm.data||[];likes=lk.data||[];donations=dn.data||[];
- ownerNp={};(pr.data||[]).forEach(p=>ownerNp[p.id]=!!p.nowpayments_connected);
- if(profile)ownerNp[user.id]=!!profile.nowpayments_connected;
  if(profile&&profile.role==="admin"){
   const r=await sb.from("reports").select("*").order("created_at",{ascending:false});
   reports=r.data||[];
@@ -132,7 +232,7 @@ async function loadProfile(){
  const{data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
  profile=data||null;
  if(!profile){
-  const name=user.user_metadata&&user.user_metadata.name||user.email.split("@")[0];
+  const name=user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name)||user.email.split("@")[0];
   const ins=await sb.from("profiles").insert({id:user.id,name}).select().single();
   profile=ins.data||{id:user.id,name,methods:[],role:"user"};
  }
@@ -140,13 +240,15 @@ async function loadProfile(){
  $$(".admin-nav").forEach(b=>b.hidden=profile.role!=="admin");
 }
 async function enterApp(){
+ if(recoveryPending)return;
  $("#authView").hidden=true;$("#appView").hidden=false;$("#koraFab").hidden=false;
  applyRamadan();
- try{await loadProfile();await loadAll();showPaymentReturn()}
+ try{await loadProfile();await loadAll()}
  catch(e){toast("تعذر تحميل البيانات: "+(e.message||e))}
 }
 function exitApp(){user=null;profile=null;cases=[];comments=[];likes=[];donations=[];
- $("#appView").hidden=true;$("#authView").hidden=false;$("#koraFab").hidden=true;closeKora()}
+ $("#appView").hidden=true;$("#authView").hidden=false;$("#koraFab").hidden=true;closeKora();
+ if(!otpState||otpState.type!=="recovery")showAuthPanel("form")} 
 
 function switchView(v){view=v;
  $$(".view").forEach(s=>s.hidden=s.id!=="view-"+v);
@@ -166,7 +268,7 @@ function caseCard(c){const p=pct(c),done=p>=100||c.status==="settled";
  const liked=likes.some(l=>l.case_id===c.id&&l.user_id===user.id);
  const likeN=likes.filter(l=>l.case_id===c.id).length;
  const comN=comments.filter(x=>x.case_id===c.id).length;
- const methods=KP.withOwnerNowPayments(c.methods,ownerNp[c.owner_id]);
+ const methods=KP.normalizeMethods(c.methods);
  const lastConfirmed=donations.find(d=>d.case_id===c.id&&String(d.status).startsWith("confirmed"));
  const due=c.due_date?new Date(c.due_date+"T00:00:00"):null;
  const dueSoon=due&&!done&&(due-Date.now())<7*864e5;
@@ -315,7 +417,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeKora()}});
 /* ===== New case ===== */
 $("#newCaseBtn").onclick=newCaseModal;
 function newCaseModal(){
- const methods0=KP.withOwnerNowPayments(profile&&profile.methods,profile&&profile.nowpayments_connected);
+ const methods0=KP.normalizeMethods(profile&&profile.methods);
  openModal(`<h2>نشر حالة سداد دين</h2>
  <label class="fld"><span>عنوان الحالة</span><input id="ncTitle" maxlength="120" placeholder="مثال: دين إيجار ثلاثة أشهر"></label>
  <div class="polish-head"><label for="ncStory" style="margin:0">قصة الحالة</label>
@@ -339,7 +441,7 @@ function newCaseModal(){
  ${KP.editorHTML("nc")}
  <p class="error" id="ncError" role="alert"></p>
  <button class="btn primary wide" id="ncPublish">نشر الحالة الآن</button>`,"sheet");
- const editor=KP.bindEditor("nc",methods0,{sb});
+ const editor=KP.bindEditor("nc",methods0);
  $("#ncPolish").onclick=()=>KP.polishPreview($("#ncPolishBox"),$("#ncStory").value,
   {max:600,context:"case",onAccept:t=>$("#ncStory").value=t});
  $("#ncPublish").onclick=async()=>{
@@ -364,7 +466,7 @@ function newCaseModal(){
 
 /* ===== Donate: calm direct flow, thanks only ===== */
 function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
- const methods=KP.withOwnerNowPayments(c.methods,ownerNp[c.owner_id]);
+ const methods=KP.normalizeMethods(c.methods);
  let amount=25,custom=false,sel=methods[0];
  const chips=[10,25,50,100];
  openModal(`<div class="sheet-handle"></div><h2>تبرع مباشر ذكي</h2>
@@ -399,7 +501,6 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
    ${sel.swift?`<small dir="ltr">SWIFT: ${esc(sel.swift)}</small>`:""}
    <div class="row-actions"><button class="btn small" id="copyIban">نسخ IBAN</button>
    <button class="btn small" id="copyHolder">نسخ الاسم</button></div></div>`;
-  else if(KP.isAuto(sel))box.innerHTML=`<div class="binance-id"><span>دفع تلقائي</span><p class="fine">ستنتقل لصفحة الدفع الرسمية، وبعد الدفع ترجع هنا تلقائيًا برسالة النجاح ويُحدَّث الشريط. إن ألغيت ترجع برسالة عدم إتمام المعاملة.</p></div>`;
   else box.innerHTML="";
   const cb=$("#copyBinId");if(cb)cb.onclick=()=>KP.copyText(sel.payId,"تم نسخ Binance ID");
   const ci=$("#copyIban");if(ci)ci.onclick=()=>KP.copyText(sel.iban,"تم نسخ IBAN");
@@ -409,8 +510,6 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
   $("#smartBtn").textContent=
    sel.platform==="paypal"?`المتابعة عبر PayPal${amt} ↗`:
    sel.platform==="binance"?(sel.mode==="link"?"فتح تطبيق Binance Pay ↗":"فتح Binance وإكمال التحويل ↗"):
-   sel.platform==="binance-merchant"?"الدفع التلقائي عبر Binance Pay Merchant ↗":
-   sel.platform==="nowpayments"?"الدفع التلقائي عبر NOWPayments ↗":
    sel.platform==="stripe"?"الدفع عبر Stripe Checkout ↗":
    sel.platform==="wise"?`المتابعة عبر Wise${amt} ↗`:
    sel.platform==="revolut"?`المتابعة عبر Revolut${amt} ↗`:"عرض بيانات التحويل البنكي"};
@@ -424,12 +523,7 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
   $$("[data-method]").forEach(x=>x.classList.toggle("on",x===b));detail()});
  $("#smartBtn").onclick=async()=>{if(custom&&amount<=0){$("#customAmount").focus();toast("أدخل مبلغ التبرع أولًا");return}
   if(amount<=0)return toast("اختر مبلغًا صحيحًا أولًا");
-  if(sel.platform==="nowpayments"&&sel.connected){
-   const btn=$("#smartBtn");btn.disabled=true;const old=btn.textContent;btn.textContent="جارٍ إنشاء فاتورة NOWPayments…";
-   try{location.href=await KP.createNowPaymentsInvoice(sb,{case_id:c.id},amount);return}
-   catch(e){btn.disabled=false;btn.textContent=old;toast(e.message);return}}
   const url=KP.payUrl(sel,amount);
-  if(url&&KP.isAuto(sel)){location.href=url;return}
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
   $("#thanksBox").hidden=false;$("#thanksBox").scrollIntoView({behavior:"smooth"})};
  $("#thanksClose").onclick=closeModal;
@@ -441,12 +535,6 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
 function statusBadge(s){return s==="pending"?'<span class="badge warn">قيد التأكيد</span>'
  :s==="rejected"?'<span class="badge">مرفوض</span>':'<span class="badge done">مؤكّد من المستلم</span>'}
 function renderDashboard(){if(!user||!profile)return;
- const npBox=$("#npCardBox");
- if(npBox&&!npBox.dataset.bound){npBox.dataset.bound="1";
-  npBox.innerHTML=KP.nowPaymentsCardHTML("dash");
-  KP.bindNowPaymentsCard("dash",{sb,initialConnected:!!profile.nowpayments_connected,
-   onChange:conn=>{profile.nowpayments_connected=conn;ownerNp[user.id]=conn;
-    profile.methods=KP.withOwnerNowPayments(profile.methods,conn);renderFeed()}})}
  const mine=cases.filter(c=>c.owner_id===user.id);
  const myIds=new Set(mine.map(c=>c.id));
  const confirmed=donations.filter(d=>String(d.status).startsWith("confirmed")&&(myIds.has(d.case_id)||d.profile_id===user.id));
@@ -598,7 +686,7 @@ function koraVerify(c,open){if(open)openKora();
 $$("[data-chip]").forEach(b=>b.onclick=()=>{openKora();const k=b.dataset.chip;
  if(k==="verify"){const c=cases.find(x=>pct(x)<100);
   koraSay(c?"أفحص أول حالة مفتوحة الآن.":"لا حالات مفتوحة حاليًا لفحصها.");if(c)koraVerify(c)}
- if(k==="donate")koraSay("تبرع فقط عبر المنصات الرسمية داخل البطاقة. الدفع التلقائي عبر NOWPayments المربوط ينشئ فاتورة لحالتك ويرجع بك لصفحة Klear بنتيجة الدفع ويحدّث الشريط تلقائيًا. لا ترسل كلمات مرور أو رموز تحقق لأي شخص.");
+ if(k==="donate")koraSay("تبرع فقط عبر المنصات الرسمية داخل البطاقة. بعد التحويل يسجّل صاحب الحالة المبلغ الواصل من لوحته فيتحرك شريط التقدم. لا ترسل كلمات مرور أو رموز تحقق لأي شخص.");
  if(k==="publish")koraSay("اضغط + أعلى الشاشة، اكتب قصة صادقة، واربط وسيلة استلام رسمية واحدة على الأقل. لا تنشر أرقام هوية أو هاتف في النص.");
  if(k==="web")koraSay("بحث الويب الخارجي غير مفعّل في هذه النسخة؛ أعرض مؤشرات Klear الداخلية فقط ولا أختلق مصادر.")});
 $("#koraForm").onsubmit=e=>{e.preventDefault();const q=$("#koraInput").value.trim();if(!q)return;

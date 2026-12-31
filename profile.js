@@ -12,7 +12,7 @@ function checks(){return[
  ["الاسم الظاهر",$("#name").value.trim().length>=2,"#name"],
  ["اسم المستخدم الفريد",/^[a-z0-9_]{3,24}$/.test(cleanUser($("#username").value)),"#username"],
  ["النبذة التعريفية (20 حرفًا على الأقل)",$("#bio").value.trim().length>=20,"#bio"],
- ["وسيلة استلام رسمية واحدة على الأقل",!!((editor&&editor.get().length)||(profile&&profile.nowpayments_connected)),null]]}
+ ["وسيلة استلام رسمية واحدة على الأقل",!!(editor&&editor.get().length),null]]}
 function renderAvatar(){$("#avatarInner").innerHTML=photo?`<img src="${esc(photo)}" alt="">`
  :esc(KP.initials($("#name").value));$("#removePhoto").hidden=!photo}
 function render(){const list=checks(),done=list.filter(x=>x[1]).length;
@@ -40,7 +40,7 @@ async function save(showToast=true){
   country:$("#country").value.trim(),city:$("#city").value.trim(),
   bio:$("#bio").value.trim(),avatar_url:photo,goal_enabled:goalOn,
   goal:goalOn?Number($("#goal").value)||0:0,
-  public_enabled:enabled,methods:KP.withOwnerNowPayments(editor?editor.get():[],profile&&profile.nowpayments_connected)};
+  public_enabled:enabled,methods:KP.normalizeMethods(editor?editor.get():[])};
  const{data,error}=await sb.from("profiles").upsert(row,{onConflict:"id"}).select().single();
  if(error){KP.toast(/duplicate|unique/i.test(error.message)
    ?"اسم المستخدم محجوز. اختر اسمًا آخر.":error.message);return false}
@@ -62,10 +62,7 @@ async function init(){
  $("#raised").value=profile.raised||0;$("#raised").readOnly=true;
  $("#payAdd").outerHTML=KP.editorHTML("pf");
  $("#payList").remove();$("#payForm").remove();$("#payError").remove();
- editor=KP.bindEditor("pf",KP.withOwnerNowPayments(profile.methods,profile.nowpayments_connected),{sb});
- $("#npCardBox").innerHTML=KP.nowPaymentsCardHTML("prof");
- KP.bindNowPaymentsCard("prof",{sb,initialConnected:!!profile.nowpayments_connected,
-  onChange:conn=>{profile.nowpayments_connected=conn;render()}});
+ editor=KP.bindEditor("pf",KP.normalizeMethods(profile.methods));
  $("#main").hidden=false;render();
  ["name","country","city","bio","goal"].forEach(id=>$("#"+id).addEventListener("input",render));
  let userTimer;

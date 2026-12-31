@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ملفي الشخصي — Klear</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="profile-pages.css?v=29"></head><body>
+<link rel="stylesheet" href="profile-pages.css?v=30"></head><body>
 <header class="top"><div class="brand"><span class="logo" id="logo"></span>Klear</div><a class="back" href="index.html">← العودة إلى Klear</a></header>
 <main class="wrap" id="main" hidden>
 <section class="card identity"><div class="cover"></div>
@@ -10,7 +10,6 @@
 <div class="small-actions"><button class="text-btn" id="changePhoto" type="button">تغيير الصورة</button><button class="text-btn" id="removePhoto" type="button" hidden>إزالة</button></div>
 <h1 id="headName">ملفي الشخصي</h1><p class="sub" id="readyText">جاهزية رابط التبرع: 0/4</p><div class="readiness"><i id="readyBar" style="width:0"></i></div></section>
 
-<section class="card np-profile-first"><h2>بطاقة ربط NOWPayments — ابدأ من هنا</h2><div id="npCardBox"><div class="np-card np-card-hero"><div class="np-title"><b>ربط NOWPayments مرة واحدة</b><small>أنشئ حسابك الرسمي ثم اربطه هنا.</small></div><div class="np-actions np-main-actions"><a class="btn primary np-create" href="https://nowpayments.io/" target="_blank" rel="noopener noreferrer">إنشاء حساب NOWPayments</a></div></div></div></section>
 
 <section class="card"><h2>البيانات الأساسية والقصة</h2>
 <label>الاسم الظاهر<input id="name" autocomplete="name" placeholder="اسمك الظاهر للمتبرعين"></label>
@@ -23,7 +22,7 @@
 <div class="row" id="goalFields" hidden><label>المبلغ المستهدف ($)<input id="goal" type="number" min="1" inputmode="decimal"></label><label>المجموع المؤكد حتى الآن ($) — يُحدَّث تلقائيًا<input id="raised" type="number" min="0" inputmode="decimal"></label></div>
 </section>
 
-<section class="card"><h2>وسائل الاستلام المحفوظة</h2><p class="fine">المنصات العالمية الرسمية فقط. تُحفظ مرة واحدة وتعمل في رابطك العام. للدفع التلقائي الكامل اربط Binance Pay Merchant أو NOWPayments مرة واحدة كما في الشرح أسفل.</p>
+<section class="card"><h2>وسائل الاستلام المحفوظة</h2><p class="fine">المنصات العالمية الرسمية الست فقط: PayPal.Me وBinance Pay وStripe وWise وRevolut وIBAN/SWIFT. تُحفظ مرة واحدة وتعمل في رابطك العام.</p>
 <div class="pay-add-grid" id="payAdd"></div><div class="pay-list" id="payList"></div><div id="payForm"></div><p class="error" id="payError" role="alert"></p>
 <button class="btn primary wide" id="saveBtn" type="button">حفظ بيانات الملف</button></section>
 
@@ -35,4 +34,4 @@
 </section></main>
 <main class="wrap" id="loginNeeded" hidden><section class="card" style="text-align:center"><h1>سجّل الدخول أولًا</h1><p class="sub">ملفك الشخصي مرتبط بحسابك في Klear.</p><a class="btn primary" href="index.html" style="display:inline-grid;place-items:center;text-decoration:none;padding:0 22px">العودة إلى Klear</a></section></main>
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="klear-pay.js?v=29"></script><script src="supabase-client.js?v=29"></script><script src="profile.js?v=29"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="klear-pay.js?v=30"></script><script src="supabase-client.js?v=30"></script><script src="profile.js?v=30"></script></body></html>

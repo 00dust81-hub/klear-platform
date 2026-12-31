@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -41,8 +41,44 @@
       <button class="text-btn" type="button" id="forgotBtn">نسيت كلمة المرور؟</button>
       <p class="fine">حساب حقيقي محفوظ في قاعدة بيانات Klear. كلمة المرور 8 أحرف على الأقل.</p>
     </form>
+    <div id="otpPanel" hidden>
+      <div class="otp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></div>
+      <h2 class="otp-title" id="otpTitle">تحقق من بريدك الإلكتروني</h2>
+      <p class="otp-sub" id="otpSub">أرسلنا رمز تحقق من 6 أرقام إلى بريدك الإلكتروني</p>
+      <p class="otp-email" id="otpEmail" dir="ltr"></p>
+      <div class="otp-boxes" id="otpBoxes" dir="ltr" role="group" aria-label="رمز التحقق من 6 أرقام">
+        <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="الرقم 1">
+        <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم 2">
+        <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم 3">
+        <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم 4">
+        <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم 5">
+        <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم 6">
+      </div>
+      <p id="otpError" class="error" role="alert"></p>
+      <button class="btn primary wide" type="button" id="otpVerifyBtn">تحقق ودخول</button>
+      <button class="text-btn otp-resend" type="button" id="otpResendBtn">إعادة إرسال الرمز</button>
+      <button class="text-btn otp-change" type="button" id="otpChangeBtn">تغيير البريد الإلكتروني</button>
+    </div>
+    <div id="recoveryPanel" hidden>
+      <div class="otp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <h2 class="otp-title">تم التحقق من بريدك بنجاح</h2>
+      <p class="otp-sub">يمكنك تعيين كلمة مرور جديدة الآن، أو الدخول مباشرة إلى حسابك.</p>
+      <label>كلمة مرور جديدة (اختياري)<input id="newPass" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></label>
+      <p id="recoveryError" class="error" role="alert"></p>
+      <button class="btn primary wide" type="button" id="savePassBtn">حفظ كلمة المرور والدخول</button>
+      <button class="text-btn otp-change" type="button" id="directEnterBtn">الدخول مباشرة إلى حسابي الآن</button>
+    </div>
+    <div id="forgotPanel" hidden>
+      <div class="otp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></div>
+      <h2 class="otp-title">استعادة كلمة المرور</h2>
+      <p class="otp-sub">أدخل بريدك الإلكتروني وسنرسل لك رمز استعادة من 6 أرقام.</p>
+      <label>البريد الإلكتروني<input id="forgotEmail" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr"></label>
+      <p id="forgotError" class="error" role="alert"></p>
+      <button class="btn primary wide" type="button" id="sendRecoveryBtn">إرسال رمز الاستعادة</button>
+      <button class="text-btn otp-change" type="button" id="forgotBackBtn">العودة إلى تسجيل الدخول</button>
+    </div>
     <p class="legal-consent">بمتابعة الدخول أو إنشاء حساب، فإنك توافق على <a href="legal.html#terms">شروط الاستخدام</a> و<a href="legal.html#privacy">سياسة الخصوصية</a> و<a href="legal.html#payments">سياسة التبرعات المباشرة</a>.</p>
-    <nav class="legal-quick" aria-label="روابط قانونية"><a href="legal.html#privacy">الخصوصية</a><span>·</span><a href="legal.html#terms">الشروط</a><span>·</span><a href="legal.html#payments">الدفع المباشر</a><span>·</span><a href="legal.html#safety">الأمان</a><span>·</span><span>© 2026 Klear</span></nav>
+    <nav class="legal-quick" aria-label="روابط قانونية"><a href="legal.html#privacy">الخصوصية</a><span>·</span><a href="legal.html#terms">الشروط</a><span>·</span><a href="legal.html#payments">الدفع المباشر</a><span>·</span><a href="legal.html#safety">الأمان</a><span>·</span><span dir="ltr">© 2026 Klear</span></nav>
   </div>
 </section>
 
@@ -112,7 +148,6 @@
 
     <section id="view-dashboard" class="view" hidden>
       <h2>لوحتي</h2>
-      <div id="npCardBox"><div class="np-card np-card-hero"><div class="np-title"><b>بطاقة ربط NOWPayments — مرة واحدة فقط</b><small>أنشئ حسابك الرسمي ثم اربطه هنا ليعمل الدفع التلقائي على كل منشوراتك.</small></div><div class="np-actions np-main-actions"><a class="btn primary np-create" href="https://nowpayments.io/" target="_blank" rel="noopener noreferrer">إنشاء حساب NOWPayments</a></div></div></div>
       <div id="kpiGrid" class="kpis"></div>
       <div class="dash-grid">
         <article class="panel"><h3>نشاط التبرعات</h3><canvas id="chart" width="640" height="260" aria-label="رسم بياني لنشاط التبرعات"></canvas></article>
@@ -161,8 +196,8 @@
 
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="klear-pay.js?v=29"></script>
-<script src="supabase-client.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="klear-pay.js?v=30"></script>
+<script src="supabase-client.js?v=30"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>

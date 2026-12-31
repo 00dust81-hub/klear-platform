@@ -1,27 +1,10 @@
 "use strict";
-/* Klear public donation page v26 — Supabase profile by clean username, no login. */
+/* Klear public donation page v30 — Supabase profile by clean username, no login. */
 const $=s=>document.querySelector(s),esc=KP.esc,db=window.KlearDB,sb=db&&db.client;
 $("#logo").innerHTML=KP.LOGO;
 const username=(new URLSearchParams(location.search).get("u")||"").toLowerCase();
 let profile=null,amount=25,custom=false,sel=null;
 
-const paymentReturn=(()=>{const q=new URLSearchParams(location.search),st=q.get("status");
- if(st!=="paid"&&st!=="cancelled")return null;
- q.delete("status");const qs=q.toString();
- history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
- return st})();
-function showPaymentReturn(){
- if(!paymentReturn||document.querySelector(".payment-return"))return;
- const paid=paymentReturn==="paid",box=document.createElement("div");
- box.className="payment-return";box.setAttribute("role","status");
- box.innerHTML=`<span class="ico-well">${KP.ico(paid
-  ?'<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>'
-  :'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>')}</span><div class="payment-return-body"><h2>${paid?"تم التحويل بنجاح — جزاك الله خيراً":"لم تتم المعاملة بنجاح"}</h2><p>${paid?"وصلت مساهمتك بنجاح، وتم تحديث شريط التقدم تلقائيًا.":"لم يتم إتمام التحويل أو خصم أي مبلغ، ويمكنك المحاولة مجددًا في أي وقت."}</p><div class="payment-return-actions">${paid?"":'<button type="button" class="btn small" data-pay-retry>المحاولة مجددًا</button>'}<button type="button" class="btn small" data-pay-close>إغلاق</button></div></div>`;
- box.querySelector("[data-pay-close]").onclick=()=>box.remove();
- const retry=box.querySelector("[data-pay-retry]");if(retry)retry.onclick=()=>{box.remove();const b=document.querySelector("#donateBtn");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})};
- document.querySelector(".u-wrap").prepend(box);
-}
-showPaymentReturn();
 
 function invalid(msg){$("#card").innerHTML=`<div class="empty-state">
  <span class="ico-well">${KP.ico('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>')}</span>
@@ -37,7 +20,7 @@ async function init(){
  profile=data;render();
 }
 function render(){
- const methods=KP.withOwnerNowPayments(profile.methods,profile.nowpayments_connected);sel=methods[0]||null;
+ const methods=KP.normalizeMethods(profile.methods);sel=methods[0]||null;
  const goal=profile.goal_enabled?Number(profile.goal)||0:0,raised=Number(profile.raised)||0;
  const p=goal?Math.min(100,Math.round(raised/goal*100)):0;
  document.title="تبرع مباشر — "+profile.name+" · Klear";
@@ -82,8 +65,6 @@ function render(){
   $("#donateBtn").textContent=
    sel.platform==="paypal"?`تبرع الآن عبر PayPal${amt} ↗`:
    sel.platform==="binance"?(sel.mode==="link"?"فتح Binance Pay والدفع ↗":"فتح Binance وإكمال التحويل ↗"):
-   sel.platform==="binance-merchant"?"الدفع التلقائي عبر Binance Pay Merchant ↗":
-   sel.platform==="nowpayments"?"الدفع التلقائي عبر NOWPayments ↗":
    sel.platform==="stripe"?"تبرع الآن عبر Stripe ↗":
    sel.platform==="wise"?`المتابعة عبر Wise${amt} ↗`:
    sel.platform==="revolut"?`المتابعة عبر Revolut${amt} ↗`:"عرض بيانات التحويل البنكي"};
@@ -97,7 +78,6 @@ function render(){
    ${sel.swift?`<small dir="ltr">SWIFT: ${esc(sel.swift)}</small>`:""}
    <div class="row-actions"><button class="btn small" id="copyIban" type="button">نسخ IBAN</button>
    <button class="btn small" id="copyHolder" type="button">نسخ الاسم</button></div></div>`;
-  else if(KP.isAuto(sel))box.innerHTML=`<div class="binance-id"><span>دفع تلقائي</span><p class="fine">ستنتقل لصفحة الدفع الرسمية، وبعد الدفع ترجع هنا تلقائيًا برسالة النجاح ويُحدَّث الشريط. إن ألغيت ترجع برسالة عدم إتمام المعاملة.</p></div>`;
   else box.innerHTML="";
   const cb=$("#copyBinId");if(cb)cb.onclick=()=>KP.copyText(sel.payId,"تم نسخ Binance ID");
   const ci=$("#copyIban");if(ci)ci.onclick=()=>KP.copyText(sel.iban,"تم نسخ IBAN");
@@ -115,12 +95,7 @@ function render(){
   detail()});
  $("#donateBtn").onclick=async()=>{
   if(amount<=0){$("#customAmount").focus();KP.toast("أدخل مبلغ التبرع أولًا");return}
-  if(sel.platform==="nowpayments"&&sel.connected){
-   const btn=$("#donateBtn");btn.disabled=true;const old=btn.textContent;btn.textContent="جارٍ إنشاء فاتورة NOWPayments…";
-   try{location.href=await KP.createNowPaymentsInvoice(sb,{profile_id:profile.id},amount);return}
-   catch(e){btn.disabled=false;btn.textContent=old;KP.toast(e.message);return}}
   const url=KP.payUrl(sel,amount);
-  if(url&&KP.isAuto(sel)){location.href=url;return}
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
   $("#thanksBox").hidden=false;$("#thanksBox").scrollIntoView({behavior:"smooth"})};
  $("#thanksClose").onclick=()=>{$("#thanksBox").hidden=true;window.scrollTo({top:0,behavior:"smooth"})};
