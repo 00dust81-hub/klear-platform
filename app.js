@@ -333,15 +333,10 @@ function newCaseModal(){
   closeModal();toast("نُشرت حالتك بنجاح.");await loadAll();switchView("feed")};
 }
 
-/* ===== Donate + proof ===== */
-async function uploadReceipt(file){const dataUrl=await KP.compressImageFile(file,{max:900,quality:.78});
- const blob=await(await fetch(dataUrl)).blob();
- const path=`${user?user.id:"guest"}/${Date.now()}-${Math.random().toString(36).slice(2,9)}.jpg`;
- const{error}=await sb.storage.from("receipts").upload(path,blob,{contentType:"image/jpeg"});
- if(error)throw error;return path}
+/* ===== Donate: zero-friction one-tap confirmation ===== */
 function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
  const methods=KP.normalizeMethods(c.methods);
- let amount=25,custom=false,sel=methods[0],receiptPath="",receiptName="";
+ let amount=25,custom=false,sel=methods[0];const refCode=KP.makeRefCode();
  const chips=[10,25,50,100];
  openModal(`<div class="sheet-handle"></div><h2>تبرع مباشر ذكي</h2>
  <p class="sub">${esc(c.title)} — المتبقي ${money(remain)}</p>
@@ -356,20 +351,19 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
   ${KP.icon(m.platform)}<span class="pay-card-txt"><b>${KP.meta(m.platform).name}</b><small>${KP.meta(m.platform).desc}</small></span>
   <span class="radio-dot"></span></button>`).join("")}</div>
  <div id="methodDetail"></div>
+ ${KP.refLineHTML(refCode)}
  <button class="btn primary wide smart-main" id="smartBtn"></button>
  <p class="trust-line">الدفع يتم مباشرة عبر المنصة الرسمية المختارة — لا نحتفظ بأي بطاقات أو أموال.</p>
  <div id="proofBox" hidden>
-  <h3>هل أتممت التحويل؟</h3>
-  <p class="fine">لن يتحرك شريط التقدم حتى يؤكد صاحب الحالة وصول المبلغ فعلًا. أضف إثباتًا واحدًا على الأقل.</p>
-  <label class="fld"><span>اسمك (أو اتركه فارغًا: فاعل خير)</span><input id="donorName" maxlength="80"></label>
-  <label class="fld"><span id="txLabel">رقم العملية / المرجع</span>
-  <input id="txId" dir="ltr" placeholder="Transaction ID"></label>
-  <button class="btn" id="receiptBtn" type="button">رفع صورة الإيصال</button>
-  <input type="file" id="receiptFile" accept="image/*" hidden>
-  <div id="receiptPreview"></div>
+  <h3 id="confirmTitle"></h3>
+  <p class="fine">لن يتحرك شريط التقدم حتى يؤكد صاحب الحالة وصول المبلغ فعلًا في حسابه.</p>
   <p class="error" id="proofError" role="alert"></p>
-  <button class="btn primary wide" id="proofSend">نعم، أرسلت التحويل</button>
-  <button class="text-btn" id="proofBack" type="button">العودة لاختيار طريقة أخرى</button>
+  <button class="btn primary wide" id="proofSend" type="button">نعم، أتممت التحويل ✓</button>
+  <details class="optional-note"><summary>إضافة ملاحظة أو رقم مرجع (اختياري)</summary>
+   <label class="fld"><span>اسمك (أو اتركه فارغًا: فاعل خير)</span><input id="donorName" maxlength="80"></label>
+   <label class="fld"><span>رقم مرجع إضافي (اختياري)</span><input id="txId" dir="ltr" maxlength="80"></label>
+  </details>
+  <button class="text-btn" id="proofBack" type="button">العودة / لم أحوّل بعد</button>
  </div>`,"sheet");
  const detail=()=>{const box=$("#methodDetail");
   if(sel.platform==="binance"&&sel.mode==="id")box.innerHTML=`<div class="binance-id">
@@ -385,7 +379,6 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
   const cb=$("#copyBinId");if(cb)cb.onclick=()=>KP.copyText(sel.payId,"تم نسخ Binance ID");
   const ci=$("#copyIban");if(ci)ci.onclick=()=>KP.copyText(sel.iban,"تم نسخ IBAN");
   const ch=$("#copyHolder");if(ch)ch.onclick=()=>KP.copyText(sel.holder,"تم نسخ الاسم");
-  $("#txLabel").textContent="رقم العملية / المرجع — "+KP.meta(sel.platform).name;
   label()};
  const label=()=>{const amt=amount>0?` — $${KP.fmt(amount)}`:"";
   $("#smartBtn").textContent=
@@ -406,26 +399,25 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
   if(amount<=0)return toast("اختر مبلغًا صحيحًا أولًا");
   const url=KP.payUrl(sel,amount);
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
+  $("#confirmTitle").textContent=`هل أتممت التحويل بقيمة $${KP.fmt(amount)} عبر ${KP.meta(sel.platform).name}؟`;
   $("#proofBox").hidden=false;$("#proofBox").scrollIntoView({behavior:"smooth"})};
  $("#proofBack").onclick=()=>{$("#proofBox").hidden=true};
- $("#receiptBtn").onclick=()=>$("#receiptFile").click();
- $("#receiptFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  $("#receiptPreview").textContent="جارٍ رفع الإيصال بأمان…";
-  try{receiptPath=await uploadReceipt(f);receiptName=f.name;
-   $("#receiptPreview").innerHTML=`<p class="fine">أُرفق الإيصال: ${esc(receiptName)}</p>`}
-  catch(err){receiptPath="";$("#receiptPreview").innerHTML="";
-   $("#proofError").textContent="تعذر رفع الإيصال: "+(err.message||err)}};
- $("#proofSend").onclick=async()=>{const tx=$("#txId").value.trim();
-  if(tx.length<6&&!receiptPath){$("#proofError").textContent=
-   "أضف رقم العملية أو صورة الإيصال ليتمكن صاحب الحالة من التحقق من وصول المبلغ.";return}
+ KP.bindRefCopy();
+ $("#proofSend").onclick=async()=>{
+  if(KP.spamBlocked("case:"+c.id)){$("#proofError").textContent="لديك تحويلات قيد التأكيد بالفعل";return}
   $("#proofSend").disabled=true;
-  const{error}=await sb.from("donations").insert({case_id:c.id,donor_id:user.id,
+  const row={case_id:c.id,donor_id:user.id,
    donor_name:$("#donorName").value.trim()||"فاعل خير",amount,platform:sel.platform,
-   tx_id:tx||null,receipt_url:receiptPath,status:"pending"});
+   tx_id:$("#txId").value.trim()||null,ref_code:refCode,status:"pending"};
+  let{error}=await sb.from("donations").insert(row);
+  if(error&&/ref_code/i.test(error.message)){delete row.ref_code;
+   ({error}=await sb.from("donations").insert(row))}
   $("#proofSend").disabled=false;
   if(error){$("#proofError").textContent=/duplicate|unique/i.test(error.message)
-   ?"رقم العملية هذا مسجّل مسبقًا في المنصة — يُرجى التأكد من إدخال رقم تحويلك الجديد.":error.message;return}
-  closeModal();toast("سُجّلت مساهمتك بانتظار تأكيد صاحب الحالة.");await loadAll()};
+   ?"كود المرجع هذا مسجّل مسبقًا، أغلق النافذة وافتحها لتوليد كود جديد.":error.message;return}
+  KP.spamRecord("case:"+c.id);
+  closeModal();toast("شكرًا لعطائك — تم إشعار صاحب الحالة لتأكيد وصول المبلغ وتحديث شريط التقدم.");
+  await loadAll()};
  detail();
 }
 
@@ -435,7 +427,9 @@ function statusBadge(s){return s==="pending"?'<span class="badge warn">بانت�
 function renderDashboard(){if(!user||!profile)return;
  const mine=cases.filter(c=>c.owner_id===user.id);
  const myIds=new Set(mine.map(c=>c.id));
- const pending=donations.filter(d=>d.status==="pending"&&(myIds.has(d.case_id)||d.profile_id===user.id));
+ const pendingAll=donations.filter(d=>d.status==="pending"&&(myIds.has(d.case_id)||d.profile_id===user.id));
+ const pending=pendingAll.filter(d=>Date.now()-new Date(d.created_at).getTime()<=48*3600000);
+ const expired=pendingAll.filter(d=>Date.now()-new Date(d.created_at).getTime()>48*3600000);
  const confirmed=donations.filter(d=>d.status.startsWith("confirmed")&&(myIds.has(d.case_id)||d.profile_id===user.id));
  const raised=mine.reduce((s,c)=>s+Number(c.raised||0),0);
  const dwell=mine.reduce((s,c)=>s+(c.dwell_reads||0),0);
@@ -445,23 +439,21 @@ function renderDashboard(){if(!user||!profile)return;
   ["تحويلات مؤكدة",`<span dir="ltr">${confirmed.length}</span>`]
  ].map(([l,v])=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join("");
  const pb=$("#pendingBadge");pb.hidden=!pending.length;pb.textContent=pending.length;
- $("#pendingBox").innerHTML=pending.length?pending.map(d=>{
+ $("#pendingBox").innerHTML=(pending.length?pending.map(d=>{
   const c=cases.find(x=>x.id===d.case_id);
-  return`<div class="pending-row"><div><b>${money(d.amount)}</b> عبر ${esc(KP.meta(d.platform)?.name||d.platform)}
-   <small>${esc(d.donor_name||"فاعل خير")} · ${new Date(d.created_at).toLocaleString("ar")}
+  return`<div class="pending-row"><div><b>${money(d.amount)} عبر ${esc(KP.meta(d.platform)?.name||d.platform)}</b>
+   <small>${esc(d.donor_name||"فاعل خير")} · ${KP.timeAgo(d.created_at)}
    ${c?" · "+esc(c.title):" · رابطك العام"}</small>
-   ${d.tx_id?`<small dir="ltr">TxID: ${esc(d.tx_id)}</small>
-    <button class="text-btn" data-copy-tx="${esc(d.tx_id)}">نسخ الرقم</button>`:""}
-   ${d.receipt_url?`<button class="text-btn" data-view-receipt="${esc(d.receipt_url)}">عرض صورة الإيصال</button>`:""}
-   <p class="fine">تأكد من ظهور المبلغ فعليًا في حسابك قبل الضغط على تأكيد.</p></div>
-   <div class="row-actions"><button class="btn primary" data-review="confirm" data-id="${d.id}">وصلني المبلغ فعلاً ✓</button>
-   <button class="btn ghost" data-review="reject" data-id="${d.id}">لم يصلني / رفض ✕</button></div></div>`}).join("")
-  :'<p class="sub">لا تحويلات بانتظار تأكيدك الآن.</p>';
- $$("#pendingBox [data-copy-tx]").forEach(b=>b.onclick=()=>KP.copyText(b.dataset.copyTx,"تم نسخ رقم العملية"));
- $$("#pendingBox [data-view-receipt]").forEach(b=>b.onclick=async()=>{
-  const{data,error}=await sb.storage.from("receipts").createSignedUrl(b.dataset.viewReceipt,600);
-  if(error)return toast(error.message);
-  openModal(`<h2>إيصال التحويل</h2><img src="${esc(data.signedUrl)}" alt="إيصال التحويل" style="width:100%;border-radius:14px">`)});
+   ${d.ref_code?`<span class="ref-badge" dir="ltr">${esc(d.ref_code)}</span>
+    <button class="text-btn" data-copy-ref="${esc(d.ref_code)}">نسخ</button>`:""}
+   ${d.tx_id?`<small dir="ltr">${esc(d.tx_id)}</small>`:""}
+   <p class="fine">تأكد من وصول ${money(d.amount)} في حسابك الفعلي ثم اضغط تأكيد.</p></div>
+   <div class="row-actions"><button class="btn primary" data-review="confirm" data-id="${d.id}">وصلني المبلغ ✓</button>
+   <button class="btn ghost" data-review="reject" data-id="${d.id}">لم يصلني ✕</button></div></div>`}).join("")
+  :'<p class="sub">لا تحويلات بانتظار تأكيدك الآن.</p>')
+  +(expired.length?`<details class="expired-box"><summary>منتهية الصلاحية (${expired.length})</summary>
+   ${expired.map(d=>`<p class="fine">${money(d.amount)} عبر ${esc(KP.meta(d.platform)?.name||d.platform)} · ${KP.timeAgo(d.created_at)}${d.ref_code?` · <span dir="ltr">${esc(d.ref_code)}</span>`:""}</p>`).join("")}</details>`:"");
+ KP.bindRefCopy($("#pendingBox"));
  $$("#pendingBox [data-review]").forEach(b=>b.onclick=async()=>{
   b.disabled=true;
   const{error}=await sb.rpc("review_donation",{p_donation_id:b.dataset.id,p_action:b.dataset.review});

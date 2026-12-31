@@ -1,9 +1,9 @@
 "use strict";
-/* Klear public donation page v20 — Supabase profile by clean username, no login. */
+/* Klear public donation page v21 — Supabase profile by clean username, no login. */
 const $=s=>document.querySelector(s),esc=KP.esc,db=window.KlearDB,sb=db&&db.client;
 $("#logo").innerHTML=KP.LOGO;
 const username=(new URLSearchParams(location.search).get("u")||"").toLowerCase();
-let profile=null,amount=25,custom=false,sel=null,receiptPath="";
+let profile=null,amount=25,custom=false,sel=null;const refCode=KP.makeRefCode();
 function invalid(msg){$("#card").innerHTML=`<div class="empty-state">
  <span class="ico-well">${KP.ico('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>')}</span>
  <h1>هذه الصفحة غير مفعّلة حاليًا</h1><p class="sub">${esc(msg)}</p>
@@ -48,18 +48,19 @@ function render(){
   ${KP.icon(m.platform)}<span class="pay-card-txt"><b>${KP.meta(m.platform).name}</b>
   <small>${KP.meta(m.platform).desc}</small></span><span class="radio-dot"></span></button>`).join("")}</div>
  <div id="methodDetail"></div>
+ ${KP.refLineHTML(refCode)}
  <button class="btn primary wide smart-main" id="donateBtn" type="button"></button>
  <p class="trust-line">تحويل مباشر 100% إلى حساب المستلم — Klear لا تحفظ بطاقاتك ولا تأخذ عمولة.</p>
  <div id="proofBox" hidden>
-  <h2 class="donate-step">شكرًا لمساهمتك</h2>
-  <p class="fine">أبلغ صاحب الصفحة بتحويلك. لن يزيد المجموع إلا بعد تأكيده وصول المبلغ فعلًا.
-  أضف رقم العملية أو صورة الإيصال.</p>
-  <label class="fld"><span>اسمك (أو اتركه فارغًا: فاعل خير)</span><input id="donorName" maxlength="80"></label>
-  <label class="fld"><span>رقم العملية / المرجع</span><input id="txId" dir="ltr" placeholder="Transaction ID"></label>
-  <button class="btn" id="receiptBtn" type="button">رفع صورة الإيصال</button>
-  <input type="file" id="receiptFile" accept="image/*" hidden><div id="receiptPreview"></div>
+  <h2 class="donate-step" id="confirmTitle"></h2>
+  <p class="fine">لن يزيد المجموع إلا بعد تأكيد صاحب الصفحة وصول المبلغ فعلًا في حسابه.</p>
   <p class="error" id="proofError" role="alert"></p>
-  <button class="btn primary wide" id="proofSend" type="button">إبلاغ صاحب الصفحة بتحويلي</button>
+  <button class="btn primary wide" id="proofSend" type="button">نعم، أتممت التحويل ✓</button>
+  <details class="optional-note"><summary>إضافة ملاحظة أو رقم مرجع (اختياري)</summary>
+   <label class="fld"><span>اسمك (أو اتركه فارغًا: فاعل خير)</span><input id="donorName" maxlength="80"></label>
+   <label class="fld"><span>رقم مرجع إضافي (اختياري)</span><input id="txId" dir="ltr" maxlength="80"></label>
+  </details>
+  <button class="text-btn" id="proofBack" type="button">العودة / لم أحوّل بعد</button>
  </div>`
  :`<p class="sub">لا وسائل استلام مفعّلة في هذه الصفحة حاليًا.</p>`}`;
  if(!methods.length)return;
@@ -99,33 +100,26 @@ function render(){
   if(amount<=0){$("#customAmount").focus();KP.toast("أدخل مبلغ التبرع أولًا");return}
   const url=KP.payUrl(sel,amount);
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
+  $("#confirmTitle").textContent=`هل أتممت التحويل بقيمة $${KP.fmt(amount)} عبر ${KP.meta(sel.platform).name}؟`;
   $("#proofBox").hidden=false;$("#proofBox").scrollIntoView({behavior:"smooth"})};
- $("#receiptBtn").onclick=()=>$("#receiptFile").click();
- $("#receiptFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  $("#receiptPreview").textContent="جارٍ رفع الإيصال بأمان…";
-  try{const{data:{session}}=await sb.auth.getSession();
-   const dataUrl=await KP.compressImageFile(f,{max:900,quality:.78});
-   const blob=await(await fetch(dataUrl)).blob();
-   const path=`${session?session.user.id:"guest"}/${Date.now()}-${Math.random().toString(36).slice(2,9)}.jpg`;
-   const{error}=await sb.storage.from("receipts").upload(path,blob,{contentType:"image/jpeg"});
-   if(error)throw error;receiptPath=path;
-   $("#receiptPreview").innerHTML=`<p class="fine">أُرفق الإيصال: ${esc(f.name)}</p>`}
-  catch(err){receiptPath="";$("#receiptPreview").innerHTML="";
-   $("#proofError").textContent="تعذر رفع الإيصال: "+(err.message||err)}};
- $("#proofSend").onclick=async()=>{const tx=$("#txId").value.trim();
-  if(tx.length<6&&!receiptPath){$("#proofError").textContent=
-   "أضف رقم العملية أو صورة الإيصال ليتمكن صاحب الصفحة من التحقق من وصول المبلغ.";return}
+ $("#proofBack").onclick=()=>{$("#proofBox").hidden=true};
+ KP.bindRefCopy();
+ $("#proofSend").onclick=async()=>{
+  if(KP.spamBlocked("profile:"+profile.id)){$("#proofError").textContent="لديك تحويلات قيد التأكيد بالفعل";return}
   $("#proofSend").disabled=true;
   const{data:{session}}=await sb.auth.getSession();
-  const{error}=await sb.from("donations").insert({profile_id:profile.id,
-   donor_id:session?session.user.id:null,
+  const row={profile_id:profile.id,donor_id:session?session.user.id:null,
    donor_name:$("#donorName").value.trim()||"فاعل خير",amount,platform:sel.platform,
-   tx_id:tx||null,receipt_url:receiptPath,status:"pending"});
+   tx_id:$("#txId").value.trim()||null,ref_code:refCode,status:"pending"};
+  let{error}=await sb.from("donations").insert(row);
+  if(error&&/ref_code/i.test(error.message)){delete row.ref_code;
+   ({error}=await sb.from("donations").insert(row))}
   $("#proofSend").disabled=false;
   if(error){$("#proofError").textContent=/duplicate|unique/i.test(error.message)
-   ?"رقم العملية هذا مسجّل مسبقًا في المنصة — يُرجى التأكد من إدخال رقم تحويلك الجديد.":error.message;return}
-  $("#proofBox").innerHTML=`<h2 class="donate-step">شكرًا لمساهمتك</h2>
-   <p class="sub">سُجّل إبلاغك بانتظار تأكيد صاحب الصفحة. بارك الله فيك.</p>
+   ?"كود المرجع هذا مسجّل مسبقًا، حدّث الصفحة لتوليد كود جديد.":error.message;return}
+  KP.spamRecord("profile:"+profile.id);
+  $("#proofBox").innerHTML=`<h2 class="donate-step">شكرًا لعطائك</h2>
+   <p class="sub">تم إشعار صاحب الصفحة لتأكيد وصول المبلغ وتحديث شريط التقدم.</p>
    <a class="btn" href="index.html" style="display:inline-grid;place-items:center;text-decoration:none;padding:0 20px">إغلاق / العودة إلى Klear</a>`};
  detail();
 }

@@ -1,4 +1,4 @@
--- Klear Full Production v20 — run once in Supabase SQL Editor.
+-- Klear Full Production v21 — run once in Supabase SQL Editor.
 -- Safe to re-run: tables/indexes use IF NOT EXISTS and policies are dropped/recreated.
 create extension if not exists pgcrypto;
 
@@ -48,13 +48,14 @@ create table if not exists public.donations (
   profile_id uuid references public.profiles(id) on delete cascade,
   donor_id uuid references auth.users(id) on delete set null,
   donor_name text default 'فاعل خير', amount numeric(12,2) not null check (amount > 0),
-  platform text not null, tx_id text default null, receipt_url text default '',
+  platform text not null, tx_id text default null, ref_code text default null, receipt_url text default '',
   status text not null default 'pending' check (status in ('pending','confirmed','confirmed_auto','rejected')),
   created_at timestamptz not null default now(),
-  constraint donation_target_check check (case_id is not null or profile_id is not null),
-  constraint donation_proof_check check (coalesce(length(trim(tx_id)),0) >= 6 or coalesce(length(trim(receipt_url)),0) > 0)
+  constraint donation_target_check check (case_id is not null or profile_id is not null)
 );
 alter table public.donations add column if not exists donor_id uuid references auth.users(id) on delete set null;
+create unique index if not exists donations_unique_ref_code
+  on public.donations (ref_code) where ref_code is not null;
 create unique index if not exists donations_unique_tx_id
   on public.donations (upper(trim(tx_id))) where tx_id is not null and trim(tx_id) <> '';
 create table if not exists public.reports (
@@ -251,3 +252,10 @@ create policy "Donation parties read receipts" on storage.objects for select usi
       left join public.cases c on c.id = d.case_id
       where d.receipt_url = storage.objects.name
         and (d.donor_id = auth.uid() or d.profile_id = auth.uid() or c.owner_id = auth.uid()))));
+
+
+-- v21 migration for existing projects: zero-friction verification.
+alter table public.donations drop constraint if exists donation_proof_check;
+alter table public.donations add column if not exists ref_code text default null;
+create unique index if not exists donations_unique_ref_code
+  on public.donations (ref_code) where ref_code is not null;

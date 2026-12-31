@@ -145,25 +145,30 @@ async function downloadQR(text,filename="klear-qr.png"){const cv=await qrCanvas(
  const blob=await new Promise(res=>cv.toBlob(res,"image/png"));if(!blob)return false;
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("نُزّل رمز QR بهوية Klear");return true}
-/* Transfer proof: pending only; raised changes solely on owner confirmation. */
-const normalizeTxid=v=>String(v||"").trim().toUpperCase().replace(/[\s_-]+/g,"");
-const proofHash=v=>{let h=2166136261;const s=String(v||"");
- for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
- return(h>>>0).toString(16).padStart(8,"0")};
-function validateTransferProof({txid="",receipt=""}={},existing=[],{now=Date.now(),cooldownMs=60000,maxPending=3}={}){
- const cleanTx=normalizeTxid(txid),hash=receipt?proofHash(receipt):"";
- if(!cleanTx&&!receipt)return{error:"إثبات التحويل إلزامي: أدخل رقم العملية TxID أو ارفع صورة الإيصال."};
- if(cleanTx&&cleanTx.length<4)return{error:"رقم العملية TxID قصير جدًا، تحقق منه أو ارفع صورة الإيصال."};
- const active=(existing||[]).filter(d=>["pending","confirmed"].includes(d.status||"pending"));
- if(cleanTx&&active.some(d=>normalizeTxid(d.txid||d.ref)===cleanTx))
-  return{error:"هذا الرقم TxID مسجل سابقًا، لا يمكن تكرار إثبات التحويل نفسه."};
- if(hash&&active.some(d=>(d.proofHash||(d.proofReceipt?proofHash(d.proofReceipt):""))===hash))
-  return{error:"صورة الإيصال هذه مسجلة سابقًا، لا يمكن تكرارها."};
- const pending=active.filter(d=>(d.status||"pending")==="pending");
- if(pending.length>=maxPending)return{error:"لديك إثباتات قيد التأكيد بالفعل؛ انتظر مراجعة صاحب الحالة قبل إرسال المزيد."};
- const last=Math.max(0,...active.map(d=>Number(d.at)||0));
- if(last&&now-last<cooldownMs)return{error:"انتظر دقيقة قبل إرسال إثبات آخر منعًا للتكرار والإزعاج."};
- return{txid:String(txid||"").trim(),proofHash:hash}}
+/* Zero-friction verification: pending only; raised changes solely on owner confirmation. */
+function makeRefCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="";
+ try{const a=new Uint32Array(4);crypto.getRandomValues(a);code=[...a].map(n=>chars[n%chars.length]).join("")}
+ catch{code=Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join("")}
+ return "KLR-"+code}
+function refLineHTML(code){return `<p class="ref-line">كود المرجع: <b dir="ltr">${esc(code)}</b>
+ <button type="button" class="text-btn" data-copy-ref="${esc(code)}">نسخ</button>
+ <span>(اختياري: ضعه في ملاحظة التحويل لتأكيد أسرع)</span></p>`}
+function bindRefCopy(scope=document){scope.querySelectorAll("[data-copy-ref]").forEach(b=>
+ b.onclick=()=>copyText(b.dataset.copyRef,"تم نسخ كود المرجع"))}
+const spamKey=target=>"klear_pending_notices_"+String(target||"");
+function spamBlocked(target,now=Date.now()){try{
+ const list=JSON.parse(localStorage.getItem(spamKey(target))||"[]")
+  .filter(t=>now-Number(t)<3600000);
+ localStorage.setItem(spamKey(target),JSON.stringify(list));return list.length>=3}catch{return false}}
+function spamRecord(target,now=Date.now()){try{
+ const list=JSON.parse(localStorage.getItem(spamKey(target))||"[]")
+  .filter(t=>now-Number(t)<3600000);list.push(now);
+ localStorage.setItem(spamKey(target),JSON.stringify(list))}catch{}}
+function timeAgo(iso,now=Date.now()){const sec=Math.max(0,Math.floor((now-new Date(iso).getTime())/1000));
+ if(sec<60)return "الآن";const min=Math.floor(sec/60);
+ if(min<60)return min===1?"منذ دقيقة":min===2?"منذ دقيقتين":`منذ ${min} دقيقة`;
+ const h=Math.floor(min/60);if(h<24)return h===1?"منذ ساعة":h===2?"منذ ساعتين":`منذ ${h} ساعة`;
+ const d=Math.floor(h/24);return d===1?"منذ يوم":d===2?"منذ يومين":`منذ ${d} يوم`}
 async function compressImageFile(file,{max=900,quality=.78,maxBytes=5*1024*1024}={}){
  if(!file||!/^image\//.test(file.type))throw new Error("اختر صورة إيصال صحيحة.");
  if(file.size>maxBytes)throw new Error("صورة الإيصال أكبر من 5MB، اختر صورة أصغر.");
@@ -298,5 +303,5 @@ function bindEditor(prefix,initial){
  render();
  return {get:()=>JSON.parse(JSON.stringify(methods)),hasOpenForm:()=>!!formBox.innerHTML}}
 
-return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,polishPreview,qrCanvas,downloadQR,normalizeTxid,proofHash,validateTransferProof,compressImageFile,makeStoryBlob,storyPreview,editorHTML,bindEditor};
+return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,polishPreview,qrCanvas,downloadQR,makeRefCode,refLineHTML,bindRefCopy,spamBlocked,spamRecord,timeAgo,compressImageFile,makeStoryBlob,storyPreview,editorHTML,bindEditor};
 })();

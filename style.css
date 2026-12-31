@@ -535,3 +535,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .check-row span:nth-child(2){flex:1}.check-row small{color:#8E8E93}.check-row.ok small{color:#F5F5F7}
 .check-ico{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#0D0D11;border:1px solid rgba(255,255,255,.10)}
 .check-ico svg{width:17px;height:17px}
+
+/* v21 zero-friction verification */
+.ref-line{margin:10px 0 2px;color:#8E8E93;font-size:12.5px;line-height:1.7;text-align:center}
+.ref-line b{color:#F5F5F7;letter-spacing:.04em}
+.ref-badge{display:inline-block;margin-top:6px;padding:3px 9px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:#141418;color:#F5F5F7;font:600 12px Inter,'IBM Plex Sans Arabic',sans-serif;letter-spacing:.04em}
+.optional-note{margin:12px 0;color:#8E8E93;font-size:13px}
+.optional-note summary{cursor:pointer;padding:8px 0;color:#A1A1AA}
+.expired-box{margin-top:14px;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;color:#8E8E93}
+.expired-box summary{cursor:pointer;color:#A1A1AA}
