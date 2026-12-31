@@ -1,5 +1,5 @@
 "use strict";
-/* Klear v31 — Supabase production — Supabase only. No seed/demo/local data. */
+/* Klear v32 — Supabase production — Supabase only. No seed/demo/local data. */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=KP.esc,db=window.KlearDB, sb=db&&db.client;
 let user=null,profile=null,cases=[],comments=[],likes=[],donations=[],reports=[];
@@ -240,12 +240,17 @@ async function loadProfile(){
  $("#avatarTxt").textContent=KP.initials(profile.name||user.email);const ca=$("#composerAvatar");if(ca)ca.textContent=KP.initials(profile.name||user.email);
  $$(".admin-nav").forEach(b=>b.hidden=profile.role!=="admin");
 }
+let enteringApp=null;
 async function enterApp(){
  if(recoveryPending)return;
+ if(enteringApp)return enteringApp;
+ enteringApp=(async()=>{
  $("#authView").hidden=true;$("#appView").hidden=false;$("#koraFab").hidden=false;
  applyRamadan();
  try{await loadProfile();await loadAll()}
  catch(e){toast("تعذر تحميل البيانات: "+(e.message||e))}
+ })();
+ try{await enteringApp}finally{enteringApp=null}
 }
 function exitApp(){user=null;profile=null;cases=[];comments=[];likes=[];donations=[];
  $("#appView").hidden=true;$("#authView").hidden=false;$("#koraFab").hidden=true;closeKora();
@@ -605,7 +610,8 @@ function drawChart(confirmed){const cv=$("#chart");if(!cv)return;const x=cv.getC
   x.fillStyle="#8E8E93";x.textAlign="center";x.fillText(d.label,i*bw+bw/2,cv.height-12);
   if(d.sum)x.fillText("$"+KP.fmt(d.sum),i*bw+bw/2,cv.height-42-h)})}
 let coachI=0;
-function coach(mine){const tips=[];
+function coach(mine){const tips=[];const myIds=new Set(mine.map(c=>c.id));
+const pending=donations.filter(d=>d.status==="pending"&&(myIds.has(d.case_id)||d.profile_id===user.id));
  if(!mine.length)tips.push("انشر حالتك الأولى بعنوان واضح وقصة صادقة ووسيلة استلام رسمية.");
  if(pending.length)tips.push(`لديك ${pending.length} تحويل قيد التأكيد. تأكد من حسابك ثم أكّد أو ارفض.`);
  if(mine.some(c=>pct(c)>=70&&pct(c)<100))tips.push("إحدى حالاتك قاربت الاكتمال. شارك بطاقة الستوري 9:16 الآن.");
