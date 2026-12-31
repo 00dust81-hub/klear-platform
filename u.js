@@ -1,9 +1,9 @@
 "use strict";
-/* Klear public donation page v21 — Supabase profile by clean username, no login. */
+/* Klear public donation page v23 — Supabase profile by clean username, no login. */
 const $=s=>document.querySelector(s),esc=KP.esc,db=window.KlearDB,sb=db&&db.client;
 $("#logo").innerHTML=KP.LOGO;
 const username=(new URLSearchParams(location.search).get("u")||"").toLowerCase();
-let profile=null,amount=25,custom=false,sel=null;const refCode=KP.makeRefCode();
+let profile=null,amount=25,custom=false,sel=null;
 function invalid(msg){$("#card").innerHTML=`<div class="empty-state">
  <span class="ico-well">${KP.ico('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>')}</span>
  <h1>هذه الصفحة غير مفعّلة حاليًا</h1><p class="sub">${esc(msg)}</p>
@@ -48,19 +48,14 @@ function render(){
   ${KP.icon(m.platform)}<span class="pay-card-txt"><b>${KP.meta(m.platform).name}</b>
   <small>${KP.meta(m.platform).desc}</small></span><span class="radio-dot"></span></button>`).join("")}</div>
  <div id="methodDetail"></div>
- ${KP.refLineHTML(refCode)}
  <button class="btn primary wide smart-main" id="donateBtn" type="button"></button>
  <p class="trust-line">تحويل مباشر 100% إلى حساب المستلم — Klear لا تحفظ بطاقاتك ولا تأخذ عمولة.</p>
- <div id="proofBox" hidden>
-  <h2 class="donate-step" id="confirmTitle"></h2>
-  <p class="fine">لن يزيد المجموع إلا بعد تأكيد صاحب الصفحة وصول المبلغ فعلًا في حسابه.</p>
-  <p class="error" id="proofError" role="alert"></p>
-  <button class="btn primary wide" id="proofSend" type="button">نعم، أتممت التحويل ✓</button>
-  <details class="optional-note"><summary>إضافة ملاحظة أو رقم مرجع (اختياري)</summary>
-   <label class="fld"><span>اسمك (أو اتركه فارغًا: فاعل خير)</span><input id="donorName" maxlength="80"></label>
-   <label class="fld"><span>رقم مرجع إضافي (اختياري)</span><input id="txId" dir="ltr" maxlength="80"></label>
-  </details>
-  <button class="text-btn" id="proofBack" type="button">العودة / لم أحوّل بعد</button>
+ <div id="thanksBox" hidden>
+  <div class="thanks-card"><span class="ico-well">${KP.ico('<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>')}</span>
+  <h2 class="donate-step">شكرًا لعطائك</h2>
+  <p class="sub">تحويلك يتم مباشرة إلى حساب المستلم دون أي عمولة. سيقوم صاحب الحالة بتحديث شريط التقدم فور استلام المبلغ.</p>
+  <button class="btn primary wide" id="thanksClose" type="button">إغلاق</button>
+  <button class="text-btn" id="thanksAgain" type="button">التبرع بطريقة أخرى</button></div>
  </div>`
  :`<p class="sub">لا وسائل استلام مفعّلة في هذه الصفحة حاليًا.</p>`}`;
  if(!methods.length)return;
@@ -100,27 +95,9 @@ function render(){
   if(amount<=0){$("#customAmount").focus();KP.toast("أدخل مبلغ التبرع أولًا");return}
   const url=KP.payUrl(sel,amount);
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
-  $("#confirmTitle").textContent=`هل أتممت التحويل بقيمة $${KP.fmt(amount)} عبر ${KP.meta(sel.platform).name}؟`;
-  $("#proofBox").hidden=false;$("#proofBox").scrollIntoView({behavior:"smooth"})};
- $("#proofBack").onclick=()=>{$("#proofBox").hidden=true};
- KP.bindRefCopy();
- $("#proofSend").onclick=async()=>{
-  if(KP.spamBlocked("profile:"+profile.id)){$("#proofError").textContent="لديك تحويلات قيد التأكيد بالفعل";return}
-  $("#proofSend").disabled=true;
-  const{data:{session}}=await sb.auth.getSession();
-  const row={profile_id:profile.id,donor_id:session?session.user.id:null,
-   donor_name:$("#donorName").value.trim()||"فاعل خير",amount,platform:sel.platform,
-   tx_id:$("#txId").value.trim()||null,ref_code:refCode,status:"pending"};
-  let{error}=await sb.from("donations").insert(row);
-  if(error&&/ref_code/i.test(error.message)){delete row.ref_code;
-   ({error}=await sb.from("donations").insert(row))}
-  $("#proofSend").disabled=false;
-  if(error){$("#proofError").textContent=/duplicate|unique/i.test(error.message)
-   ?"كود المرجع هذا مسجّل مسبقًا، حدّث الصفحة لتوليد كود جديد.":error.message;return}
-  KP.spamRecord("profile:"+profile.id);
-  $("#proofBox").innerHTML=`<h2 class="donate-step">شكرًا لعطائك</h2>
-   <p class="sub">تم إشعار صاحب الصفحة لتأكيد وصول المبلغ وتحديث شريط التقدم.</p>
-   <a class="btn" href="index.html" style="display:inline-grid;place-items:center;text-decoration:none;padding:0 20px">إغلاق / العودة إلى Klear</a>`};
+  $("#thanksBox").hidden=false;$("#thanksBox").scrollIntoView({behavior:"smooth"})};
+ $("#thanksClose").onclick=()=>{$("#thanksBox").hidden=true;window.scrollTo({top:0,behavior:"smooth"})};
+ $("#thanksAgain").onclick=()=>{$("#thanksBox").hidden=true};
  detail();
 }
 $("#reportBtn").onclick=async()=>{

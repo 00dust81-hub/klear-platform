@@ -259,3 +259,30 @@ alter table public.donations drop constraint if exists donation_proof_check;
 alter table public.donations add column if not exists ref_code text default null;
 create unique index if not exists donations_unique_ref_code
   on public.donations (ref_code) where ref_code is not null;
+
+
+-- v23 Calm Direct Flow: owner records amounts actually received.
+alter table public.donations drop constraint if exists donation_proof_check;
+create or replace function public.record_received_donation(
+  p_case_id uuid, p_profile_id uuid, p_amount numeric, p_platform text, p_note text default ''
+) returns void language plpgsql security definer set search_path = public as $$
+declare v_owner uuid;
+begin
+  if p_amount is null or p_amount <= 0 then raise exception 'أدخل مبلغًا صحيحًا أكبر من صفر'; end if;
+  perform set_config('klear.review','1',true);
+  if p_case_id is not null then
+    select owner_id into v_owner from public.cases where id = p_case_id for update;
+    if v_owner is distinct from auth.uid() then raise exception 'غير مصرح لك بتحديث هذه الحالة'; end if;
+    insert into public.donations (case_id, donor_name, amount, platform, status)
+    values (p_case_id, coalesce(nullif(trim(p_note),''),'فاعل خير'), p_amount, p_platform, 'confirmed');
+    update public.cases set raised = raised + p_amount,
+      status = case when raised + p_amount >= amount then 'settled' else status end
+    where id = p_case_id;
+  elsif p_profile_id is not null then
+    if p_profile_id is distinct from auth.uid() then raise exception 'غير مصرح لك بتحديث هذا الملف'; end if;
+    insert into public.donations (profile_id, donor_name, amount, platform, status)
+    values (p_profile_id, coalesce(nullif(trim(p_note),''),'فاعل خير'), p_amount, p_platform, 'confirmed');
+    update public.profiles set raised = raised + p_amount where id = p_profile_id;
+  else raise exception 'حدد الحالة أو الملف المستهدف'; end if;
+end $$;
+grant execute on function public.record_received_donation(uuid,uuid,numeric,text,text) to authenticated;

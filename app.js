@@ -143,6 +143,7 @@ function caseCard(c){const p=pct(c),done=p>=100||c.status==="settled";
  const likeN=likes.filter(l=>l.case_id===c.id).length;
  const comN=comments.filter(x=>x.case_id===c.id).length;
  const methods=KP.normalizeMethods(c.methods);
+ const lastConfirmed=donations.find(d=>d.case_id===c.id&&String(d.status).startsWith("confirmed"));
  const due=c.due_date?new Date(c.due_date+"T00:00:00"):null;
  const dueSoon=due&&!done&&(due-Date.now())<7*864e5;
  return`<article class="card case-card" data-case="${c.id}">
@@ -163,6 +164,7 @@ function caseCard(c){const p=pct(c),done=p>=100||c.status==="settled";
  <span class="dwell-eye" title="قراءات عميقة">${ICONS.eye}<span dir="ltr">${KP.fmt(c.dwell_reads||0)}</span></span></span></div>
  <div class="progress"><i style="width:${p}%"></i></div>
  ${done?"":KP.microLine(c.amount,c.raised)}
+ ${lastConfirmed?`<p class="fine">تم تأكيد مساهمة بقيمة ${money(lastConfirmed.amount)} عبر ${esc(KP.meta(lastConfirmed.platform)?.name||lastConfirmed.platform)}</p>`:""}
  ${done&&c.thank_you_note?`<div class="thanks-box"><small>رسالة شكر بعد الإغلاق</small><p>${esc(c.thank_you_note)}</p>
  ${c.settlement_receipt_url?`<button class="text-btn" data-act="receipt">عرض إيصال السداد</button>`:""}</div>`:""}
  <div class="actions">
@@ -333,10 +335,10 @@ function newCaseModal(){
   closeModal();toast("نُشرت حالتك بنجاح.");await loadAll();switchView("feed")};
 }
 
-/* ===== Donate: zero-friction one-tap confirmation ===== */
+/* ===== Donate: calm direct flow, thanks only ===== */
 function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
  const methods=KP.normalizeMethods(c.methods);
- let amount=25,custom=false,sel=methods[0];const refCode=KP.makeRefCode();
+ let amount=25,custom=false,sel=methods[0];
  const chips=[10,25,50,100];
  openModal(`<div class="sheet-handle"></div><h2>تبرع مباشر ذكي</h2>
  <p class="sub">${esc(c.title)} — المتبقي ${money(remain)}</p>
@@ -351,19 +353,14 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
   ${KP.icon(m.platform)}<span class="pay-card-txt"><b>${KP.meta(m.platform).name}</b><small>${KP.meta(m.platform).desc}</small></span>
   <span class="radio-dot"></span></button>`).join("")}</div>
  <div id="methodDetail"></div>
- ${KP.refLineHTML(refCode)}
  <button class="btn primary wide smart-main" id="smartBtn"></button>
  <p class="trust-line">الدفع يتم مباشرة عبر المنصة الرسمية المختارة — لا نحتفظ بأي بطاقات أو أموال.</p>
- <div id="proofBox" hidden>
-  <h3 id="confirmTitle"></h3>
-  <p class="fine">لن يتحرك شريط التقدم حتى يؤكد صاحب الحالة وصول المبلغ فعلًا في حسابه.</p>
-  <p class="error" id="proofError" role="alert"></p>
-  <button class="btn primary wide" id="proofSend" type="button">نعم، أتممت التحويل ✓</button>
-  <details class="optional-note"><summary>إضافة ملاحظة أو رقم مرجع (اختياري)</summary>
-   <label class="fld"><span>اسمك (أو اتركه فارغًا: فاعل خير)</span><input id="donorName" maxlength="80"></label>
-   <label class="fld"><span>رقم مرجع إضافي (اختياري)</span><input id="txId" dir="ltr" maxlength="80"></label>
-  </details>
-  <button class="text-btn" id="proofBack" type="button">العودة / لم أحوّل بعد</button>
+ <div id="thanksBox" hidden>
+  <div class="thanks-card"><span class="ico-well">${KP.ico('<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>')}</span>
+  <h3>شكرًا لعطائك</h3>
+  <p class="sub">تحويلك يتم مباشرة إلى حساب المستلم دون أي عمولة. سيقوم صاحب الحالة بتحديث شريط التقدم فور استلام المبلغ.</p>
+  <button class="btn primary wide" id="thanksClose" type="button">إغلاق</button>
+  <button class="text-btn" id="thanksAgain" type="button">التبرع بطريقة أخرى</button></div>
  </div>`,"sheet");
  const detail=()=>{const box=$("#methodDetail");
   if(sel.platform==="binance"&&sel.mode==="id")box.innerHTML=`<div class="binance-id">
@@ -399,38 +396,19 @@ function donateModal(c){const remain=Math.max(0,c.amount-c.raised);
   if(amount<=0)return toast("اختر مبلغًا صحيحًا أولًا");
   const url=KP.payUrl(sel,amount);
   if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
-  $("#confirmTitle").textContent=`هل أتممت التحويل بقيمة $${KP.fmt(amount)} عبر ${KP.meta(sel.platform).name}؟`;
-  $("#proofBox").hidden=false;$("#proofBox").scrollIntoView({behavior:"smooth"})};
- $("#proofBack").onclick=()=>{$("#proofBox").hidden=true};
- KP.bindRefCopy();
- $("#proofSend").onclick=async()=>{
-  if(KP.spamBlocked("case:"+c.id)){$("#proofError").textContent="لديك تحويلات قيد التأكيد بالفعل";return}
-  $("#proofSend").disabled=true;
-  const row={case_id:c.id,donor_id:user.id,
-   donor_name:$("#donorName").value.trim()||"فاعل خير",amount,platform:sel.platform,
-   tx_id:$("#txId").value.trim()||null,ref_code:refCode,status:"pending"};
-  let{error}=await sb.from("donations").insert(row);
-  if(error&&/ref_code/i.test(error.message)){delete row.ref_code;
-   ({error}=await sb.from("donations").insert(row))}
-  $("#proofSend").disabled=false;
-  if(error){$("#proofError").textContent=/duplicate|unique/i.test(error.message)
-   ?"كود المرجع هذا مسجّل مسبقًا، أغلق النافذة وافتحها لتوليد كود جديد.":error.message;return}
-  KP.spamRecord("case:"+c.id);
-  closeModal();toast("شكرًا لعطائك — تم إشعار صاحب الحالة لتأكيد وصول المبلغ وتحديث شريط التقدم.");
-  await loadAll()};
+  $("#thanksBox").hidden=false;$("#thanksBox").scrollIntoView({behavior:"smooth"})};
+ $("#thanksClose").onclick=closeModal;
+ $("#thanksAgain").onclick=()=>{$("#thanksBox").hidden=true};
  detail();
 }
 
 /* ===== Dashboard ===== */
-function statusBadge(s){return s==="pending"?'<span class="badge warn">بانتظار المطابقة</span>'
+function statusBadge(s){return s==="pending"?'<span class="badge warn">قيد التأكيد</span>'
  :s==="rejected"?'<span class="badge">مرفوض</span>':'<span class="badge done">مؤكّد من المستلم</span>'}
 function renderDashboard(){if(!user||!profile)return;
  const mine=cases.filter(c=>c.owner_id===user.id);
  const myIds=new Set(mine.map(c=>c.id));
- const pendingAll=donations.filter(d=>d.status==="pending"&&(myIds.has(d.case_id)||d.profile_id===user.id));
- const pending=pendingAll.filter(d=>Date.now()-new Date(d.created_at).getTime()<=48*3600000);
- const expired=pendingAll.filter(d=>Date.now()-new Date(d.created_at).getTime()>48*3600000);
- const confirmed=donations.filter(d=>d.status.startsWith("confirmed")&&(myIds.has(d.case_id)||d.profile_id===user.id));
+ const confirmed=donations.filter(d=>String(d.status).startsWith("confirmed")&&(myIds.has(d.case_id)||d.profile_id===user.id));
  const raised=mine.reduce((s,c)=>s+Number(c.raised||0),0);
  const dwell=mine.reduce((s,c)=>s+(c.dwell_reads||0),0);
  $("#kpiGrid").innerHTML=[
@@ -438,32 +416,24 @@ function renderDashboard(){if(!user||!profile)return;
   ["قراءات عميقة لحالاتي",`<span dir="ltr">${KP.fmt(dwell)}</span>`],
   ["تحويلات مؤكدة",`<span dir="ltr">${confirmed.length}</span>`]
  ].map(([l,v])=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join("");
- const pb=$("#pendingBadge");pb.hidden=!pending.length;pb.textContent=pending.length;
- $("#pendingBox").innerHTML=(pending.length?pending.map(d=>{
-  const c=cases.find(x=>x.id===d.case_id);
-  return`<div class="pending-row"><div><b>${money(d.amount)} عبر ${esc(KP.meta(d.platform)?.name||d.platform)}</b>
-   <small>${esc(d.donor_name||"فاعل خير")} · ${KP.timeAgo(d.created_at)}
-   ${c?" · "+esc(c.title):" · رابطك العام"}</small>
-   ${d.ref_code?`<span class="ref-badge" dir="ltr">${esc(d.ref_code)}</span>
-    <button class="text-btn" data-copy-ref="${esc(d.ref_code)}">نسخ</button>`:""}
-   ${d.tx_id?`<small dir="ltr">${esc(d.tx_id)}</small>`:""}
-   <p class="fine">تأكد من وصول ${money(d.amount)} في حسابك الفعلي ثم اضغط تأكيد.</p></div>
-   <div class="row-actions"><button class="btn primary" data-review="confirm" data-id="${d.id}">وصلني المبلغ ✓</button>
-   <button class="btn ghost" data-review="reject" data-id="${d.id}">لم يصلني ✕</button></div></div>`}).join("")
-  :'<p class="sub">لا تحويلات بانتظار تأكيدك الآن.</p>')
-  +(expired.length?`<details class="expired-box"><summary>منتهية الصلاحية (${expired.length})</summary>
-   ${expired.map(d=>`<p class="fine">${money(d.amount)} عبر ${esc(KP.meta(d.platform)?.name||d.platform)} · ${KP.timeAgo(d.created_at)}${d.ref_code?` · <span dir="ltr">${esc(d.ref_code)}</span>`:""}</p>`).join("")}</details>`:"");
- KP.bindRefCopy($("#pendingBox"));
- $$("#pendingBox [data-review]").forEach(b=>b.onclick=async()=>{
-  b.disabled=true;
-  const{error}=await sb.rpc("review_donation",{p_donation_id:b.dataset.id,p_action:b.dataset.review});
-  if(error){b.disabled=false;return toast(error.message)}
-  toast(b.dataset.review==="confirm"?"أُكّد التحويل وحُدّث شريط التقدم.":"رُفض التحويل دون احتسابه.");
-  await loadAll()});
+ const profileGoal=profile.goal_enabled&&Number(profile.goal)>0;
+ $("#receivedBox").innerHTML=
+  (profileGoal?`<div class="pending-row"><div><b>رابط التبرع الشخصي</b>
+   <small>${money(profile.raised)} من ${money(profile.goal)}</small></div>
+   <button class="btn primary" data-record-profile="1">+ تسجيل مبلغ وصلني</button></div>`:"")
+  +(confirmed.length?confirmed.slice(0,12).map(d=>{
+   const c=cases.find(x=>x.id===d.case_id);
+   return`<div class="pending-row"><div><b>تم تأكيد مساهمة بقيمة ${money(d.amount)} عبر ${esc(KP.meta(d.platform)?.name||d.platform)}</b>
+   <small>${KP.timeAgo(d.created_at)}${c?" · "+esc(c.title):" · رابطك العام"}</small></div>
+   ${statusBadge(d.status)}</div>`}).join("")
+  :'<p class="sub">لا مبالغ مستلمة مسجلة بعد. عند وصول مبلغ لحسابك سجّله من زر «+ تسجيل مبلغ وصلني» بجانب حالتك.</p>');
+ const rp=$("#receivedBox [data-record-profile]");
+ if(rp)rp.onclick=()=>recordReceivedModal(null,user.id,"رابط التبرع الشخصي");
  $("#myCases").innerHTML=mine.length?mine.map(c=>`<div class="pending-row"><div>
   <b>${esc(c.title)}</b><small>${money(c.raised)} من ${money(c.amount)} · <span dir="ltr">${pct(c)}%</span></small></div>
   <div class="row-actions">
-  ${pct(c)>=100?`<button class="btn" data-thanks="${c.id}">إضافة رسالة شكر / إيصال سداد</button>`:""}
+  ${pct(c)>=100?`<button class="btn" data-thanks="${c.id}">إضافة رسالة شكر / إيصال سداد</button>`
+   :`<button class="btn primary" data-record-case="${c.id}">+ تسجيل مبلغ وصلني</button>`}
   <button class="btn ghost" data-del-case="${c.id}">حذف الحالة</button></div></div>`).join("")
   :emptyState(ICONS.inbox,"لم تنشر أي حالة بعد.","ابدأ بنشر حالتك الأولى بشفافية كاملة.",
    `<button class="btn primary" id="dashNewCase" type="button">+ نشر حالة جديدة</button>`);
@@ -473,12 +443,14 @@ function renderDashboard(){if(!user||!profile)return;
   const{error}=await sb.from("cases").delete().eq("id",b.dataset.delCase);
   if(error)return toast(error.message);toast("حُذفت الحالة.");await loadAll()});
  $$("#myCases [data-thanks]").forEach(b=>b.onclick=()=>thanksModal(cases.find(c=>c.id===b.dataset.thanks)));
+ $$("#myCases [data-record-case]").forEach(b=>b.onclick=()=>{
+  const c=cases.find(x=>x.id===b.dataset.recordCase);recordReceivedModal(c.id,null,c.title)});
  const myDon=donations.filter(d=>d.donor_id===user.id);
  $("#myDonations").innerHTML=myDon.length?myDon.map(d=>`<div class="pending-row"><div>
   <b>${money(d.amount)}</b> عبر ${esc(KP.meta(d.platform)?.name||d.platform)}
   <small>${new Date(d.created_at).toLocaleString("ar")}</small></div>${statusBadge(d.status)}</div>`).join("")
   :'<p class="sub">لا تبرعات مسجلة من حسابك بعد.</p>';
- drawChart(confirmed);coach(mine,pending)}
+ drawChart(confirmed);coach(mine)}
 function drawChart(confirmed){const cv=$("#chart");if(!cv)return;const x=cv.getContext("2d");
  x.clearRect(0,0,cv.width,cv.height);x.fillStyle="#8E8E93";x.font="13px Inter";
  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));
@@ -492,14 +464,39 @@ function drawChart(confirmed){const cv=$("#chart");if(!cv)return;const x=cv.getC
   x.fillStyle="#8E8E93";x.textAlign="center";x.fillText(d.label,i*bw+bw/2,cv.height-12);
   if(d.sum)x.fillText("$"+KP.fmt(d.sum),i*bw+bw/2,cv.height-42-h)})}
 let coachI=0;
-function coach(mine,pending){const tips=[];
+function coach(mine){const tips=[];
  if(!mine.length)tips.push("انشر حالتك الأولى بعنوان واضح وقصة صادقة ووسيلة استلام رسمية.");
- if(pending.length)tips.push(`لديك ${pending.length} تحويل بانتظار المطابقة. تأكد من حسابك ثم أكّد أو ارفض.`);
+ if(pending.length)tips.push(`لديك ${pending.length} تحويل قيد التأكيد. تأكد من حسابك ثم أكّد أو ارفض.`);
  if(mine.some(c=>pct(c)>=70&&pct(c)<100))tips.push("إحدى حالاتك قاربت الاكتمال. شارك بطاقة الستوري 9:16 الآن.");
  if(profile&&!profile.public_enabled)tips.push("فعّل رابط التبرع المباشر من ملفك الشخصي ليصلك الدعم دون حساب للمتبرع.");
  if(!tips.length)tips.push("شارك حالتك ببطاقة ستوري، وحدّث قصتك عند كل تقدم حقيقي.");
  $("#coachBox").innerHTML=`<p>${esc(tips[coachI%tips.length])}</p>`;
- $("#coachBtn").onclick=()=>{coachI++;coach(mine,pending)}}
+ $("#coachBtn").onclick=()=>{coachI++;coach(mine)}}
+function recordReceivedModal(caseId,profileId,label){
+ openModal(`<h2>تسجيل مبلغ وصلني</h2><p class="sub">${esc(label||"")}</p>
+ <label class="fld"><span>المبلغ الذي وصلك ($)</span>
+ <input id="recAmount" type="number" min="1" inputmode="decimal" required placeholder="25"></label>
+ <label class="fld"><span>المنصة التي وصلك عليها المبلغ</span>
+ <select id="recPlatform"><option value="paypal">PayPal</option>
+ <option value="binance">Binance Pay</option><option value="stripe">Stripe</option>
+ <option value="wise">Wise</option><option value="revolut">Revolut</option>
+ <option value="bank">تحويل بنكي</option></select></label>
+ <label class="fld"><span>ملاحظة قصيرة (اختياري)</span>
+ <input id="recNote" maxlength="80" placeholder="فاعل خير"></label>
+ <p class="error" id="recError" role="alert"></p>
+ <button class="btn primary wide" id="recSave" type="button">حفظ وتحديث الشريط</button>`);
+ $("#recAmount").focus();
+ $("#recSave").onclick=async()=>{
+  const amount=Number($("#recAmount").value),err=$("#recError");
+  if(!(amount>0)){err.textContent="أدخل مبلغًا صحيحًا أكبر من صفر.";$("#recAmount").focus();return}
+  $("#recSave").disabled=true;
+  const{error}=await sb.rpc("record_received_donation",{
+   p_case_id:caseId||null,p_profile_id:profileId||null,p_amount:amount,
+   p_platform:$("#recPlatform").value,p_note:$("#recNote").value.trim()});
+  $("#recSave").disabled=false;
+  if(error){err.textContent=error.message;return}
+  closeModal();toast("تم تحديث شريط التقدم بنجاح");
+  await loadProfile();await loadAll()};}
 function thanksModal(c){let receiptUrl=c.settlement_receipt_url||"";
  openModal(`<h2>رسالة شكر / إيصال سداد</h2><p class="sub">${esc(c.title)}</p>
  <label class="fld"><span>رسالة الشكر (220 حرفًا كحد أقصى)</span>
