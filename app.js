@@ -1,5 +1,5 @@
 "use strict";
-/* Klear v30 — Supabase production — Supabase only. No seed/demo/local data. */
+/* Klear v31 — Supabase production — Supabase only. No seed/demo/local data. */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=KP.esc,db=window.KlearDB, sb=db&&db.client;
 let user=null,profile=null,cases=[],comments=[],likes=[],donations=[],reports=[];
@@ -19,6 +19,7 @@ home:KP.ico('<path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/>'),
 grid:KP.ico('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
 checkCircle:KP.ico('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/>'),
 sparkle:KP.ico('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>'),
+globe:KP.ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/>'),
 inbox:KP.ico('<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6l2-8Z"/>')};
 $$("[data-ico]").forEach(el=>el.innerHTML=ICONS[el.dataset.ico]||"");
 $("#logoMain").innerHTML=KP.LOGO;$("#logoTop").innerHTML=KP.LOGO;
@@ -236,7 +237,7 @@ async function loadProfile(){
   const ins=await sb.from("profiles").insert({id:user.id,name}).select().single();
   profile=ins.data||{id:user.id,name,methods:[],role:"user"};
  }
- $("#avatarTxt").textContent=KP.initials(profile.name||user.email);
+ $("#avatarTxt").textContent=KP.initials(profile.name||user.email);const ca=$("#composerAvatar");if(ca)ca.textContent=KP.initials(profile.name||user.email);
  $$(".admin-nav").forEach(b=>b.hidden=profile.role!=="admin");
 }
 async function enterApp(){
@@ -272,36 +273,43 @@ function caseCard(c){const p=pct(c),done=p>=100||c.status==="settled";
  const lastConfirmed=donations.find(d=>d.case_id===c.id&&String(d.status).startsWith("confirmed"));
  const due=c.due_date?new Date(c.due_date+"T00:00:00"):null;
  const dueSoon=due&&!done&&(due-Date.now())<7*864e5;
+ const img=c.image_url||c.proof_url||(done?c.settlement_receipt_url:"");
+ const meta=[KP.timeAgo(c.created_at),[c.city,c.country].filter(Boolean).join("، "),c.category||"",c.zakat?"مؤهل للزكاة":"",c.ramadan_category||""].filter(Boolean);
  return`<article class="card case-card" data-case="${c.id}">
- <div class="card-head"><span class="avatar-circle">${esc(KP.initials(c.owner_name))}</span>
- <div class="card-who"><div class="card-name">${esc(c.owner_name)} ${c.verified?`<span class="dot" title="موثقة"></span>`:""}</div>
- <div class="card-tags">${esc([c.city,c.country].filter(Boolean).join("، "))}${c.verified?" · موثقة":""}${c.zakat?" · مؤهل للزكاة":""}${c.ramadan_category?" · "+esc(c.ramadan_category):""}</div></div>
+ <div class="card-head"><span class="post-avatar">${esc(KP.initials(c.owner_name))}</span>
+ <div class="card-who"><div class="card-name">${esc(c.owner_name)} ${c.verified?`<span class="verified-badge" title="موثقة">${ICONS.check}</span>`:""}</div>
+ <div class="card-tags">${meta.map(esc).join(" · ")} <span class="globe-ico">${ICONS.globe}</span></div></div>
  <div class="card-menu-wrap"><button class="icon-btn" data-act="menu" aria-label="خيارات">${ICONS.dots}</button>
  <div class="card-menu" hidden>
   <button data-act="story">بطاقة ستوري 9:16</button>
-  <button data-act="share">مشاركة الحالة</button>
+  <button data-act="share">مشاركة</button>
   <button data-act="report">بلاغ</button>
  </div></div></div>
  <h3 class="card-title">${esc(c.title)}</h3>
  <p class="story">${esc(c.story)}</p>
- ${c.story&&c.story.length>140?`<button class="more-btn" data-act="more" type="button">عرض المزيد</button>`:""}
+ ${c.story&&c.story.length>180?`<button class="more-btn" data-act="more" type="button">عرض المزيد</button>`:""}
  ${dueSoon?`<p class="due">موعد الاستحقاق قريب: ${due.toLocaleDateString("ar",{day:"numeric",month:"long",year:"numeric"})}</p>`:""}
- <div class="amounts"><span>${money(c.raised)} <small>من ${money(c.amount)}</small></span>
- <span class="amounts-side"><span class="percent" dir="ltr">${p}%</span>
- <span class="dwell-eye" title="قراءات عميقة">${ICONS.eye}<span dir="ltr">${KP.fmt(c.dwell_reads||0)}</span></span></span></div>
- <div class="progress"><i style="width:${p}%"></i></div>
- ${done?"":KP.microLine(c.amount,c.raised)}
- ${lastConfirmed?`<p class="fine">تم تأكيد مساهمة بقيمة ${money(lastConfirmed.amount)} عبر ${esc(KP.meta(lastConfirmed.platform)?.name||lastConfirmed.platform)}</p>`:""}
- ${done&&c.thank_you_note?`<div class="thanks-box"><small>رسالة شكر بعد الإغلاق</small><p>${esc(c.thank_you_note)}</p>
- ${c.settlement_receipt_url?`<button class="text-btn" data-act="receipt">عرض إيصال السداد</button>`:""}</div>`:""}
- <div class="card-cta-row">
-  ${done?`<span class="badge done">${ICONS.check} تم السداد <span dir="ltr">100%</span></span>`
-        :`<button class="btn primary donate-btn" data-act="donate">تبرع مباشر</button>
-          <span class="card-pay-icons">${methods.slice(0,4).map(m=>KP.icon(m.platform)).join("")}</span>`}
+ ${img?`<button class="post-image" data-act="image" type="button"><img src="${esc(img)}" alt="صورة الحالة" loading="lazy"></button>`:""}
+ <div class="fundraiser">
+  <div class="amounts"><span>${money(c.raised)} <small>من ${money(c.amount)}</small></span>
+  <span class="percent" dir="ltr">${p}%</span></div>
+  <div class="progress"><i style="width:${p}%"></i></div>
+  ${done?"":KP.microLine(c.amount,c.raised)}
+  ${lastConfirmed?`<p class="fine">آخر مساهمة مؤكدة: ${money(lastConfirmed.amount)} عبر ${esc(KP.meta(lastConfirmed.platform)?.name||lastConfirmed.platform)}</p>`:""}
+  ${done&&c.thank_you_note?`<div class="thanks-box"><small>رسالة شكر بعد الإغلاق</small><p>${esc(c.thank_you_note)}</p></div>`:""}
+  <div class="card-cta-row">
+   ${done?`<span class="badge done">${ICONS.check} تم السداد <span dir="ltr">100%</span></span>`
+         :`<button class="btn primary donate-btn" data-act="donate">تبرع مباشر</button>
+           <span class="card-pay-icons">${methods.slice(0,6).map(m=>KP.icon(m.platform)).join("")}</span>`}
+  </div>
+ </div>
+ <div class="engagement-row">
+  <span>${ICONS.like} <span dir="ltr">${KP.fmt(likeN)}</span> إعجاب · <span dir="ltr">${KP.fmt(c.dwell_reads||0)}</span> قراءة</span>
+  <button type="button" data-act="comments"><span dir="ltr">${KP.fmt(comN)}</span> تعليقات</button>
  </div>
  <div class="card-social-bar">
-  <button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span>إعجاب</span><span dir="ltr">${likeN}</span></button>
-  <button class="act" data-act="comments" aria-label="تعليقات">${ICONS.comment}<span>تعليقات</span><span dir="ltr">${comN}</span></button>
+  <button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span>إعجاب</span></button>
+  <button class="act" data-act="comments" aria-label="تعليق">${ICONS.comment}<span>تعليق</span></button>
   <button class="act" data-act="share" aria-label="مشاركة">${ICONS.share}<span>مشاركة</span></button>
   <button class="act" data-act="kora" aria-label="Kora AI">${KP.LOGO}<span>Kora AI</span></button>
  </div></article>`}
@@ -319,6 +327,7 @@ function bindCards(root){root.querySelectorAll("[data-case]").forEach(card=>{
   if(act==="story")storyCard(c);
   if(act==="report")reportModal("case",c.id,c.title);
   if(act==="kora")koraVerify(c,true);
+  if(act==="image"){const im=card.querySelector(".post-image img");if(im)openModal(`<h2>صورة الحالة</h2><img src="${esc(im.src)}" alt="صورة الحالة" style="width:100%;border-radius:14px">`);return}
   if(act==="receipt")openModal(`<h2>إيصال السداد</h2><img src="${esc(c.settlement_receipt_url)}" alt="إيصال السداد" style="width:100%;border-radius:14px">`);
  })});
  observeDwell(root)}
@@ -416,6 +425,9 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeKora()}});
 
 /* ===== New case ===== */
 $("#newCaseBtn").onclick=newCaseModal;
+["#composerOpen","#composerNew"].forEach(s=>{const el=$(s);if(el)el.onclick=newCaseModal});
+const ck=$("#composerKora");if(ck)ck.onclick=()=>{newCaseModal();setTimeout(()=>{const t=$("#ncStory");if(t)t.focus()},80)};
+const cm=$("#composerMethods");if(cm)cm.onclick=()=>location.href="profile.html";
 function newCaseModal(){
  const methods0=KP.normalizeMethods(profile&&profile.methods);
  openModal(`<h2>نشر حالة سداد دين</h2>

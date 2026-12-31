@@ -593,3 +593,43 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 @media(max-width:480px){.otp-boxes{gap:8px}.auth-card .otp-box{width:44px;height:52px;font-size:20px}}
 @media(max-width:360px){.otp-boxes{gap:6px}.auth-card .otp-box{width:40px;height:50px}}
 @media(prefers-reduced-motion:reduce){.otp-boxes.shake{animation:none}.auth-card .otp-box{transition:none}}
+
+/* ===== v31 social feed ===== */
+.cards{display:flex;flex-direction:column;max-width:620px;width:100%;margin:22px auto 0;gap:12px}
+.case-card{background:#0A0A0C;border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:16px;gap:10px;height:auto}
+.post-avatar{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#141418;border:1px solid rgba(255,255,255,.12);font-weight:700}
+.card-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.verified-badge{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#F5F5F7;color:#000}
+.verified-badge svg{width:10px;height:10px}
+.card-tags{font-size:12.5px;color:#A1A1AA;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.globe-ico{display:inline-flex}.globe-ico svg{width:13px;height:13px}
+.card-title{font-size:17px;font-weight:700;line-height:1.45;margin:2px 0 0}
+.case-card .story{font-size:15px;line-height:1.8;color:#E4E4E7;-webkit-line-clamp:4;margin:0}
+.post-image{padding:0;border:0;background:none;cursor:pointer;width:calc(100% + 32px);margin-inline:-16px}
+.post-image img{width:100%;max-height:360px;object-fit:cover;display:block}
+.fundraiser{background:#121216;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.fundraiser .progress{height:6px;margin:2px 0}
+.fundraiser .card-cta-row{margin-top:4px}
+.engagement-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#A1A1AA}
+.engagement-row>span{display:inline-flex;align-items:center;gap:5px}.engagement-row svg{width:14px;height:14px}
+.engagement-row button{background:none;border:0;color:#A1A1AA;font:inherit;cursor:pointer;padding:2px}
+.card-social-bar{border-top:1px solid rgba(255,255,255,.08);padding-top:6px;gap:0}
+.card-social-bar .act{height:40px;min-height:40px;font-size:13px;border-radius:8px;background:transparent}
+.card-social-bar .act:active{background:rgba(255,255,255,.06)}
+.composer{max-width:620px;margin:18px auto 0;background:#0A0A0C;border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px}
+.composer-top{display:flex;gap:10px;align-items:center}
+.composer-avatar{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:#141418;border:1px solid rgba(255,255,255,.12);font-weight:700}
+.composer-pill{flex:1;min-height:44px;border-radius:999px;background:#141418;border:1px solid rgba(255,255,255,.08);color:#A1A1AA;text-align:start;padding:0 16px;font:inherit;font-size:14px;cursor:pointer}
+.composer-actions{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.08);margin-top:12px;padding-top:8px}
+.composer-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;background:none;border:0;color:#E4E4E7;font:inherit;font-size:13px;cursor:pointer;border-radius:8px;white-space:nowrap}
+.composer-actions button:active{background:rgba(255,255,255,.06)}
+.composer-actions svg{width:17px;height:17px;flex:none}
+@media(max-width:640px){
+ .container{padding-inline:0}
+ .feed-head,.composer{margin-inline:14px}
+ .cards{gap:8px;background:#000;margin-top:14px}
+ .case-card{width:100%;border-radius:0;border-inline:0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);padding:14px}
+ .post-image{width:calc(100% + 28px);margin-inline:-14px}
+ .empty-state{margin-inline:14px}
+}
+@media(max-width:380px){.composer-actions button{font-size:12px;gap:4px}.card-social-bar .act{font-size:12px}}
