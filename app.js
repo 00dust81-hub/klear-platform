@@ -688,32 +688,56 @@ function renderAdmin(){if(!profile||profile.role!=="admin")return;
   const{error}=await sb.from("cases").update({verified:!c.verified}).eq("id",c.id);
   if(error)return toast(error.message);await loadAll()})}
 
-/* ===== Kora ===== */
+/* ===== Kora AI: DeepSeek via secure Edge Function + local fallback ===== */
+let koraHistory=[],koraCaseId=null,koraBusy=false;
 function koraSay(text,mine){const box=$("#koraMsgs");
- box.innerHTML+=`<div class="msg ${mine?"me":"bot"}">${esc(text)}</div>`;
- box.scrollTop=box.scrollHeight}
+ box.innerHTML+=`<div class="msg ${mine?"me":"bot"}">${esc(text).replace(/\n/g,"<br>")}</div>`;
+ box.scrollTop=box.scrollHeight;return box.lastElementChild}
 function openKora(){$("#koraPop").hidden=false;
- if(!$("#koraMsgs").innerHTML)koraSay("مرحبًا، أنا Kora AI. أساعدك في فهم مؤشرات الحالات داخل Klear والتبرع بأمان. مؤشراتي مساعدة ولا تغني عن التحقق الرسمي.")}
+ if(!$("#koraMsgs").innerHTML)koraSay("مرحبًا، أنا Kora AI. أفحص بيانات الحالة والحساب والمستندات المتاحة داخل Klear وأعطيك تقييم مصداقية ومخاطر وأسئلة ناقصة. لا أبحث في الإنترنت الخارجي حاليًا، وتقييمي لا يغني عن تحقق الإدارة.")}
 function closeKora(){$("#koraPop").hidden=true}
 $("#koraFab").onclick=openKora;$("#koraClose").onclick=closeKora;
-function koraVerify(c,open){if(open)openKora();
- const methods=KP.normalizeMethods(c.methods);
- koraSay(`فحص «${c.title}»: صاحبها ${c.owner_name}، ${c.verified?"موثقة من الإدارة":"غير موثقة بعد"}، `+
- `جُمع ${moneyText(c.raised)} من ${moneyText(c.amount)} (${pct(c)}%)، وسائل رسمية: ${methods.map(m=>KP.meta(m.platform).name).join("، ")||"لا وسائل"}، `+
- `قراءات عميقة ${c.dwell_reads||0}. لا يتحرك المجموع إلا بعد تأكيد صاحب الحالة وصول التحويل.`)}
+function koraLocal(q,c){
+ if(c){const methods=KP.normalizeMethods(c.methods);
+  return `تقييم داخلي مبدئي لحالة «${c.title}»:\n`+
+  `• صاحبها: ${c.owner_name} — ${c.verified?"موثقة من الإدارة":"غير موثقة بعد"}.\n`+
+  `• جُمع ${moneyText(c.raised)} من ${moneyText(c.amount)} (${pct(c)}%)، وسائل رسمية: ${methods.map(m=>KP.meta(m.platform).name).join("، ")||"لا وسائل"}.\n`+
+  `• قراءات عميقة ${c.dwell_reads||0}، وإيصال سداد ${c.settlement_receipt_url?"موجود":"غير موجود"}.\n`+
+  `المخاطر/النواقص: ${c.verified?"لا توجد علامة خطر ظاهرة من هذه البيانات وحدها.":"غياب توثيق الإدارة يرفع الحذر."} اسأل عن مستند الدين وإثبات الاستحقاق قبل التبرع الكبير.\n`+
+  `ملاحظة: هذا فحص محلي احتياطي داخل Klear فقط، وليس بحثًا في الإنترنت.`}
+ if(/تبرع|دفع/.test(q))return "تبرع فقط عبر المنصات الرسمية داخل البطاقة. بعد التحويل يسجّل صاحب الحالة المبلغ الواصل من لوحته فيتحرك شريط التقدم. لا ترسل كلمات مرور أو رموز تحقق لأي شخص.";
+ if(/نشر|حالة/.test(q))return "لنشر حالة اضغط + واربط وسيلة استلام رسمية واحدة على الأقل، واكتب قصة صادقة دون أرقام هوية أو هاتف في النص.";
+ return "اكتب اسم حالة أو صاحبها، أو افتح Kora من بطاقة الحالة، لأفحص بياناتها وحساب صاحبها والمستندات المتاحة داخل Klear."}
+async function askKora(message,mode="chat",caseObj=null){
+ if(koraBusy)return;openKora();koraBusy=true;
+ const c=caseObj||cases.find(x=>x.id===koraCaseId)||cases.find(x=>(x.title+x.owner_name).includes(message));
+ if(c)koraCaseId=c.id;
+ koraSay(message,true);
+ const wait=koraSay("Kora يفحص بيانات Klear الآن…");
+ const btn=$("#koraForm button");if(btn)btn.disabled=true;
+ try{
+  const{data,error}=await sb.functions.invoke("kora-chat",{body:{
+   message,mode,case_id:c?c.id:null,history:koraHistory.slice(-8)}});
+  if(error||!data||!data.reply)throw error||new Error("empty");
+  wait.innerHTML=esc(data.reply).replace(/\n/g,"<br>");
+  koraHistory.push({role:"user",content:message},{role:"assistant",content:data.reply});
+ }catch(e){
+  const fallback=koraLocal(message,c)+"\n\n(Kora الحقيقي غير مفعّل على الخادم بعد، فهذا رد احتياطي محلي.)";
+  wait.innerHTML=esc(fallback).replace(/\n/g,"<br>");
+  koraHistory.push({role:"user",content:message},{role:"assistant",content:fallback});
+ }finally{koraBusy=false;if(btn)btn.disabled=false;$("#koraMsgs").scrollTop=$("#koraMsgs").scrollHeight}}
+function koraVerify(c,open){if(open)openKora();if(c)koraCaseId=c.id;
+ askKora(`تحقق من مصداقية حالة «${c.title}» داخل Klear: قيّم الأدلة والمخاطر والمستندات الناقصة والأسئلة اللازمة.`,"verify",c)}
 $$("[data-chip]").forEach(b=>b.onclick=()=>{openKora();const k=b.dataset.chip;
- if(k==="verify"){const c=cases.find(x=>pct(x)<100);
-  koraSay(c?"أفحص أول حالة مفتوحة الآن.":"لا حالات مفتوحة حاليًا لفحصها.");if(c)koraVerify(c)}
- if(k==="donate")koraSay("تبرع فقط عبر المنصات الرسمية داخل البطاقة. بعد التحويل يسجّل صاحب الحالة المبلغ الواصل من لوحته فيتحرك شريط التقدم. لا ترسل كلمات مرور أو رموز تحقق لأي شخص.");
- if(k==="publish")koraSay("اضغط + أعلى الشاشة، اكتب قصة صادقة، واربط وسيلة استلام رسمية واحدة على الأقل. لا تنشر أرقام هوية أو هاتف في النص.");
- if(k==="web")koraSay("بحث الويب الخارجي غير مفعّل في هذه النسخة؛ أعرض مؤشرات Klear الداخلية فقط ولا أختلق مصادر.")});
+ const c=cases.find(x=>x.id===koraCaseId)||cases.find(x=>pct(x)<100);
+ if(k==="verify"){if(c)koraVerify(c);else koraSay("لا حالات مفتوحة حاليًا لفحصها.")}
+ if(k==="account"){if(c)askKora(`افحص حساب صاحب حالة «${c.title}» داخل Klear: عمر الحساب، التوثيق، حالاته السابقة والمكتملة، وعلامات الخطر.`,"account",c);
+  else koraSay("لا حالة متاحة لفحص حساب صاحبها.")}
+ if(k==="documents"){if(c)askKora(`قيّم المستندات المتاحة لحالة «${c.title}» داخل Klear، واذكر ما ينقص لإثبات الدين والاستحقاق.`,"documents",c);
+  else koraSay("لا حالة متاحة لتقييم مستنداتها.")}
+ if(k==="donate")askKora("كيف أتبرع بأمان داخل Klear؟","chat",c)});
 $("#koraForm").onsubmit=e=>{e.preventDefault();const q=$("#koraInput").value.trim();if(!q)return;
- koraSay(q,true);$("#koraInput").value="";
- const c=cases.find(x=>(x.title+x.owner_name).includes(q));
- if(c)koraVerify(c);
- else if(/تبرع|دفع/.test(q))koraSay("اختر حالة، ثم مبلغًا ومنصة رسمية، وبعد التحويل أضف رقم العملية أو الإيصال. المجموع لا يزيد قبل تأكيد المستلم.");
- else if(/نشر|حالة/.test(q))koraSay("لنشر حالة اضغط + واربط وسيلة استلام رسمية. يمكنك تحسين الصياغة بزر Kora داخل النموذج.");
- else koraSay("أستطيع شرح مؤشرات حالة موجودة إذا كتبت اسمها أو اسم صاحبها، أو إرشادك للتبرع والنشر بأمان.")};
+ $("#koraInput").value="";askKora(q,"chat")};
 
 /* ===== Boot ===== */
 if(!db||!db.configured){

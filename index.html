@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -185,16 +185,16 @@
 <!-- Kora -->
 <button id="koraFab" class="kora-fab" type="button" aria-label="مساعد Kora AI" hidden><span id="koraLogo"></span></button>
 <div id="koraPop" class="kora-pop" hidden role="dialog" aria-label="Kora AI">
-  <div class="kora-head"><span id="koraLogo2"></span><div><strong>Kora AI</strong><small>التحقق والتوجيه داخل Klear</small></div>
+  <div class="kora-head"><span id="koraLogo2"></span><div><strong>Kora AI</strong><small>تحقق داخلي من بيانات Klear · بدون بحث ويب</small></div>
   <button class="icon-btn" id="koraClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="koraMsgs" class="kora-msgs"></div>
   <div class="chips">
     <button type="button" data-chip="verify">تحقق من حالة</button>
+    <button type="button" data-chip="account">فحص حساب صاحب الحالة</button>
+    <button type="button" data-chip="documents">تقييم المستندات المتاحة</button>
     <button type="button" data-chip="donate">كيف أتبرع بأمان؟</button>
-    <button type="button" data-chip="publish">كيف أنشر حالتي؟</button>
-    <button type="button" data-chip="web">بحث ويب عن حالة</button>
   </div>
-  <form id="koraForm" class="kora-form"><input id="koraInput" placeholder="اسأل Kora أي سؤال…"><button class="btn primary" type="submit">إرسال</button></form>
+  <form id="koraForm" class="kora-form"><input id="koraInput" placeholder="اسأل Kora أو اكتب اسم الحالة…" maxlength="2000"><button class="btn primary" type="submit">إرسال</button></form>
 </div>
 
 <!-- Generic modal -->
@@ -205,8 +205,8 @@
 
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="klear-pay.js?v=32"></script>
-<script src="supabase-client.js?v=32"></script>
-<script src="app.js?v=32"></script>
+<script src="klear-pay.js?v=33"></script>
+<script src="supabase-client.js?v=33"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>
