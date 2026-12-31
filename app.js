@@ -1,5 +1,5 @@
 "use strict";
-/* Klear Full Production v20 — Supabase only. No seed/demo/local data. */
+/* Klear v24 — Supabase production — Supabase only. No seed/demo/local data. */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=KP.esc,db=window.KlearDB, sb=db&&db.client;
 let user=null,profile=null,cases=[],comments=[],likes=[],donations=[],reports=[];
@@ -47,6 +47,27 @@ function applyRamadan(){const open=isRamadanOpen();
 $$(".ramadan-nav").forEach(b=>b.hidden=!open);
 $("#ramadanPreviewBadge").hidden=!(open&&new URLSearchParams(location.search).get("preview_ramadan")==="1");
 if(!open&&view==="ramadan")switchView("feed")}
+
+
+/* ===== Payment return (?status=paid|cancelled) ===== */
+const paymentReturn=(()=>{const q=new URLSearchParams(location.search),st=q.get("status");
+ if(st!=="paid"&&st!=="cancelled")return null;
+ q.delete("status");const qs=q.toString();
+ history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
+ return st})();
+let paymentReturnShown=false;
+function showPaymentReturn(){
+ if(!paymentReturn||paymentReturnShown)return;
+ const host=document.querySelector("#appView:not([hidden]) .container")||$("#authView");
+ if(!host)return;
+ const paid=paymentReturn==="paid",box=document.createElement("div");
+ box.className="payment-return";box.setAttribute("role","status");
+ box.innerHTML=`<span class="ico-well">${paid?ICONS.checkCircle:ICONS.shield}</span><p>${paid
+  ?"تم استلام تحويلك بنجاح — شكرًا لعطائك"
+  :"لم يكتمل التحويل بعد — لم يتم خصم أي مبلغ، ويمكنك المحاولة مجددًا وقتما تشاء"}</p>`;
+ host.prepend(box);paymentReturnShown=true;
+}
+showPaymentReturn();
 
 /* ===== Auth ===== */
 function setAuthMode(m){authMode=m;$("#tabLogin").classList.toggle("active",m==="login");
@@ -118,7 +139,7 @@ async function loadProfile(){
 async function enterApp(){
  $("#authView").hidden=true;$("#appView").hidden=false;$("#koraFab").hidden=false;
  applyRamadan();
- try{await loadProfile();await loadAll()}
+ try{await loadProfile();await loadAll();showPaymentReturn()}
  catch(e){toast("تعذر تحميل البيانات: "+(e.message||e))}
 }
 function exitApp(){user=null;profile=null;cases=[];comments=[];likes=[];donations=[];
@@ -158,6 +179,7 @@ function caseCard(c){const p=pct(c),done=p>=100||c.status==="settled";
  </div></div></div>
  <h3 class="card-title">${esc(c.title)}</h3>
  <p class="story">${esc(c.story)}</p>
+ ${c.story&&c.story.length>140?`<button class="more-btn" data-act="more" type="button">عرض المزيد</button>`:""}
  ${dueSoon?`<p class="due">موعد الاستحقاق قريب: ${due.toLocaleDateString("ar",{day:"numeric",month:"long",year:"numeric"})}</p>`:""}
  <div class="amounts"><span>${money(c.raised)} <small>من ${money(c.amount)}</small></span>
  <span class="amounts-side"><span class="percent" dir="ltr">${p}%</span>
@@ -167,15 +189,16 @@ function caseCard(c){const p=pct(c),done=p>=100||c.status==="settled";
  ${lastConfirmed?`<p class="fine">تم تأكيد مساهمة بقيمة ${money(lastConfirmed.amount)} عبر ${esc(KP.meta(lastConfirmed.platform)?.name||lastConfirmed.platform)}</p>`:""}
  ${done&&c.thank_you_note?`<div class="thanks-box"><small>رسالة شكر بعد الإغلاق</small><p>${esc(c.thank_you_note)}</p>
  ${c.settlement_receipt_url?`<button class="text-btn" data-act="receipt">عرض إيصال السداد</button>`:""}</div>`:""}
- <div class="actions">
+ <div class="card-cta-row">
   ${done?`<span class="badge done">${ICONS.check} تم السداد <span dir="ltr">100%</span></span>`
         :`<button class="btn primary donate-btn" data-act="donate">تبرع مباشر</button>
           <span class="card-pay-icons">${methods.slice(0,4).map(m=>KP.icon(m.platform)).join("")}</span>`}
-  <span class="actions-spacer"></span>
-  <button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span dir="ltr">${likeN}</span></button>
-  <button class="act" data-act="comments" aria-label="تعليقات">${ICONS.comment}<span dir="ltr">${comN}</span></button>
-  <button class="act" data-act="share" aria-label="مشاركة">${ICONS.share}</button>
-  <button class="act" data-act="kora" aria-label="تحقق Kora">${KP.LOGO}</button>
+ </div>
+ <div class="card-social-bar">
+  <button class="act ${liked?"on":""}" data-act="like" aria-label="إعجاب">${ICONS.like}<span>إعجاب</span><span dir="ltr">${likeN}</span></button>
+  <button class="act" data-act="comments" aria-label="تعليقات">${ICONS.comment}<span>تعليقات</span><span dir="ltr">${comN}</span></button>
+  <button class="act" data-act="share" aria-label="مشاركة">${ICONS.share}<span>مشاركة</span></button>
+  <button class="act" data-act="kora" aria-label="Kora AI">${KP.LOGO}<span>Kora AI</span></button>
  </div></article>`}
 function bindCards(root){root.querySelectorAll("[data-case]").forEach(card=>{
  const c=cases.find(x=>x.id===card.dataset.case);if(!c)return;
@@ -183,6 +206,7 @@ function bindCards(root){root.querySelectorAll("[data-case]").forEach(card=>{
   e.stopPropagation();const act=b.dataset.act;
   if(act==="menu"){const m=card.querySelector(".card-menu");m.hidden=!m.hidden;return}
   card.querySelector(".card-menu").hidden=true;
+  if(act==="more"){const st=card.querySelector(".story"),open=st.classList.toggle("open");b.textContent=open?"عرض أقل":"عرض المزيد";return}
   if(act==="donate")donateModal(c);
   if(act==="like")toggleLike(c);
   if(act==="comments")commentsModal(c);

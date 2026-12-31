@@ -241,7 +241,6 @@ input[type=file]{display:none!important}
 
 /* ===== Round 7 fixes ===== */
 .cards{align-items:stretch}.card{display:flex;flex-direction:column;height:100%}.card .actions{margin-top:auto;padding-top:14px}
-.actions{flex-wrap:nowrap!important;overflow:hidden;white-space:nowrap}
 .actions .act{flex:0 0 auto!important;min-width:40px;height:40px}
 .actions .act.donate{padding-inline:14px}.actions .act.settled-badge{flex:0 0 auto!important;min-width:0;padding-inline:12px}
 .msg.bot{background:#0E0E11!important;color:#F5F5F7;border:1px solid rgba(255,255,255,.10)}
@@ -291,12 +290,11 @@ label>input,label>select,label>textarea{margin-top:6px}
 .dwell-strip{margin:10px 2px 0;color:#63636B;font-size:12px}
 .row-actions{display:inline-flex;gap:8px;flex-wrap:wrap}
 /* Fit all card actions incl. report at 307px card width */
-.actions{gap:4px!important;justify-content:space-between}
 .actions .act{min-width:34px!important;padding:0 7px!important}
 .actions .act.donate{padding-inline:11px!important}
 .actions .act.settled-badge{padding-inline:10px!important}
 @media(max-width:380px){
- .card{padding:16px}.actions{gap:3px!important}.actions .act{min-width:32px!important;padding:0 5px!important;font-size:12px}
+ .card{padding:16px}
  .actions .act svg{width:15px;height:15px}.actions .act.donate{padding-inline:9px!important}
  .card-head{gap:8px}.person{width:42px;height:42px}
 }
@@ -310,7 +308,6 @@ label>input,label>select,label>textarea{margin-top:6px}
 .card-badges{flex:0 1 auto;max-width:100%}
 .badge.zakat{display:inline-flex;visibility:visible;opacity:1;white-space:nowrap}
 @media(max-width:640px){.filters{width:100%}.filters select{flex:1 1 180px;min-width:min(210px,100%)}}
-@media(max-width:380px){.actions{gap:2px!important}.actions .act{min-width:30px!important;padding-inline:4px!important}.actions .act.donate{padding-inline:7px!important}.actions .act.report-btn{padding-inline:7px!important}}
 
 /* ===== Declutter re-engineering v11 ===== */
 .topbar{height:60px;flex-wrap:nowrap;padding:0 20px;gap:14px}
@@ -545,3 +542,30 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .expired-box{margin-top:14px;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;color:#8E8E93}
 .expired-box summary{cursor:pointer;color:#A1A1AA}
 .thanks-card{text-align:center;padding:22px 6px 6px}.thanks-card .ico-well{margin:0 auto 10px}.thanks-card h3{margin:6px 0}.thanks-card .sub{max-width:420px;margin:0 auto 16px}
+
+
+/* ===== v24 polish + auto-verify ready ===== */
+#stars{opacity:.38;pointer-events:none;z-index:0}
+.auth-wrap{position:relative;z-index:1}
+.auth-card,.auth-card.beam{width:100%;max-width:100%;overflow:clip!important}
+.auth-card input,.auth-card select,.auth-card textarea{min-width:0;max-width:100%}
+#forgotBtn{margin-top:14px;display:block;text-align:center;width:100%}
+.legal-consent a{white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px}
+.card,.case-card{min-width:0;width:100%;max-width:100%;overflow:clip;padding:20px;border-radius:20px;display:flex;flex-direction:column;gap:12px}
+.card-title,.story{overflow-wrap:anywhere;word-break:break-word}
+.story{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.story.open{display:block;-webkit-line-clamp:unset;overflow:visible}
+.more-btn{align-self:flex-start;background:none;border:0;padding:2px 0;color:#A1A1AA;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.card-cta-row{display:flex;align-items:center;gap:10px;margin-top:auto}
+.card-cta-row .donate-btn{flex:1;min-height:44px;border-radius:13px}
+.card-cta-row .badge.done{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:13px}
+.card-pay-icons{display:inline-flex;align-items:center;gap:5px;flex:none}
+.card-social-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1px solid rgba(255,255,255,.07);padding-top:10px}
+.card-social-bar .act{height:38px;min-height:38px;min-width:0;width:100%;padding:0 4px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;white-space:nowrap}
+.card-social-bar .act svg{width:17px;height:17px;flex:none}
+.payment-return{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,255,255,.16);background:#0D0D10;border-radius:16px;padding:15px 17px;margin:0 0 18px;color:#F5F5F7;line-height:1.75}
+.payment-return .ico-well{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#16161A;border:1px solid rgba(255,255,255,.12)}
+.payment-return .ico-well svg{width:20px;height:20px}
+.payment-return p{margin:0}
+@media(max-width:480px){.card,.case-card{padding:18px}.card-social-bar .act{font-size:12px;gap:4px}}

@@ -286,3 +286,36 @@ begin
   else raise exception 'حدد الحالة أو الملف المستهدف'; end if;
 end $$;
 grant execute on function public.record_received_donation(uuid,uuid,numeric,text,text) to authenticated;
+
+
+-- v24: server-only auto-verified donations (called by payment-webhook Edge Function
+-- with the service_role key; never grant this to anon/authenticated).
+create or replace function public.apply_auto_donation(
+  p_case_id uuid, p_profile_id uuid, p_amount numeric,
+  p_platform text, p_tx_id text
+) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_amount is null or p_amount <= 0 then raise exception 'invalid amount'; end if;
+  if p_tx_id is null or length(trim(p_tx_id)) < 6 then raise exception 'invalid tx id'; end if;
+  if exists (select 1 from public.donations where upper(trim(tx_id)) = upper(trim(p_tx_id))) then
+    return; -- idempotent replay
+  end if;
+  perform set_config('klear.review','1',true);
+  if p_case_id is not null then
+    perform 1 from public.cases where id = p_case_id for update;
+    if not found then raise exception 'case not found'; end if;
+    insert into public.donations (case_id, donor_name, amount, platform, tx_id, status)
+    values (p_case_id, 'فاعل خير', p_amount, p_platform, trim(p_tx_id), 'confirmed_auto');
+    update public.cases set raised = raised + p_amount,
+      status = case when raised + p_amount >= amount then 'settled' else status end
+    where id = p_case_id;
+  elsif p_profile_id is not null then
+    perform 1 from public.profiles where id = p_profile_id for update;
+    if not found then raise exception 'profile not found'; end if;
+    insert into public.donations (profile_id, donor_name, amount, platform, tx_id, status)
+    values (p_profile_id, 'فاعل خير', p_amount, p_platform, trim(p_tx_id), 'confirmed_auto');
+    update public.profiles set raised = raised + p_amount where id = p_profile_id;
+  else raise exception 'target required'; end if;
+end $$;
+revoke all on function public.apply_auto_donation(uuid,uuid,numeric,text,text) from public, anon, authenticated;
+grant execute on function public.apply_auto_donation(uuid,uuid,numeric,text,text) to service_role;
