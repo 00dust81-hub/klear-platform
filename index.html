@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -38,8 +38,8 @@
       <label>كلمة المرور<input id="authPass" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
       <p id="authError" class="error" role="alert"></p>
       <button class="btn primary wide" type="submit" id="authSubmit">دخول إلى Klear</button>
-      <button class="btn ghost wide" type="button" id="demoBtn">تجربة فورية بحساب تجريبي</button>
-      <p class="fine">نسخة تجريبية تحفظ البيانات على جهازك فقط. لا تستخدم كلمة مرور حقيقية مهمة.</p>
+      <button class="text-btn" type="button" id="forgotBtn">نسيت كلمة المرور؟</button>
+      <p class="fine">حساب حقيقي محفوظ في قاعدة بيانات Klear. كلمة المرور 8 أحرف على الأقل.</p>
     </form>
     <p class="legal-consent">بمتابعة الدخول أو إنشاء حساب، فإنك توافق على <a href="legal.html#terms">شروط الاستخدام</a> و<a href="legal.html#privacy">سياسة الخصوصية</a> و<a href="legal.html#payments">سياسة التبرعات المباشرة</a>.</p>
     <nav class="legal-quick" aria-label="روابط قانونية"><a href="legal.html#privacy">الخصوصية</a><span>·</span><a href="legal.html#terms">الشروط</a><span>·</span><a href="legal.html#payments">الدفع المباشر</a><span>·</span><a href="legal.html#safety">الأمان</a><span>·</span><span>© 2026 Klear</span></nav>
@@ -85,14 +85,14 @@
         </div>
       </div>
       <div id="feedList" class="cards"></div>
-      <p id="feedEmpty" class="empty" hidden>لا توجد حالات مطابقة الآن.</p>
+      
     </section>
 
     <section id="view-settled" class="view" hidden>
       <h2>حالات تم سدادها</h2><p class="sub">قصص اكتملت بفضل المتكافلين، وتُقفل تلقائيًا عند بلوغ <span class="percent" dir="ltr">100%</span>.</p>
       <div id="impactStrip" class="impact-strip"></div>
       <div id="settledList" class="cards"></div>
-      <p id="settledEmpty" class="empty" hidden>لا توجد حالات مسددة بعد.</p>
+      
     </section>
 
     <section id="view-ramadan" class="view" hidden>
@@ -107,7 +107,7 @@
         <button type="button" class="chip" data-ramadan-cat="كسوة عيد">كسوة عيد</button>
       </div>
       <div id="ramadanList" class="cards"></div>
-      <p id="ramadanEmpty" class="empty" hidden>لا توجد حالات في هذا التصنيف بعد.</p>
+      
     </section>
 
     <section id="view-dashboard" class="view" hidden>
@@ -159,7 +159,9 @@
 </div></div>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="klear-pay.js?v=18"></script>
-<script src="app.js?v=18"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="klear-pay.js?v=20"></script>
+<script src="supabase-client.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

@@ -1,87 +1,141 @@
 "use strict";
-const $=s=>document.querySelector(s),esc=KP.esc;$("#logo").innerHTML=KP.LOGO;
-const params=new URLSearchParams(location.search),username=(params.get("u")||"").toLowerCase();
-let profile=null;
-try{const profiles=JSON.parse(localStorage.getItem("klear_public_profiles")||"{}");if(profiles[username]?.enabled)profile=profiles[username]}catch{}
-if(!profile&&params.get("d")){try{const p=KP.b64urlDecode(params.get("d"));
- if(p&&p.enabled!==false&&String(p.u||"").toLowerCase()===username&&p.name&&String(p.bio||"").length>=20){p.methods=KP.normalizeMethods(p.methods);if(p.methods.length)profile=p}}catch{}}
-if(profile){profile.methods=KP.normalizeMethods(profile.methods);if(!profile.methods.length)profile=null}
-$("#reportBtn").onclick=()=>{location.href="mailto:support@klear.app?subject="+encodeURIComponent("إبلاغ عن صفحة تبرع Klear: "+(username||""))};
-if(!profile){
- $("#card").innerHTML=`<h1>هذه الصفحة غير مفعّلة حاليًا</h1><p class="sub">قد يكون الرابط ناقصًا أو أوقف صاحب الصفحة رابط التبرع المباشر.</p><a class="btn primary" href="index.html" style="display:inline-grid;place-items:center;text-decoration:none;padding:0 24px">العودة إلى Klear</a>`;
-}else{
- document.title="تبرع إلى "+profile.name+" — Klear";
- let amount=25,selected=0,custom=false;
- const goal=Number(profile.goal)||0,raised=Number(profile.raised)||0,pct=goal?Math.min(100,Math.round(raised/goal*100)):0;
- const av=/^(https:\/\/|data:image\/)/.test(profile.av||"")?`<img src="${esc(profile.av)}" alt="">`:esc(KP.initials(profile.name));
- $("#card").innerHTML=`
- <div class="avatar u-avatar">${av}</div>
- <div class="u-name">${esc(profile.name)}</div>
- <div class="sub"><span dir="ltr">@${esc(profile.u)}</span>${profile.country?" · "+esc(profile.country):""} · <span class="badge">ملف مفعّل</span>${profile.verified?' <span class="badge">موثقة</span>':""}</div>
- <p class="bio ${profile.bio.length>220?"clamp":""}" id="bio">${esc(profile.bio)}</p>
- ${profile.bio.length>220?'<button class="text-btn" id="bioMore" type="button">المزيد</button>':""}
- ${goal?`<div style="text-align:right;margin:16px 0"><div style="display:flex;justify-content:space-between"><span>تم جمع <b dir="ltr">$${KP.fmt(raised)}</b> من أصل <b dir="ltr">$${KP.fmt(goal)}</b></span><span dir="ltr">${pct}%</span></div><div class="progress" style="margin-top:8px"><i style="width:${pct}%"></i></div>${KP.microLine(goal,raised)}</div>`:""}
- <div id="donateArea">
- <div class="amounts" id="amounts">${[5,10,25,50,100].map(a=>`<button type="button" class="amount ${a===25?"on":""}" data-amount="${a}">$${a}</button>`).join("")}<button type="button" class="amount" data-amount="custom">مخصص</button></div>
- <input id="customAmount" type="number" min="1" inputmode="decimal" placeholder="المبلغ ($)" hidden>
- <div class="methods" id="methods" role="radiogroup"></div><div id="copyArea"></div>
- <button class="donate" id="donateBtn" type="button"></button>
- <p class="safety">تحويل مباشر 100% إلى حساب المستلم — Klear لا تحفظ بطاقاتك ولا تأخذ عمولة.</p></div>
- <div id="thanks" hidden><h2 style="margin-top:18px">شكرًا لمساهمتك</h2>
- <p class="sub">إثبات التحويل إلزامي: أدخل رقم العملية TxID أو ارفع صورة الإيصال. يبقى التحويل <b>قيد التأكيد</b> ولا يُضاف إلى المجموع حتى يؤكد صاحب الصفحة الاستلام.</p>
- <label style="text-align:right">رقم العملية TxID<input id="txid" dir="ltr" autocomplete="off" placeholder="مثال: 8XJ42K9P"></label>
- <div class="proof-upload"><b>أو صورة إيصال التحويل</b><p class="fine">تُضغط الصورة على جهازك. اطمس رقم الحساب أو الهوية قبل الرفع.</p>
- <button class="btn" id="proofBtn" type="button">رفع صورة الإيصال</button>
- <input id="proofFile" type="file" accept="image/*" hidden><div id="proofPreview"></div></div>
- <p class="error" id="proofError" role="alert"></p>
- <button class="btn primary wide" id="notifyBtn" type="button">إرسال إثبات التحويل قيد التأكيد</button>
- <button class="btn wide" id="backBtn" type="button" style="margin-top:8px">إغلاق / العودة</button></div>`;
- const bioMore=$("#bioMore");if(bioMore)bioMore.onclick=()=>{$("#bio").classList.remove("clamp");bioMore.remove()};
- function methodLabel(m){const amt=amount>0?` — $${KP.fmt(amount)}`:"";if(m.platform==="paypal")return`تبرع الآن عبر PayPal${amt} ↗`;
-  if(m.platform==="binance")return m.mode==="link"?"فتح Binance Pay والدفع ↗":"فتح Binance لإكمال التحويل ↗";
-  if(m.platform==="stripe")return"الدفع عبر Stripe Checkout ↗";
-  if(m.platform==="wise")return`المتابعة عبر Wise${amt} ↗`;
-  if(m.platform==="revolut")return`المتابعة عبر Revolut${amt} ↗`;
-  return"عرض بيانات التحويل البنكي"}
- function render(){
-  $("#methods").innerHTML=profile.methods.map((m,i)=>`<button type="button" class="method ${i===selected?"on":""}" data-i="${i}" role="radio" aria-checked="${i===selected}">${KP.icon(m.platform)}<div><strong>${KP.meta(m.platform).name}</strong><small>${KP.meta(m.platform).desc}</small></div><span class="radio"></span></button>`).join("");
-  $("#methods").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{selected=+b.dataset.i;render()});
-  const m=profile.methods[selected];$("#donateBtn").textContent=methodLabel(m);
-  const ca=$("#copyArea");
-  if(m.platform==="binance"&&m.mode==="id")ca.innerHTML=`<div class="copy-card"><strong>Binance Pay ID</strong><code>${esc(m.payId)}</code><button class="btn" id="copyId" type="button">نسخ Binance ID</button>${m.qr?`<div style="text-align:center;margin-top:12px"><img class="qr-full" src="${esc(m.qr)}" alt="Binance Pay QR"></div>`:""}</div>`;
-  else if(m.platform==="bank")ca.innerHTML=`<div class="copy-card"><strong>${esc(m.bankName)}</strong><div class="sub">${esc(m.holder)}</div><code>${esc(m.iban)}</code>${m.swift?`<code>SWIFT: ${esc(m.swift)}</code>`:""}<div class="row"><button class="btn" id="copyIban" type="button">نسخ IBAN</button><button class="btn" id="copyHolder" type="button">نسخ الاسم</button></div></div>`;
-  else ca.innerHTML="";
-  const ci=$("#copyId");if(ci)ci.onclick=()=>KP.copyText(m.payId,"تم نسخ Binance ID");
-  const cb=$("#copyIban");if(cb)cb.onclick=()=>KP.copyText(m.iban,"تم نسخ IBAN");
-  const ch=$("#copyHolder");if(ch)ch.onclick=()=>KP.copyText(m.holder,"تم نسخ الاسم");
- }
- $("#amounts").querySelectorAll("[data-amount]").forEach(b=>b.onclick=()=>{
-  $("#amounts").querySelectorAll(".amount").forEach(x=>x.classList.toggle("on",x===b));
-  custom=b.dataset.amount==="custom";$("#customAmount").hidden=!custom;
-  if(custom){$("#customAmount").focus();amount=Number($("#customAmount").value)||0}else amount=+b.dataset.amount;render()});
- $("#customAmount").oninput=e=>{amount=Number(e.target.value)||0;render()};
- $("#donateBtn").onclick=()=>{
-  if(!amount||amount<=0){KP.toast("اختر مبلغًا صحيحًا أولًا");return}
-  const m=profile.methods[selected],url=KP.payUrl(m,amount);
-  if(url)open(url,"_blank","noopener,noreferrer");
-  $("#donateArea").hidden=true;$("#thanks").hidden=false;scrollTo({top:0,behavior:"smooth"})};
- let proofData="";
- $("#proofBtn").onclick=()=>$("#proofFile").click();
- $("#proofFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{proofData=await KP.compressImageFile(f);$("#proofError").textContent="";
-   $("#proofPreview").innerHTML=`<img class="proof-preview" src="${proofData}" alt="معاينة إيصال التحويل">`}
-  catch(err){proofData="";$("#proofError").textContent=err.message}};
- $("#notifyBtn").onclick=()=>{
-  const key="klear_public_donations";let arr=[];
-  try{arr=JSON.parse(localStorage.getItem(key)||"[]")}catch{}
-  const mine=arr.filter(d=>d.u===username);
-  const proof=KP.validateTransferProof({txid:$("#txid").value,receipt:proofData},mine);
-  if(proof.error){$("#proofError").textContent=proof.error;KP.toast(proof.error);return}
-  arr.push({u:username,amount,method:profile.methods[selected].platform,txid:proof.txid,ref:proof.txid,
-   proofReceipt:proofData,proofHash:proof.proofHash,status:"pending",at:Date.now()});
-  try{localStorage.setItem(key,JSON.stringify(arr))}catch{}
-  KP.toast("أُرسل الإثبات قيد التأكيد، ولم يُحتسب في المجموع بعد");
-  $("#notifyBtn").disabled=true;$("#notifyBtn").textContent="قيد التأكيد · غير محتسب بعد"};
- $("#backBtn").onclick=()=>{$("#thanks").hidden=true;$("#donateArea").hidden=false};
- render();
+/* Klear public donation page v20 — Supabase profile by clean username, no login. */
+const $=s=>document.querySelector(s),esc=KP.esc,db=window.KlearDB,sb=db&&db.client;
+$("#logo").innerHTML=KP.LOGO;
+const username=(new URLSearchParams(location.search).get("u")||"").toLowerCase();
+let profile=null,amount=25,custom=false,sel=null,receiptPath="";
+function invalid(msg){$("#card").innerHTML=`<div class="empty-state">
+ <span class="ico-well">${KP.ico('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>')}</span>
+ <h1>هذه الصفحة غير مفعّلة حاليًا</h1><p class="sub">${esc(msg)}</p>
+ <a class="btn primary" href="index.html" style="display:inline-grid;place-items:center;text-decoration:none;padding:0 22px">العودة إلى Klear</a></div>`}
+async function init(){
+ if(!db||!db.configured){$("#card").innerHTML=db.setupHTML;return}
+ if(!/^[a-z0-9_]{3,24}$/.test(username))
+  return invalid("قد يكون الرابط ناقصًا أو أوقف صاحب الصفحة رابط التبرع المباشر.");
+ const{data,error}=await sb.from("profiles").select("*")
+  .eq("username",username).eq("public_enabled",true).maybeSingle();
+ if(error||!data)return invalid("قد يكون الرابط ناقصًا أو أوقف صاحب الصفحة رابط التبرع المباشر.");
+ profile=data;render();
 }
+function render(){
+ const methods=KP.normalizeMethods(profile.methods);sel=methods[0]||null;
+ const goal=profile.goal_enabled?Number(profile.goal)||0:0,raised=Number(profile.raised)||0;
+ const p=goal?Math.min(100,Math.round(raised/goal*100)):0;
+ document.title="تبرع مباشر — "+profile.name+" · Klear";
+ $("#card").innerHTML=`
+ <div class="avatar big">${profile.avatar_url?`<img src="${esc(profile.avatar_url)}" alt="">`
+  :`<span>${esc(KP.initials(profile.name))}</span>`}</div>
+ <h1>${esc(profile.name)}</h1>
+ <p class="sub" dir="ltr">@${esc(profile.username)}</p>
+ <p class="sub">${esc([profile.city,profile.country].filter(Boolean).join("، "))}
+ ${profile.verified?" · ملف موثق":" · ملف مفعّل"}</p>
+ <p class="bio" id="bioText">${esc(profile.bio||"")}</p>
+ ${goal?`<div style="text-align:right;margin:16px 0">
+  <div style="display:flex;justify-content:space-between">
+  <span>تم جمع <b dir="ltr">$${KP.fmt(raised)}</b> من أصل <b dir="ltr">$${KP.fmt(goal)}</b></span>
+  <span dir="ltr">${p}%</span></div>
+  <div class="progress" style="margin-top:8px"><i style="width:${p}%"></i></div>
+  ${KP.microLine(goal,raised)}</div>`:""}
+ ${methods.length?`
+ <h2 class="donate-step">اختر المبلغ</h2>
+ <div class="amount-chips">${[5,10,25,50,100].map(a=>
+  `<button type="button" data-amt="${a}" class="${a===25?"on":""}">$${a}</button>`).join("")}
+ <button type="button" data-amt="custom">مخصص</button></div>
+ <label class="fld" id="customWrap" hidden><span>المبلغ ($)</span>
+ <input id="customAmount" type="number" min="1" inputmode="decimal" placeholder="25"></label>
+ <h2 class="donate-step">اختر وسيلة الدفع الرسمية</h2>
+ <div class="pay-grid">${methods.map((m,i)=>`<button type="button" class="pay-card ${i===0?"on":""}" data-method="${i}">
+  ${KP.icon(m.platform)}<span class="pay-card-txt"><b>${KP.meta(m.platform).name}</b>
+  <small>${KP.meta(m.platform).desc}</small></span><span class="radio-dot"></span></button>`).join("")}</div>
+ <div id="methodDetail"></div>
+ <button class="btn primary wide smart-main" id="donateBtn" type="button"></button>
+ <p class="trust-line">تحويل مباشر 100% إلى حساب المستلم — Klear لا تحفظ بطاقاتك ولا تأخذ عمولة.</p>
+ <div id="proofBox" hidden>
+  <h2 class="donate-step">شكرًا لمساهمتك</h2>
+  <p class="fine">أبلغ صاحب الصفحة بتحويلك. لن يزيد المجموع إلا بعد تأكيده وصول المبلغ فعلًا.
+  أضف رقم العملية أو صورة الإيصال.</p>
+  <label class="fld"><span>اسمك (أو اتركه فارغًا: فاعل خير)</span><input id="donorName" maxlength="80"></label>
+  <label class="fld"><span>رقم العملية / المرجع</span><input id="txId" dir="ltr" placeholder="Transaction ID"></label>
+  <button class="btn" id="receiptBtn" type="button">رفع صورة الإيصال</button>
+  <input type="file" id="receiptFile" accept="image/*" hidden><div id="receiptPreview"></div>
+  <p class="error" id="proofError" role="alert"></p>
+  <button class="btn primary wide" id="proofSend" type="button">إبلاغ صاحب الصفحة بتحويلي</button>
+ </div>`
+ :`<p class="sub">لا وسائل استلام مفعّلة في هذه الصفحة حاليًا.</p>`}`;
+ if(!methods.length)return;
+ const label=()=>{const amt=amount>0?` — $${KP.fmt(amount)}`:"";
+  $("#donateBtn").textContent=
+   sel.platform==="paypal"?`تبرع الآن عبر PayPal${amt} ↗`:
+   sel.platform==="binance"?(sel.mode==="link"?"فتح Binance Pay والدفع ↗":"فتح Binance وإكمال التحويل ↗"):
+   sel.platform==="stripe"?"تبرع الآن عبر Stripe ↗":
+   sel.platform==="wise"?`المتابعة عبر Wise${amt} ↗`:
+   sel.platform==="revolut"?`المتابعة عبر Revolut${amt} ↗`:"عرض بيانات التحويل البنكي"};
+ const detail=()=>{const box=$("#methodDetail");
+  if(sel.platform==="binance"&&sel.mode==="id")box.innerHTML=`<div class="binance-id">
+   <span>Binance Pay ID</span><b dir="ltr">${esc(sel.payId)}</b>
+   <button class="btn small" id="copyBinId" type="button">نسخ Binance ID</button>
+   ${sel.qr?`<img src="${esc(sel.qr)}" alt="Binance QR" style="max-width:190px;border-radius:14px;display:block;margin:10px auto">`:""}</div>`;
+  else if(sel.platform==="bank")box.innerHTML=`<div class="binance-id">
+   <span>${esc(sel.bankName)} — ${esc(sel.holder)}</span><b dir="ltr">${esc(sel.iban)}</b>
+   ${sel.swift?`<small dir="ltr">SWIFT: ${esc(sel.swift)}</small>`:""}
+   <div class="row-actions"><button class="btn small" id="copyIban" type="button">نسخ IBAN</button>
+   <button class="btn small" id="copyHolder" type="button">نسخ الاسم</button></div></div>`;
+  else box.innerHTML="";
+  const cb=$("#copyBinId");if(cb)cb.onclick=()=>KP.copyText(sel.payId,"تم نسخ Binance ID");
+  const ci=$("#copyIban");if(ci)ci.onclick=()=>KP.copyText(sel.iban,"تم نسخ IBAN");
+  const ch=$("#copyHolder");if(ch)ch.onclick=()=>KP.copyText(sel.holder,"تم نسخ الاسم");
+  label()};
+ document.querySelectorAll("[data-amt]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-amt]").forEach(x=>x.classList.toggle("on",x===b));
+  custom=b.dataset.amt==="custom";$("#customWrap").hidden=!custom;
+  amount=custom?Number($("#customAmount").value)||0:Number(b.dataset.amt);
+  label();if(custom)$("#customAmount").focus()});
+ $("#customAmount").oninput=e=>{amount=Number(e.target.value)||0;label()};
+ document.querySelectorAll("[data-method]").forEach(b=>b.onclick=()=>{
+  sel=methods[+b.dataset.method];
+  document.querySelectorAll("[data-method]").forEach(x=>x.classList.toggle("on",x===b));
+  detail()});
+ $("#donateBtn").onclick=()=>{
+  if(amount<=0){$("#customAmount").focus();KP.toast("أدخل مبلغ التبرع أولًا");return}
+  const url=KP.payUrl(sel,amount);
+  if(url&&sel.platform!=="bank")window.open(url,"_blank","noopener,noreferrer");
+  $("#proofBox").hidden=false;$("#proofBox").scrollIntoView({behavior:"smooth"})};
+ $("#receiptBtn").onclick=()=>$("#receiptFile").click();
+ $("#receiptFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  $("#receiptPreview").textContent="جارٍ رفع الإيصال بأمان…";
+  try{const{data:{session}}=await sb.auth.getSession();
+   const dataUrl=await KP.compressImageFile(f,{max:900,quality:.78});
+   const blob=await(await fetch(dataUrl)).blob();
+   const path=`${session?session.user.id:"guest"}/${Date.now()}-${Math.random().toString(36).slice(2,9)}.jpg`;
+   const{error}=await sb.storage.from("receipts").upload(path,blob,{contentType:"image/jpeg"});
+   if(error)throw error;receiptPath=path;
+   $("#receiptPreview").innerHTML=`<p class="fine">أُرفق الإيصال: ${esc(f.name)}</p>`}
+  catch(err){receiptPath="";$("#receiptPreview").innerHTML="";
+   $("#proofError").textContent="تعذر رفع الإيصال: "+(err.message||err)}};
+ $("#proofSend").onclick=async()=>{const tx=$("#txId").value.trim();
+  if(tx.length<6&&!receiptPath){$("#proofError").textContent=
+   "أضف رقم العملية أو صورة الإيصال ليتمكن صاحب الصفحة من التحقق من وصول المبلغ.";return}
+  $("#proofSend").disabled=true;
+  const{data:{session}}=await sb.auth.getSession();
+  const{error}=await sb.from("donations").insert({profile_id:profile.id,
+   donor_id:session?session.user.id:null,
+   donor_name:$("#donorName").value.trim()||"فاعل خير",amount,platform:sel.platform,
+   tx_id:tx||null,receipt_url:receiptPath,status:"pending"});
+  $("#proofSend").disabled=false;
+  if(error){$("#proofError").textContent=/duplicate|unique/i.test(error.message)
+   ?"رقم العملية هذا مسجّل مسبقًا في المنصة — يُرجى التأكد من إدخال رقم تحويلك الجديد.":error.message;return}
+  $("#proofBox").innerHTML=`<h2 class="donate-step">شكرًا لمساهمتك</h2>
+   <p class="sub">سُجّل إبلاغك بانتظار تأكيد صاحب الصفحة. بارك الله فيك.</p>
+   <a class="btn" href="index.html" style="display:inline-grid;place-items:center;text-decoration:none;padding:0 20px">إغلاق / العودة إلى Klear</a>`};
+ detail();
+}
+$("#reportBtn").onclick=async()=>{
+ if(!profile)return KP.toast("لا صفحة مفعّلة للإبلاغ عنها.");
+ const reason=prompt("سبب البلاغ باختصار:");
+ if(!reason||reason.trim().length<5)return;
+ const{data:{session}}=await sb.auth.getSession();
+ const{error}=await sb.from("reports").insert({target_type:"profile",
+  target_id:profile.id,reason:reason.trim(),
+  reporter_id:session?session.user.id:null});
+ KP.toast(error?error.message:"وصل بلاغك إلى إدارة المنصة.")};
+init();

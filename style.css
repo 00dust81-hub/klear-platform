@@ -521,3 +521,17 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .pending-row{align-items:flex-start;gap:12px;flex-wrap:wrap}
 .pending-row .badge{margin-inline-start:5px}
 .transfer-proof{margin-top:12px}
+
+/* v20 production: setup + empty states */
+.setup-card{border:1px solid rgba(255,255,255,.14);background:#0C0C0E;border-radius:18px;padding:22px;margin-bottom:16px;text-align:start}
+.setup-card h2{margin:10px 0 8px;font-size:20px}.setup-card p,.setup-card li{color:#A1A1AA;line-height:1.8;font-size:14px}
+.setup-card ol{padding-inline-start:20px}.setup-card code{font-family:Inter,"IBM Plex Sans Arabic",sans-serif;color:#F5F5F7}
+.setup-logo{display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:#050506}
+.setup-logo svg{width:26px;height:26px}
+.empty-state{grid-column:1/-1;text-align:center;border:1px dashed rgba(255,255,255,.16);background:#070709;border-radius:20px;padding:34px 20px}
+.empty-state .ico-well{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#0D0D11;border:1px solid rgba(255,255,255,.10);color:#F5F5F7;margin-bottom:12px}
+.empty-state .ico-well svg{width:26px;height:26px}.empty-state p{margin:6px auto;max-width:520px;line-height:1.8}
+.check-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.check-row span:nth-child(2){flex:1}.check-row small{color:#8E8E93}.check-row.ok small{color:#F5F5F7}
+.check-ico{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#0D0D11;border:1px solid rgba(255,255,255,.10)}
+.check-ico svg{width:17px;height:17px}

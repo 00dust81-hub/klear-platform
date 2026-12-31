@@ -57,7 +57,11 @@ const DIALECT=[
 [/(?<![\p{L}])(تعبانين|تعبانة|تعبان)(?![\p{L}])/gu,"متعبون"],
 [/(?<![\p{L}])(مش قادر|مش قادرة|ما بقدر|ما أقدر)(?![\p{L}])/gu,"لا أستطيع"],
 [/(?<![\p{L}])(عندي دين|عليّ دين|علي دين)(?![\p{L}])/gu,"تراكم عليّ دين"],
-[/(?<![\p{L}])(ساعدوني|ساعدني|الله يخليكم)(?![\p{L}])/gu,"أرجو المساعدة"]];
+[/(?<![\p{L}])(ساعدوني|ساعدني|الله يخليكم)(?![\p{L}])/gu,"أرجو المساعدة"],
+[/(?<![\p{L}])(ايجار|إيجار البيت)(?![\p{L}])/gu,"إيجار المنزل"],
+[/(?<![\p{L}])(العيال|الاولاد|الأولاد)(?![\p{L}])/gu,"الأبناء"],
+[/(?<![\p{L}])(البيت)(?![\p{L}])/gu,"المنزل"],
+[/(?<![\p{L}])(سريع|سريعة)(?![\p{L}])/gu,"عاجلة"]];
 function polishStory(raw,opts={}){const o=typeof opts==="number"?{max:opts}:opts,max=o.max||600,
  tone=["formal","warm","concise"].includes(o.tone)?o.tone:"formal",context=o.context==="profile"?"profile":"case";
  let t=String(raw||"").trim();const found=[];
@@ -67,7 +71,8 @@ function polishStory(raw,opts={}){const o=typeof opts==="number"?{max:opts}:opts
  const warning=found.length?`تنبيه خصوصية: حُذف من الصياغة المقترحة ما يشبه ${found.join(" و")}. يُفضّل عدم كتابة أرقام حساسة أو روابط داخل النص.`:"";
  t=t.replace(/https?:\/\/\S+|www\.\S+/gi,"").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"")
   .replace(/\b[A-Z]{2}\d{2}[A-Z0-9 ]{11,30}\b/gi,"").replace(/\+?\d[\d\s-]{7,}\d/g,"");
- if(found.length)t=t.replace(/،[^.!؟]*(?:رقمي|هاتفي|رابط|إيميل|بريد)[^.!؟]*(?=[.!؟]|$)/g,"");
+ if(found.length)t=t.replace(/،[^.!؟]*(?:رقمي|هاتفي|رابط|إيميل|بريد)[^.!؟]*(?=[.!؟]|$)/g,"")
+  .replace(/\s*(?:و)?(?:رقمي|هاتفي|رابطي|إيميلي|بريدي)\s*(?=[.!؟]|$)/g,"");
  let dialectChanged=false;
  for(const [re,repl] of DIALECT){const before=t;t=t.replace(re,repl);if(t!==before)dialectChanged=true}
  t=t.replace(/([.!؟،؛])\1+/g,"$1").replace(/\s+([.!؟،؛])/g,"$1").replace(/\s+/g," ").trim();
@@ -89,8 +94,8 @@ function polishStory(raw,opts={}){const o=typeof opts==="number"?{max:opts}:opts
  return{text:t,warning,tone,context,dialectChanged}}
 function polishPreview(box,raw,{max=600,context="case",onAccept}={}){
  if(String(raw||"").trim().length<10){toast("اكتب بضع كلمات أولًا ليحسّنها Kora AI");return}
- let tone="formal";box.hidden=false;
- const tones=[["formal","رسمي"],["warm","دافئ"],["concise","مختصر"]];
+ let tone="concise";box.hidden=false;
+ const tones=[["concise","مختصر وواضح"],["warm","إنساني ودافئ"]];
  const render=()=>{const r=polishStory(raw,{max,tone,context});
   box.innerHTML=`<div class="polish-box"><small>صياغة مقترحة من Kora AI · ${context==="profile"?"نبذة ملف تبرع":"قصة حالة"}</small>
   <div class="polish-tones" role="radiogroup" aria-label="نبرة الصياغة">${tones.map(([id,label])=>`<button type="button" data-tone="${id}" class="${id===tone?"on":""}" role="radio" aria-checked="${id===tone}">${label}</button>`).join("")}</div>
@@ -243,5 +248,55 @@ async function storyPreview(o){toast("جارٍ إنشاء بطاقة الستو�
   try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"Klear"});return}}catch(e){if(e?.name==="AbortError")return}
   download();toast("المشاركة المباشرة غير مدعومة هنا، نُزّلت الصورة بدلًا من ذلك")};}
 
-return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,polishPreview,qrCanvas,downloadQR,normalizeTxid,proofHash,validateTransferProof,compressImageFile,makeStoryBlob,storyPreview};
+
+/* Shared official-platforms editor (index + profile) */
+function editorHTML(prefix){return `<div class="pay-editor" id="${prefix}PayEditor">
+<div class="pay-add-grid">${PLATFORMS.map(x=>`<button type="button" class="pay-add" data-pay-add="${x.id}">${icon(x.id)}<span>+ ${x.name}</span></button>`).join("")}</div>
+<div class="pay-list" id="${prefix}PayList"></div><div id="${prefix}PayForm"></div>
+<p class="error" id="${prefix}PayError" role="alert"></p></div>`}
+function bindEditor(prefix,initial){
+ let methods=normalizeMethods(JSON.parse(JSON.stringify(initial||[]))),qrData="";
+ const $=q=>document.querySelector(q),list=$("#"+prefix+"PayList"),formBox=$("#"+prefix+"PayForm"),err=$("#"+prefix+"PayError");
+ const render=()=>{list.innerHTML=methods.length?methods.map((m,i)=>`<div class="pay-chip">${icon(m.platform)}
+ <span style="flex:1;min-width:0"><b>${meta(m.platform).name}</b><small dir="ltr" style="display:block;color:#8E8E93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(summary(m))}</small></span>
+ <button type="button" class="text-btn" data-pay-remove="${i}">حذف</button></div>`).join("")
+ :'<p class="fine">لم تُضف وسيلة استلام بعد. اختر منصة رسمية أعلاه.</p>';
+ list.querySelectorAll("[data-pay-remove]").forEach(b=>b.onclick=()=>{methods.splice(+b.dataset.payRemove,1);render()})};
+ const field=(id,label,ph)=>`<label class="fld"><span>${label}</span><input id="${prefix}${id}" dir="ltr" placeholder="${ph}"></label>`;
+ const showForm=id=>{err.textContent="";qrData="";let h="";
+  if(id==="paypal")h=field("PayValue","اسم مستخدم PayPal.Me","ahmedali")+`<p class="pay-preview" id="${prefix}PayPreview" dir="ltr">paypal.me/ahmedali</p>`;
+  if(id==="binance")h=`<div class="segmented pay-mode"><button type="button" data-bmode="id" class="on">Binance Pay ID دائم</button><button type="button" data-bmode="link">رابط دفع (30 يومًا)</button></div>
+   <div id="${prefix}BinId">${field("PayId","Binance Pay ID","123456789")}<button type="button" class="btn" id="${prefix}QrBtn">رفع صورة QR (اختياري)</button>
+   <input type="file" id="${prefix}Qr" accept="image/*" hidden><div id="${prefix}QrPreview"></div></div>
+   <div id="${prefix}BinLink" hidden>${field("PayUrl","رابط Binance Pay الرسمي","https://s.binance.com/…")}<p class="fine">رابط طلب الدفع في Binance ينتهي بعد 30 يومًا، بينما Pay ID دائم.</p></div>`;
+  if(id==="stripe")h=field("PayValue","رابط Stripe Payment Link","https://buy.stripe.com/…");
+  if(id==="wise")h=field("PayValue","Wise Tag أو الرابط الرسمي","ahmedali")+`<p class="pay-preview" id="${prefix}PayPreview" dir="ltr">wise.com/pay/me/ahmedali</p>`;
+  if(id==="revolut")h=field("PayValue","Revolut Tag أو الرابط الرسمي","ahmedali")+`<p class="pay-preview" id="${prefix}PayPreview" dir="ltr">revolut.me/ahmedali</p>`;
+  if(id==="bank")h=field("BankName","اسم البنك","Arab Bank")+field("Holder","اسم صاحب الحساب","Ahmed Ali")+field("Iban","IBAN","JO94 CBJO 0010 0000 0000 0131 0003 02")+field("Swift","SWIFT (اختياري)","ARABJOAX");
+  formBox.innerHTML=`<div class="pay-form"><div class="pay-form-head">${icon(id)}<b>${meta(id).name}</b></div>${h}
+  <div class="pay-form-actions"><button type="button" class="btn primary" id="${prefix}PaySave">إضافة ${meta(id).name}</button>
+  <button type="button" class="btn ghost" id="${prefix}PayCancel">إلغاء</button></div></div>`;
+  const val=$("#"+prefix+"PayValue"),prev=$("#"+prefix+"PayPreview");
+  if(val&&prev)val.oninput=()=>{const v=cleanTag(val.value)||"ahmedali";
+   prev.textContent=id==="paypal"?"paypal.me/"+v:id==="wise"?"wise.com/pay/me/"+v:"revolut.me/"+v};
+  let bmode="id";
+  formBox.querySelectorAll("[data-bmode]").forEach(b=>b.onclick=()=>{bmode=b.dataset.bmode;
+   formBox.querySelectorAll("[data-bmode]").forEach(x=>x.classList.toggle("on",x===b));
+   $("#"+prefix+"BinId").hidden=bmode!=="id";$("#"+prefix+"BinLink").hidden=bmode!=="link"});
+  const qrBtn=$("#"+prefix+"QrBtn");if(qrBtn){qrBtn.onclick=()=>$("#"+prefix+"Qr").click();
+   $("#"+prefix+"Qr").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{qrData=await compressImageFile(f,{max:512,quality:.82});$("#"+prefix+"QrPreview").innerHTML=`<img class="qr-preview" src="${qrData}" alt="Binance QR" style="max-width:160px;border-radius:12px">`}
+    catch(ex){err.textContent=ex.message||"تعذر قراءة صورة QR."}}};
+  $("#"+prefix+"PayCancel").onclick=()=>{formBox.innerHTML="";err.textContent=""};
+  $("#"+prefix+"PaySave").onclick=()=>{let f={};
+   if(id==="binance")f={mode:bmode,payId:$("#"+prefix+"PayId")?.value,url:$("#"+prefix+"PayUrl")?.value,qr:qrData};
+   else if(id==="bank")f={bankName:$("#"+prefix+"BankName").value,holder:$("#"+prefix+"Holder").value,iban:$("#"+prefix+"Iban").value,swift:$("#"+prefix+"Swift").value};
+   else f={value:val.value};
+   const r=makeMethod(id,f);if(r.error){err.textContent=r.error;return}
+   methods=normalizeMethods([...methods.filter(m=>m.platform!==id),r.method]);formBox.innerHTML="";err.textContent="";render();toast("أُضيفت وسيلة "+meta(id).name)}};
+ document.querySelectorAll("#"+prefix+"PayEditor [data-pay-add]").forEach(b=>b.onclick=()=>showForm(b.dataset.payAdd));
+ render();
+ return {get:()=>JSON.parse(JSON.stringify(methods)),hasOpenForm:()=>!!formBox.innerHTML}}
+
+return{esc,initials,fmt,ico,ICONS,PLATFORMS,meta,makeMethod,normalizeMethods,summary,payUrl,icon,b64urlEncode,b64urlDecode,toast,copyText,LOGO,validIban,microText,microLine,polishStory,polishPreview,qrCanvas,downloadQR,normalizeTxid,proofHash,validateTransferProof,compressImageFile,makeStoryBlob,storyPreview,editorHTML,bindEditor};
 })();
